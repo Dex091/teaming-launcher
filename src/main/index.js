@@ -12,6 +12,7 @@ import { searchMods, installMod, listMods, removeMod, toggleMod } from './core/m
 import { packStatus, installPack, packProfile, loadPack } from './core/modpack.js'
 import { initUpdater } from './core/updater.js'
 import { ensureIdentity } from './core/identity.js'
+import { ensureServerEntry } from './core/servers.js'
 
 let win = null
 let game = null
@@ -391,6 +392,9 @@ ipcMain.handle('game:launch', async (_e, { profile, server }) => {
         }
       } else prepared = await prepareProfile(dirs, packProfile(pack), onProgress, logLine)
     } else prepared = await prepareProfile(dirs, resolveProfile(profile), onProgress, logLine)
+
+    // наш сервер — первым в «Сетевой игре» (серверы игрока остаются)
+    await ensureServerEntry(prepared.gameDir, brand.server).catch((e) => logLine(`[TEAMING] servers.dat: ${e.message}\n`))
 
     const child = await launchGame({
       dirs,

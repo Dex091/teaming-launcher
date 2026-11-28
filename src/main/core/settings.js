@@ -5,7 +5,7 @@ import os from 'node:os'
 const totalMb = Math.floor(os.totalmem() / 1024 / 1024)
 
 export const DEFAULTS = {
-  username: 'Player',
+  username: '', // ник игрок вводит сам при первом запуске
   version: null,
   ramMax: Math.min(4096, Math.max(2048, Math.floor(totalMb / 4 / 512) * 512)),
   ramMin: 1024,

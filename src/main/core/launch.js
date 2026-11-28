@@ -30,7 +30,8 @@ export async function launchGame({ dirs, settings, versionId, gameDir: gd, serve
   onProgress({ stage: 'launch', text: 'Запускаю Minecraft' })
   await fsp.mkdir(gameDir, { recursive: true })
 
-  const username = (settings.username || 'Player').trim()
+  const username = (settings.username || '').trim()
+  if (!/^[A-Za-z0-9_]{3,16}$/.test(username)) throw new Error('Введи ник: 3–16 символов, латиница, цифры и _')
   const vars = {
     auth_player_name: username,
     version_name: v.id,

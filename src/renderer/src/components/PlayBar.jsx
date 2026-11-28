@@ -180,8 +180,9 @@ export default function PlayBar({ settings, update, versions, installed, latest,
         <div>
           <span className="label">Игрок</span>
           <input
-            className="pb-nick"
+            className={`pb-nick ${/^[A-Za-z0-9_]{3,16}$/.test(settings.username || '') ? '' : 'need'}`}
             value={settings.username}
+            placeholder="Твой ник"
             maxLength={16}
             spellCheck={false}
             onChange={(e) => update({ username: e.target.value.replace(/[^A-Za-z0-9_]/g, '') })}

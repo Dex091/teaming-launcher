@@ -98,7 +98,10 @@ export default function App() {
 
   const launch = async (withServer, override) => {
     if (!selected) return
-    if (!settings.username?.trim()) return showToast('error', 'Введи ник')
+    if (!/^[A-Za-z0-9_]{3,16}$/.test(settings.username || '')) {
+      document.querySelector('.pb-nick')?.focus()
+      return showToast('error', 'Сначала введи ник слева внизу: 3–16 символов, латиница, цифры и _')
+    }
     // на сервер сообщества — с модпаком, если он помечен как серверный
     const p = override || (withServer && pack?.server ? { pack: true } : profile)
     setLogs((l) => l.concat(`──────── Запуск ${labelOf(p)} ────────`))
