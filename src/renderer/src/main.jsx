@@ -24,8 +24,10 @@ import '@fontsource/noto-sans-thai/700.css'
 import './styles.css'
 import { getLang, langInfo } from '../../shared/i18n/index.js'
 import App from './App.jsx'
+import { applyTheme, savedTheme } from './theme.js'
 
 document.documentElement.lang = getLang()
+applyTheme(savedTheme()) // до первого кадра — без вспышки другого оформления
 // раскладка окна остаётся слева направо (логотип и игровой интерфейс так задуманы),
 // а текст на языках справа налево (фарси) браузер сам выстраивает по строкам; слоган — см. styles.css
 document.documentElement.dataset.rtl = langInfo().rtl ? '1' : ''

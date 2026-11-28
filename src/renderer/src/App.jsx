@@ -1,5 +1,8 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import DotField from './fx/DotField.jsx'
+import Snow from './fx/Snow.jsx'
+import Garland from './fx/Garland.jsx'
+import { applyTheme, savedTheme } from './theme.js'
 import Header from './components/Header.jsx'
 import PlayBar from './components/PlayBar.jsx'
 import LaunchFlash from './components/LaunchFlash.jsx'
@@ -100,6 +103,11 @@ export default function App() {
 
   const selected = settings?.version || versions?.latest?.release
   const busy = game.state !== 'idle'
+  // оформление: из настроек (переживает переустановку), до их загрузки — из памяти окна
+  const theme = settings?.theme || savedTheme()
+  useEffect(() => {
+    applyTheme(theme)
+  }, [theme])
   const pack = brand?.modpack || null
   const loader = settings?.loader === 'pack' && !pack ? 'vanilla' : settings?.loader || 'vanilla'
   const profile = loader === 'pack' ? { pack: true } : { mc: selected, loader }
@@ -140,6 +148,8 @@ export default function App() {
   return (
     <div className="app">
       <DotField boost={busy ? 1 : page === 'home' ? 0 : -0.55} />
+      {theme === 'newyear' && <Snow />}
+      {theme === 'newyear' && settings && brand && <Garland />}
       {!settings || !brand ? (
         <div className="boot label">{t("teaming / загрузка")}</div>
       ) : (
@@ -148,7 +158,7 @@ export default function App() {
           <main className="content">
             <div className="page" key={page}>
               {page === 'home' && (
-                <Home
+                <Home theme={theme}
                   brand={brand}
                   busy={busy}
                   selected={selected}

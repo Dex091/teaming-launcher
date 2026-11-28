@@ -1,0 +1,41 @@
+import { t } from '../../shared/i18n/index.js'
+
+/*
+ * Оформления лаунчера. Цвета интерфейса — CSS-переменные в styles.css ([data-theme=…]),
+ * фон из точек берёт палитру отсюда, снег и гирлянда рисуются только в новогоднем.
+ */
+export const THEMES = [
+  { id: 'newyear', name: t('Новогоднее'), swatch: ['#071226', '#ff3b4f', '#ffcf5a', '#e8f6ff'] },
+  { id: 'classic', name: t('Классическое'), swatch: ['#000000', '#ff6a3d', '#ff5a7a', '#7b61ff'] }
+]
+export const DEFAULT_THEME = 'newyear'
+
+/** Палитра фона из точек: от тёмного к яркому (4 цвета, rgb 0..1). */
+export const DOT_PALETTES = {
+  classic: [[0.14, 0.07, 0.5], [0.42, 0.3, 1], [1, 0.3, 0.82], [1, 0.42, 0.1]],
+  newyear: [[0.03, 0.12, 0.34], [0.2, 0.55, 1], [0.78, 0.94, 1], [1, 0.8, 0.35]]
+}
+
+export const themeOf = (id) => (THEMES.some((x) => x.id === id) ? id : DEFAULT_THEME)
+
+export function currentTheme() {
+  return themeOf(document.documentElement.dataset.theme)
+}
+
+/** Включить оформление сразу (без перезапуска) и запомнить — чтобы окно открывалось уже в нём. */
+export function applyTheme(id) {
+  const th = themeOf(id)
+  document.documentElement.dataset.theme = th
+  try {
+    localStorage.setItem('teaming-theme', th)
+  } catch {}
+  return th
+}
+
+export function savedTheme() {
+  try {
+    return themeOf(localStorage.getItem('teaming-theme'))
+  } catch {
+    return DEFAULT_THEME
+  }
+}

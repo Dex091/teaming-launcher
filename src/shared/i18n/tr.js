@@ -300,5 +300,10 @@ export default {
   "Темнее": "Koyu",
   "Шум": "Gürültü",
   "Размер кисти": "Fırça boyutu",
-  "Картинка вписана в лицевую сторону плаща": "Resim pelerinin ön yüzüne yerleştirildi"
+  "Картинка вписана в лицевую сторону плаща": "Resim pelerinin ön yüzüne yerleştirildi",
+  "Оформление": "Görünüm",
+  "Новогоднее": "Yılbaşı",
+  "Классическое": "Klasik",
+  "С Новым годом!": "Mutlu yıllar!",
+  "Новый год через {0} дн.": "Yılbaşına {0} gün"
 }

@@ -18,7 +18,8 @@ export const DEFAULTS = {
   showSnapshots: false,
   showOld: false,
   loader: 'pack', // при первом запуске выбрана наша сборка с модами
-  onlineHeads: true // голова скина по нику с mc-heads.net (ник уходит на этот сайт)
+  onlineHeads: true, // голова скина по нику с mc-heads.net (ник уходит на этот сайт)
+  theme: 'newyear' // оформление: newyear | classic
 }
 
 const file = (dirs) => path.join(dirs.root, 'launcher_settings.json')

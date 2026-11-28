@@ -300,5 +300,10 @@ export default {
   "Темнее": "Dunkler",
   "Шум": "Rauschen",
   "Размер кисти": "Pinselgröße",
-  "Картинка вписана в лицевую сторону плаща": "Das Bild wurde auf die Vorderseite des Umhangs eingepasst"
+  "Картинка вписана в лицевую сторону плаща": "Das Bild wurde auf die Vorderseite des Umhangs eingepasst",
+  "Оформление": "Design",
+  "Новогоднее": "Neujahr",
+  "Классическое": "Klassisch",
+  "С Новым годом!": "Frohes neues Jahr!",
+  "Новый год через {0} дн.": "Neujahr in {0} Tagen"
 }

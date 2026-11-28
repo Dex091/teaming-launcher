@@ -300,5 +300,10 @@ export default {
   "Темнее": "Darker",
   "Шум": "Noise",
   "Размер кисти": "Brush size",
-  "Картинка вписана в лицевую сторону плаща": "The picture was fitted onto the front of the cape"
+  "Картинка вписана в лицевую сторону плаща": "The picture was fitted onto the front of the cape",
+  "Оформление": "Theme",
+  "Новогоднее": "New Year",
+  "Классическое": "Classic",
+  "С Новым годом!": "Happy New Year!",
+  "Новый год через {0} дн.": "New Year in {0} days"
 }

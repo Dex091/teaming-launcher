@@ -1,6 +1,7 @@
 import { Folder } from '../icons.jsx'
 import { UpdateRow } from '../components/Update.jsx'
 import { t, LANGS, getLang, setLang } from '../../../shared/i18n/index.js'
+import { THEMES, themeOf } from '../theme.js'
 
 function Toggle({ value, onChange, label, hint }) {
   return (
@@ -69,6 +70,21 @@ export default function Settings({ settings: s, update, system, busy }) {
 
         <section className="card glass">
           <h3><span className="idx">02</span>{' '}{t("Лаунчер")}</h3>
+          <div className="row col">
+            <div className="row-label">{t("Оформление")}</div>
+            <div className="theme-grid">
+              {THEMES.map((th) => (
+                <button key={th.id} type="button" className={`theme-btn ${themeOf(s.theme) === th.id ? 'on' : ''}`} onClick={() => update({ theme: th.id })}>
+                  <span className="theme-sw">
+                    {th.swatch.map((c) => (
+                      <i key={c} style={{ background: c }} />
+                    ))}
+                  </span>
+                  {th.name}
+                </button>
+              ))}
+            </div>
+          </div>
           <div className="row col">
             <div className="row-label">{t("Язык")}</div>
             <div className="lang-grid">

@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react'
 import { NOISE } from './gl.js'
+import { DOT_PALETTES, currentTheme } from '../theme.js'
 
 // Сколько облаков может жить одновременно: берём с запасом, след гаснет сам, а не обрезается
 const WANT_SPLATS = 256
@@ -17,10 +18,11 @@ const VS = 'attribute vec2 p;void main(){gl_Position=vec4(p,0.,1.);}'
 const FIELD = `precision highp float;
 uniform vec2 uRes; uniform float uTime; uniform float uCell; uniform float uBoost;
 uniform vec4 uSplats[__N__]; // x, y (0..1), возраст (сек), сила
+uniform vec3 uPal[4]; // палитра оформления: от тёмного к яркому
 ${NOISE}
 vec3 pal(float x){
   x = clamp(x, 0., 1.);
-  vec3 a = vec3(.14,.07,.5), b = vec3(.42,.3,1.), c = vec3(1.,.3,.82), d = vec3(1.,.42,.1);
+  vec3 a = uPal[0], b = uPal[1], c = uPal[2], d = uPal[3];
   if (x < .45) return mix(a, b, x/.45);
   if (x < .8) return mix(b, c, (x-.45)/.35);
   return mix(c, d, (x-.8)/.2);
@@ -260,6 +262,7 @@ export default function DotField({ boost = 0 }) {
       gl.uniform1f(field.u('uCell'), cell)
       gl.uniform1f(field.u('uBoost'), b)
       gl.uniform4fv(field.u('uSplats[0]'), data)
+      gl.uniform3fv(field.u('uPal[0]'), (DOT_PALETTES[currentTheme()] || DOT_PALETTES.classic).flat())
       gl.drawArrays(gl.TRIANGLES, 0, 6)
 
       // проход 2: точки на весь экран
