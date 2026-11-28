@@ -1,0 +1,6 @@
+# Вставь эти строки в server.properties (заменив старые motd и online-mode).
+# Русские буквы и цвета записаны как \uXXXX — так Minecraft точно прочитает их правильно.
+# Рядом с server.properties положи server-icon.png (64x64) — иконка в списке серверов и в лаунчере.
+motd=\u00A76\u00A7l\u2726 \u00A7e\u00A7lTEAMING \u00A76\u00A7l\u2726 \u00A78\u2502 \u00A7f\u0421\u0435\u0440\u0432\u0435\u0440 \u0441\u043E\u043E\u0431\u0449\u0435\u0441\u0442\u0432\u0430\n\u00A7d\u273F \u0412\u043C\u0435\u0441\u0442\u0435 \u043C\u044B \u0441\u0442\u0440\u043E\u0438\u043C \u00A78\u2022 \u00A7bFabric 26.3
+online-mode=false
+enforce-secure-profile=false

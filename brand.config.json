@@ -1,0 +1,57 @@
+{
+  "name": "Teaming",
+  "wordmark": "teaming",
+  "tagline": {
+    "prefix": "Вместе мы",
+    "words": [
+      "строим",
+      "выживаем",
+      "исследуем",
+      "творим",
+      "рейдим",
+      "побеждаем"
+    ]
+  },
+  "server": {
+    "name": "Teaming",
+    "address": "45.11.18.95",
+    "port": 25008,
+    "motd": "§6§l✦ §e§lTEAMING §6§l✦ §8│ §fСервер сообщества\n§d✿ Вместе мы строим §8• §bFabric 26.3"
+  },
+  "links": {
+    "site": "",
+    "discord": ""
+  },
+  "letterWords": [
+    "Teaming",
+    "Explore",
+    "Adventure",
+    "Minecraft",
+    "Imagine",
+    "Nights",
+    "Gang"
+  ],
+  "curseforgeApiKey": "",
+  "modpack": {
+    "id": "teaming-pack",
+    "name": "Teaming Pack",
+    "description": "Сборка сервера Teaming: оптимизация, шейдеры и удобства. Ставится одной кнопкой.",
+    "server": true,
+    "_note": "Состав пака (версия, загрузчик, моды) берётся из GitHub: <repo>/modpack/pack.json",
+    "minecraft": "26.3",
+    "loader": "fabric",
+    "mods": [
+      "modrinth:fabric-api",
+      "modrinth:sodium",
+      "modrinth:lithium",
+      "modrinth:iris",
+      "modrinth:modmenu"
+    ]
+  },
+  "github": {
+    "owner": "Dex091",
+    "repo": "teaming-launcher",
+    "branch": "main",
+    "packDir": "modpack"
+  }
+}

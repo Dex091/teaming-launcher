@@ -1,0 +1,421 @@
+import { useEffect, useMemo, useRef, useState } from 'react'
+import SkinViewer from '../skin/SkinViewer.jsx'
+import { SIZE, parts, faces, upgradeLegacy, mirrorPixel } from '../skin/uv.js'
+import { randomSkin, DETAILS, addDetail, clearOverlay, blank, parseHex } from '../skin/generate.js'
+
+const api = window.teaming
+const SCALE = 6 // увеличение плоской развёртки
+
+const TOOLS = [
+  ['pencil', 'Кисть', 'B'],
+  ['eraser', 'Ластик', 'E'],
+  ['fill', 'Заливка', 'G'],
+  ['picker', 'Пипетка', 'I'],
+  ['rotate', 'Вращать', 'R']
+]
+const SWATCHES = ['#14141a', '#3a3a46', '#8a8a99', '#f4f4f8', '#ff6a3d', '#ff4da0', '#6b4dff', '#3c9bff', '#3cbe78', '#ffc93c', '#7a5034', '#f0c3a0', '#c68c64', '#5a3a28', '#e0304f', '#00b4c0']
+
+const toHex = (r, g, b) => '#' + [r, g, b].map((v) => v.toString(16).padStart(2, '0')).join('')
+
+/** Прямоугольник грани, в который попадает пиксель (чтобы заливка не перетекала на соседние грани). */
+function faceRect(px, py, slim) {
+  for (const p of parts(slim))
+    for (const layer of ['uv', 'ov'])
+      for (const r of Object.values(faces(p[layer], p.w, p.h, p.d)))
+        if (px >= r[0] && py >= r[1] && px < r[0] + r[2] && py < r[1] + r[3]) return Object.assign(r, { ov: layer === 'ov' })
+  return null
+}
+
+export default function Skin({ toast, onSaved }) {
+  const work = useMemo(() => blank(), [])
+  window.__debug = { ...(window.__debug || {}), skinCanvas: work }
+  const [version, setVersion] = useState(0)
+  const [slim, setSlim] = useState(false)
+  const [tool, setTool] = useState('pencil')
+  const [color, setColor] = useState('#ff6a3d')
+  const [layer, setLayer] = useState('base')
+  const [mirror, setMirror] = useState(false)
+  const [overlay, setOverlay] = useState(true)
+  const [walk, setWalk] = useState(false)
+  const [detailOwn, setDetailOwn] = useState(false)
+  const [dirty, setDirty] = useState(false)
+  const [recent, setRecent] = useState([])
+  const hist = useRef({ past: [], future: [] })
+  const flat = useRef(null)
+  const fileRef = useRef(null)
+
+  const bump = () => {
+    setVersion((v) => v + 1)
+    setDirty(true)
+  }
+  const snapshot = () => {
+    const h = hist.current
+    h.past.push(work.getContext('2d').getImageData(0, 0, SIZE, SIZE))
+    if (h.past.length > 60) h.past.shift()
+    h.future = []
+  }
+  const restore = (from, to) => {
+    const x = work.getContext('2d')
+    const img = from.pop()
+    if (!img) return
+    to.push(x.getImageData(0, 0, SIZE, SIZE))
+    x.putImageData(img, 0, 0)
+    bump()
+  }
+  const undo = () => restore(hist.current.past, hist.current.future)
+  const redo = () => restore(hist.current.future, hist.current.past)
+
+  const loadImage = async (src, slimFlag) => {
+    const img = new Image()
+    img.src = src
+    await img.decode()
+    if (img.width !== 64 || (img.height !== 64 && img.height !== 32)) throw new Error(`Скин должен быть 64×64 или 64×32, а не ${img.width}×${img.height}`)
+    const x = work.getContext('2d')
+    x.clearRect(0, 0, SIZE, SIZE)
+    x.drawImage(img.height === 32 ? upgradeLegacy(img) : img, 0, 0)
+    if (slimFlag !== undefined) setSlim(slimFlag)
+  }
+
+  // стартуем с сохранённого скина или со случайного
+  useEffect(() => {
+    api.skin.get().then(async (s) => {
+      if (s?.png) await loadImage(s.png, s.slim).catch(() => {})
+      else {
+        const r = randomSkin()
+        work.getContext('2d').drawImage(r.canvas, 0, 0)
+        setSlim(r.slim)
+      }
+      setVersion((v) => v + 1)
+    })
+  }, [])
+
+  // плоская развёртка
+  useEffect(() => {
+    const c = flat.current
+    if (!c) return
+    const x = c.getContext('2d')
+    x.imageSmoothingEnabled = false
+    x.clearRect(0, 0, c.width, c.height)
+    for (let j = 0; j < SIZE / 4; j++) for (let i = 0; i < SIZE / 4; i++) {
+      x.fillStyle = (i + j) % 2 ? 'rgba(255,255,255,0.035)' : 'rgba(255,255,255,0.015)'
+      x.fillRect(i * 4 * SCALE, j * 4 * SCALE, 4 * SCALE, 4 * SCALE)
+    }
+    x.drawImage(work, 0, 0, SIZE * SCALE, SIZE * SCALE)
+    // контуры граней выбранного слоя
+    x.lineWidth = 1
+    for (const p of parts(slim))
+      for (const [lay, col] of [['uv', 'rgba(255,255,255,0.22)'], ['ov', 'rgba(255,140,90,0.35)']]) {
+        x.strokeStyle = (lay === 'ov') === (layer === 'overlay') ? col : 'rgba(255,255,255,0.06)'
+        for (const r of Object.values(faces(p[lay], p.w, p.h, p.d))) x.strokeRect(r[0] * SCALE + 0.5, r[1] * SCALE + 0.5, r[2] * SCALE - 1, r[3] * SCALE - 1)
+      }
+  }, [version, slim, layer])
+
+  // ─── инструменты ───
+  const stroke = useRef(null)
+  const setPx = (x, X, Y) => {
+    if (tool === 'eraser') x.clearRect(X, Y, 1, 1)
+    else {
+      x.fillStyle = color
+      x.fillRect(X, Y, 1, 1)
+    }
+  }
+  const apply = (X, Y, phase) => {
+    if (phase === 'end') {
+      stroke.current = null
+      return
+    }
+    const x = work.getContext('2d')
+    if (tool === 'picker') {
+      const d = x.getImageData(X, Y, 1, 1).data
+      if (d[3] > 0) {
+        setColor(toHex(d[0], d[1], d[2]))
+        setTool('pencil')
+      }
+      return
+    }
+    if (phase === 'start') {
+      snapshot()
+      stroke.current = { last: null }
+      if (tool !== 'eraser') setRecent((r) => [color, ...r.filter((c) => c !== color)].slice(0, 8))
+    }
+    if (tool === 'fill') {
+      if (phase !== 'start') return
+      const rect = faceRect(X, Y, slim)
+      if (!rect) return
+      const img = x.getImageData(0, 0, SIZE, SIZE)
+      const at = (a, b) => img.data.slice((b * SIZE + a) * 4, (b * SIZE + a) * 4 + 4).join()
+      const target = at(X, Y)
+      const [r, g, b] = parseHex(color)
+      const seen = new Set()
+      const q = [[X, Y]]
+      while (q.length) {
+        const [a, c] = q.pop()
+        if (a < rect[0] || c < rect[1] || a >= rect[0] + rect[2] || c >= rect[1] + rect[3]) continue
+        const k = c * SIZE + a
+        if (seen.has(k) || at(a, c) !== target) continue
+        seen.add(k)
+        img.data.set([r, g, b, 255], k * 4)
+        q.push([a + 1, c], [a - 1, c], [a, c + 1], [a, c - 1])
+      }
+      x.putImageData(img, 0, 0)
+      bump()
+      return
+    }
+    // кисть/ластик: соединяем точки линией, чтобы быстрые движения не оставляли пропусков
+    const pts = []
+    const last = stroke.current?.last
+    if (last && Math.abs(last[0] - X) + Math.abs(last[1] - Y) < 6) {
+      const n = Math.max(Math.abs(X - last[0]), Math.abs(Y - last[1]))
+      for (let i = 1; i <= n; i++) pts.push([Math.round(last[0] + ((X - last[0]) * i) / n), Math.round(last[1] + ((Y - last[1]) * i) / n)])
+    } else pts.push([X, Y])
+    for (const [a, c] of pts) {
+      setPx(x, a, c)
+      if (mirror) {
+        const m = mirrorPixel(a, c, slim)
+        if (m) setPx(x, m[0], m[1])
+      }
+    }
+    if (stroke.current) stroke.current.last = [X, Y]
+    bump()
+  }
+
+  // мышь на плоской развёртке
+  const flatDown = useRef(false)
+  const flatPos = (e) => {
+    const r = flat.current.getBoundingClientRect()
+    return [Math.floor(((e.clientX - r.left) / r.width) * SIZE), Math.floor(((e.clientY - r.top) / r.height) * SIZE)]
+  }
+  const flatValid = ([X, Y]) => {
+    const rect = faceRect(X, Y, slim)
+    if (!rect) return false
+    return tool === 'picker' || rect.ov === (layer === 'overlay')
+  }
+
+  // горячие клавиши
+  useEffect(() => {
+    const k = (e) => {
+      if (e.target.tagName === 'INPUT') return
+      if (e.ctrlKey && e.code === 'KeyZ') return e.preventDefault(), e.shiftKey ? redo() : undo()
+      if (e.ctrlKey && e.code === 'KeyY') return e.preventDefault(), redo()
+      const t = TOOLS.find((q) => 'Key' + q[2] === e.code)
+      if (t && !e.ctrlKey) setTool(t[0])
+      if (e.code === 'KeyM') setMirror((v) => !v)
+    }
+    window.addEventListener('keydown', k)
+    return () => window.removeEventListener('keydown', k)
+  })
+
+  // ─── действия ───
+  const doRandom = () => {
+    snapshot()
+    const r = randomSkin()
+    const x = work.getContext('2d')
+    x.clearRect(0, 0, SIZE, SIZE)
+    x.drawImage(r.canvas, 0, 0)
+    setSlim(r.slim)
+    bump()
+  }
+  const doDetail = (d) => {
+    snapshot()
+    addDetail(work, d.id, detailOwn ? color : d.color, slim)
+    setOverlay(true)
+    bump()
+  }
+  const doClearOverlay = () => {
+    snapshot()
+    clearOverlay(work, slim)
+    bump()
+  }
+  const onFile = async (e) => {
+    const f = e.target.files?.[0]
+    e.target.value = ''
+    if (!f) return
+    snapshot()
+    try {
+      await loadImage(URL.createObjectURL(f))
+      bump()
+      toast('ok', 'Скин загружен — можно дорабатывать')
+    } catch (err) {
+      hist.current.past.pop()
+      toast('error', err.message)
+    }
+  }
+  const save = async () => {
+    try {
+      await api.skin.save(work.toDataURL('image/png'), slim)
+      setDirty(false)
+      onSaved?.()
+      toast('ok', 'Скин сохранён')
+    } catch (e) {
+      toast('error', e.message)
+    }
+  }
+  const download = () => {
+    const a = document.createElement('a')
+    a.href = work.toDataURL('image/png')
+    a.download = 'teaming-skin.png'
+    a.click()
+  }
+
+  const paintTool = tool !== 'rotate'
+
+  return (
+    <div className="skin-page">
+      <div className="page-head">
+        <h1>
+          <span className="idx">05</span>Скин
+        </h1>
+        <div className="skin-head-actions">
+          <button className="btn" onClick={() => fileRef.current.click()}>
+            Загрузить PNG
+          </button>
+          <button className="btn" onClick={download}>
+            Скачать
+          </button>
+          <button className="play skin-save" onClick={save} disabled={!dirty}>
+            {dirty ? 'Сохранить' : 'Сохранено'}
+          </button>
+          <input ref={fileRef} type="file" accept="image/png" hidden onChange={onFile} />
+        </div>
+      </div>
+
+      <div className="skin-grid">
+        {/* 3D */}
+        <section className="skin-stage">
+          <SkinViewer canvas={work} slim={slim} version={version} overlay={overlay} layer={layer} paint={paintTool} pose={walk ? 'walk' : 'stand'} color={color} eraser={tool === 'eraser'} onStroke={apply} />
+          <div className="skin-stage-bar">
+            <div className="seg">
+              <button className={!slim ? 'on' : ''} onClick={() => setSlim(false)}>
+                Классика
+              </button>
+              <button className={slim ? 'on' : ''} onClick={() => setSlim(true)}>
+                Тонкие руки
+              </button>
+            </div>
+            <div className="seg">
+              <button className={overlay ? 'on' : ''} onClick={() => setOverlay((v) => !v)}>
+                Второй слой
+              </button>
+              <button className={walk ? 'on' : ''} onClick={() => setWalk((v) => !v)}>
+                Ходьба
+              </button>
+            </div>
+          </div>
+          <div className="skin-hint">{paintTool ? 'Рисуй прямо по модели · тяни фон или ПКМ — вращать · колесо — ближе · двойной клик — сброс' : 'Тяни — вращать · колесо — ближе · двойной клик — сброс'}</div>
+        </section>
+
+        {/* инструменты */}
+        <section className="skin-tools">
+          <div className="skin-block">
+            <span className="label">Генератор</span>
+            <button className="skin-random" onClick={doRandom}>
+              <span className="dice">⚄</span>
+              <span>
+                <b>Случайный скин</b>
+                <small>Лицо, причёска, одежда — каждый раз новый</small>
+              </span>
+            </button>
+          </div>
+
+          <div className="skin-block">
+            <span className="label">Инструменты</span>
+            <div className="skin-toolrow">
+              {TOOLS.map(([id, name, key]) => (
+                <button key={id} className={tool === id ? 'on' : ''} onClick={() => setTool(id)} title={`${name} (${key})`}>
+                  {name}
+                </button>
+              ))}
+            </div>
+            <div className="skin-toolrow">
+              <div className="seg">
+                <button className={layer === 'base' ? 'on' : ''} onClick={() => setLayer('base')}>
+                  Основной слой
+                </button>
+                <button
+                  className={layer === 'overlay' ? 'on' : ''}
+                  onClick={() => {
+                    setLayer('overlay')
+                    setOverlay(true)
+                  }}
+                >
+                  Второй слой
+                </button>
+              </div>
+              <button className={`chip ${mirror ? 'on' : ''}`} onClick={() => setMirror((v) => !v)} title="M">
+                Симметрия
+              </button>
+            </div>
+            <div className="skin-undo">
+              <button className="btn" onClick={undo}>
+                ↶ Отменить
+              </button>
+              <button className="btn" onClick={redo}>
+                ↷ Вернуть
+              </button>
+            </div>
+          </div>
+
+          <div className="skin-block">
+            <span className="label">Цвет</span>
+            <div className="skin-colors">
+              <label className="skin-color-main" style={{ background: color }}>
+                <input type="color" value={color} onChange={(e) => setColor(e.target.value)} />
+              </label>
+              <div className="skin-swatches">
+                {[...recent, ...SWATCHES.filter((s) => !recent.includes(s))].slice(0, 16).map((s) => (
+                  <button key={s} style={{ background: s }} className={s === color ? 'on' : ''} onClick={() => setColor(s)} />
+                ))}
+              </div>
+            </div>
+          </div>
+
+          <div className="skin-block">
+            <div className="skin-block-head">
+              <span className="label">Детали</span>
+              <label className="skin-own">
+                <input type="checkbox" checked={detailOwn} onChange={(e) => setDetailOwn(e.target.checked)} /> моим цветом
+              </label>
+            </div>
+            <div className="skin-details">
+              {DETAILS.map((d) => (
+                <button key={d.id} onClick={() => doDetail(d)}>
+                  <i style={{ background: detailOwn ? color : d.color }} />
+                  {d.label}
+                </button>
+              ))}
+              <button className="ghost" onClick={doClearOverlay}>
+                Снять всё
+              </button>
+            </div>
+          </div>
+
+          <div className="skin-block">
+            <span className="label">Развёртка</span>
+            <canvas
+              ref={flat}
+              className="skin-flat"
+              width={SIZE * SCALE}
+              height={SIZE * SCALE}
+              onPointerDown={(e) => {
+                const p = flatPos(e)
+                if (!flatValid(p)) return
+                flatDown.current = true
+                e.currentTarget.setPointerCapture(e.pointerId)
+                apply(p[0], p[1], 'start')
+              }}
+              onPointerMove={(e) => {
+                if (!flatDown.current) return
+                const p = flatPos(e)
+                if (flatValid(p)) apply(p[0], p[1], 'move')
+              }}
+              onPointerUp={() => {
+                flatDown.current = false
+                apply(0, 0, 'end')
+              }}
+            />
+          </div>
+        </section>
+      </div>
+    </div>
+  )
+}

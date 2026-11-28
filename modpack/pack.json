@@ -1,0 +1,54 @@
+{
+  "id": "teaming-pack",
+  "name": "Teaming Pack",
+  "description": "Сборка сервера Teaming: оптимизация, шейдеры и удобства. Ставится одной кнопкой.",
+  "version": "2",
+  "minecraft": "26.3",
+  "loader": "fabric",
+  "server": true,
+  "files": [
+    {
+      "path": "mods/fabric-api-0.166.2+26.3.jar",
+      "sha1": "65636253571429971f25f5619692e6c1a6362028",
+      "size": 1797523,
+      "title": "Fabric API",
+      "version": "0.166.2+26.3"
+    },
+    {
+      "path": "mods/lithium-fabric-0.26.4+mc26.3.jar",
+      "sha1": "b87fcae581c1ff1b3aac8314004c9d7616f90827",
+      "size": 921530,
+      "title": "Lithium",
+      "version": "0.26.4+mc26.3"
+    },
+    {
+      "path": "mods/modmenu-21.0.1.jar",
+      "sha1": "884ab621735264187ccbfc87017cf55bb54d47ee",
+      "size": 862761,
+      "title": "Mod Menu",
+      "version": "21.0.1"
+    },
+    {
+      "path": "mods/placeholder-api-3.2.0+26.3.jar",
+      "sha1": "4c455faa6333dbaef72cedbb91fe4a2a03176741",
+      "size": 254959,
+      "title": "Placeholder API",
+      "version": "3.2.0+26.3"
+    },
+    {
+      "path": "mods/sodium-fabric-0.9.3+mc26.3.jar",
+      "sha1": "818009279d57d8c8c4fa814e685e7c9122f7677f",
+      "size": 1914989,
+      "title": "Sodium",
+      "version": "0.9.3+mc26.3"
+    },
+    {
+      "path": "mods/teaming-guard-1.1.0.jar",
+      "sha1": "7c9f8934ac3085d31750adb7c0fa31776e421627",
+      "size": 29679,
+      "title": "Teaming Guard",
+      "version": "1.1.0"
+    }
+  ],
+  "updated": "2026-11-28T09:13:02.331Z"
+}

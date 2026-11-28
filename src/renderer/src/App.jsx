@@ -1,0 +1,191 @@
+import { useEffect, useMemo, useRef, useState } from 'react'
+import DotField from './fx/DotField.jsx'
+import Header from './components/Header.jsx'
+import PlayBar from './components/PlayBar.jsx'
+import LaunchFlash from './components/LaunchFlash.jsx'
+import Home from './pages/Home.jsx'
+import Settings from './pages/Settings.jsx'
+import Mods from './pages/Mods.jsx'
+import Skin from './pages/Skin.jsx'
+import { LOADER_LABEL } from './components/PlayBar.jsx'
+import Console from './pages/Console.jsx'
+
+const api = window.teaming
+const MAX_LOG = 4000
+
+export default function App() {
+  const [page, setPage] = useState('home')
+  const [skinVer, setSkinVer] = useState(0)
+  const [brand, setBrand] = useState(null)
+  const [system, setSystem] = useState(null)
+  const [settings, setSettings] = useState(null)
+  const [versions, setVersions] = useState(null)
+  const [support, setSupport] = useState(null)
+  const [game, setGame] = useState({ state: 'idle' })
+  const [progress, setProgress] = useState(null)
+  const [logs, setLogs] = useState([])
+  const [toast, setToast] = useState(null)
+  const [flash, setFlash] = useState(false)
+  const saveTimer = useRef(null)
+  const prevState = useRef('idle')
+
+  const showToast = (kind, text) => {
+    const id = Date.now()
+    setToast({ kind, text, id })
+    setTimeout(() => setToast((t) => (t?.id === id ? null : t)), 6000)
+  }
+
+  const fireFlash = () => {
+    setFlash(true)
+    setTimeout(() => setFlash(false), 1700)
+  }
+
+  useEffect(() => {
+    api.brand().then(setBrand)
+    api.system().then(setSystem)
+    api.settings.get().then(setSettings)
+    api.versions().then(setVersions)
+    api.loaders().then(setSupport)
+    window.__debug = { ...(window.__debug || {}), flash: fireFlash, loader: (l) => update({ loader: l }) }
+
+    const offs = [
+      api.game.onProgress(setProgress),
+      api.game.onState((s) => {
+        setGame(s)
+        if (s.state === 'running' && prevState.current !== 'running') fireFlash()
+        prevState.current = s.state
+        if (s.state !== 'preparing') setProgress(null)
+        if (s.error) showToast('error', s.error)
+        else if (s.state === 'idle' && s.code && s.code !== 0) showToast('error', `Игра завершилась с кодом ${s.code} — смотри консоль`)
+        if (s.state === 'idle') api.versions().then(setVersions)
+      }),
+      api.game.onLog((chunk) =>
+        setLogs((prev) => {
+          const next = prev.concat(chunk.split(/\r?\n/).filter(Boolean))
+          return next.length > MAX_LOG ? next.slice(-MAX_LOG) : next
+        })
+      )
+    ]
+    return () => offs.forEach((f) => f())
+  }, [])
+
+  const update = (patch) => {
+    setSettings((s) => {
+      const next = { ...s, ...patch }
+      clearTimeout(saveTimer.current)
+      saveTimer.current = setTimeout(() => api.settings.set(next), 300)
+      return next
+    })
+  }
+
+  const visibleVersions = useMemo(() => {
+    if (!versions || !settings) return []
+    return versions.versions.filter(
+      (v) =>
+        v.type === 'release' ||
+        versions.installed.includes(v.id) ||
+        (settings.showSnapshots && v.type === 'snapshot') ||
+        (settings.showOld && (v.type === 'old_beta' || v.type === 'old_alpha'))
+    )
+  }, [versions, settings])
+
+  const selected = settings?.version || versions?.latest?.release
+  const busy = game.state !== 'idle'
+  const pack = brand?.modpack || null
+  const loader = settings?.loader === 'pack' && !pack ? 'vanilla' : settings?.loader || 'vanilla'
+  const profile = loader === 'pack' ? { pack: true } : { mc: selected, loader }
+  const labelOf = (p) => (p.pack ? `${pack?.name} · ${pack?.minecraft}` : `${p.mc} · ${LOADER_LABEL[p.loader]}`)
+
+  const launch = async (withServer, override) => {
+    if (!selected) return
+    if (!settings.username?.trim()) return showToast('error', 'Введи ник')
+    // на сервер сообщества — с модпаком, если он помечен как серверный
+    const p = override || (withServer && pack?.server ? { pack: true } : profile)
+    setLogs((l) => l.concat(`──────── Запуск ${labelOf(p)} ────────`))
+    const server = withServer && brand?.server ? { address: brand.server.address, port: brand.server.port } : null
+    const res = await api.game.launch(p, server)
+    if (!res.ok && res.error) showToast('error', res.error)
+  }
+
+  // выбрать загрузчик; если текущая версия им не поддерживается — взять свежую поддерживаемую
+  const switchLoader = (l) => {
+    const ok = (id) => l === 'vanilla' || support?.[l]?.includes(id)
+    const mc = ok(selected) ? selected : visibleVersions.find((v) => v.type === 'release' && ok(v.id))?.id
+    update({ loader: l, ...(mc ? { version: mc } : {}) })
+    return mc
+  }
+
+  const installOptifineAlt = async () => {
+    const mc = switchLoader('fabric')
+    if (!mc) return showToast('error', 'Fabric пока недоступен — проверь интернет')
+    showToast('ok', `Ставлю Sodium + Iris для ${mc}…`)
+    const p = { mc, loader: 'fabric' }
+    for (const id of ['sodium', 'iris']) {
+      const r = await api.mods.install({ source: 'modrinth', id, profile: p })
+      if (!r.ok) return showToast('error', r.error)
+    }
+    showToast('ok', `Sodium + Iris установлены для ${mc} · Fabric`)
+  }
+
+  return (
+    <div className="app">
+      <DotField boost={busy ? 1 : page === 'home' ? 0 : -0.55} />
+      {!settings || !brand ? (
+        <div className="boot label">teaming / загрузка</div>
+      ) : (
+        <>
+          <Header page={page} setPage={setPage} running={game.state === 'running'} busy={busy} />
+          <main className="content">
+            <div className="page" key={page}>
+              {page === 'home' && (
+                <Home
+                  brand={brand}
+                  busy={busy}
+                  selected={selected}
+                  onPlayServer={() => launch(true)}
+                />
+              )}
+              {page === 'mods' && (
+                <Mods
+                  brand={brand}
+                  profile={profile}
+                  profileLabel={labelOf(profile)}
+                  busy={busy}
+                  onPlayPack={() => launch(false, { pack: true })}
+                  onSwitchLoader={switchLoader}
+                  toast={showToast}
+                />
+              )}
+              {page === 'skin' && <Skin toast={showToast} onSaved={() => setSkinVer((v) => v + 1)} />}
+              {page === 'settings' && <Settings settings={settings} update={update} system={system} busy={busy} />}
+              {page === 'console' && <Console logs={logs} clear={() => setLogs([])} running={game.state === 'running'} />}
+            </div>
+            <PlayBar
+              settings={settings}
+              update={update}
+              versions={visibleVersions}
+              installed={versions?.installed || []}
+              latest={versions?.latest}
+              selected={selected}
+              support={support}
+              pack={pack}
+              game={game}
+              progress={progress}
+              onPlay={() => launch(false)}
+              onKill={() => api.game.kill()}
+              onOptifine={installOptifineAlt}
+              skinVer={skinVer}
+              onSkin={() => setPage('skin')}
+            />
+          </main>
+          {flash && <LaunchFlash version={labelOf(profile)} username={settings.username} />}
+        </>
+      )}
+      {toast && (
+        <div className={`toast ${toast.kind}`} key={toast.id} onClick={() => setToast(null)}>
+          {toast.text}
+        </div>
+      )}
+    </div>
+  )
+}

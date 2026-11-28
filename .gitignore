@@ -1,0 +1,12 @@
+node_modules/
+out/
+dist/
+tools/
+tmp-test/
+guard-mod/build/
+guard-mod/.gradle/
+*.log
+secrets.json
+for-github/
+backups/
+scripts/fix-appdata.*

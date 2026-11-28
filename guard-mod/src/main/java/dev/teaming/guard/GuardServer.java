@@ -1,0 +1,337 @@
+package dev.teaming.guard;
+
+import com.google.gson.Gson;
+import com.google.gson.GsonBuilder;
+import com.google.gson.JsonArray;
+import com.google.gson.JsonElement;
+import com.google.gson.JsonObject;
+import com.google.gson.JsonParser;
+import com.mojang.brigadier.arguments.StringArgumentType;
+import io.netty.buffer.Unpooled;
+import java.net.URI;
+import java.net.http.HttpClient;
+import java.net.http.HttpRequest;
+import java.net.http.HttpResponse;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.security.KeyFactory;
+import java.security.PublicKey;
+import java.security.SecureRandom;
+import java.security.Signature;
+import java.security.spec.X509EncodedKeySpec;
+import java.time.Duration;
+import java.time.Instant;
+import java.util.ArrayList;
+import java.util.Base64;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.Executors;
+import java.util.concurrent.ScheduledExecutorService;
+import java.util.concurrent.TimeUnit;
+import net.fabricmc.api.DedicatedServerModInitializer;
+import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
+import net.fabricmc.fabric.api.networking.v1.ServerLoginConnectionEvents;
+import net.fabricmc.fabric.api.networking.v1.ServerLoginNetworking;
+import net.fabricmc.loader.api.FabricLoader;
+import net.minecraft.commands.Commands;
+import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.network.ServerLoginPacketListenerImpl;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
+/**
+ * Серверная часть: при входе спрашивает клиента и пускает, только если
+ *  1) ответил наш мод и вход подписан ключом из Teaming Launcher;
+ *  2) ник привязан к этому ключу (первый вход — привязка);
+ *  3) все jar-файлы модов игрока есть в сборке (pack.json из GitHub + allowedSha1).
+ */
+public final class GuardServer implements DedicatedServerModInitializer {
+	private static final Logger LOG = LoggerFactory.getLogger("teaming-guard");
+	private static final Gson GSON = new GsonBuilder().setPrettyPrinting().disableHtmlEscaping().create();
+	private static final SecureRandom RANDOM = new SecureRandom();
+
+	private final Path dir = FabricLoader.getInstance().getConfigDir();
+	private final Path configFile = dir.resolve("teaming-guard.json");
+	private final Path playersFile = dir.resolve("teaming-guard-players.json");
+	private final Path packCache = dir.resolve("teaming-guard-pack-cache.json");
+
+	private final Map<ServerLoginPacketListenerImpl, byte[]> nonces = new ConcurrentHashMap<>();
+	private volatile Config config = new Config();
+	private volatile Set<String> allowed = Set.of();
+	private volatile String allowedFrom = "нет";
+	private JsonObject players = new JsonObject();
+	private final ScheduledExecutorService timer = Executors.newSingleThreadScheduledExecutor(r -> {
+		Thread t = new Thread(r, "teaming-guard");
+		t.setDaemon(true);
+		return t;
+	});
+
+	static final class Config {
+		String _readme = "packUrl — адрес pack.json модпака (raw.githubusercontent.com/<owner>/<repo>/main/modpack/pack.json). "
+				+ "Можно вместо него положить pack.json рядом как config/teaming-pack.json. allowedSha1 — разрешённые сверх пака SHA1 jar-файлов.";
+		String packUrl = "";
+		List<String> allowedSha1 = new ArrayList<>();
+		boolean requireLauncher = true;
+		boolean bindNames = true;
+		boolean checkMods = true;
+		int refreshMinutes = 10;
+		String msgNoLauncher = "Вход на сервер Teaming — только через Teaming Launcher.\nСкачай его и выбери «Наш модпак».";
+		String msgBadKey = "Не удалось проверить вход. Перезапусти игру из Teaming Launcher.";
+		String msgNameTaken = "Ник «%s» уже привязан к другому игроку.\nЕсли это твой ник — напиши администрации.";
+		String msgExtraMods = "На сервере можно играть только со сборкой Teaming.\nЛишние моды: %s\nЗапусти игру из лаунчера — он уберёт их сам.";
+	}
+
+	@Override
+	public void onInitializeServer() {
+		Guard.registerPayloads();
+		reload();
+		timer.scheduleAtFixedRate(this::refreshPack, config.refreshMinutes, Math.max(1, config.refreshMinutes), TimeUnit.MINUTES);
+
+		ServerLoginConnectionEvents.QUERY_START.register((handler, server, sender, sync) -> {
+			byte[] nonce = new byte[32];
+			RANDOM.nextBytes(nonce);
+			nonces.put(handler, nonce);
+			FriendlyByteBuf buf = new FriendlyByteBuf(Unpooled.buffer());
+			buf.writeByteArray(nonce);
+			sender.sendPacket(Guard.CHANNEL, buf);
+		});
+		registerSkins();
+		ServerLoginConnectionEvents.DISCONNECT.register((handler, server) -> nonces.remove(handler));
+		ServerLoginNetworking.registerGlobalReceiver(Guard.CHANNEL, (server, handler, understood, buf, sync, sender) -> {
+			byte[] nonce = nonces.remove(handler);
+			String reason = check(handler, understood, buf, nonce);
+			if (reason != null) handler.disconnect(Component.literal(reason));
+		});
+
+		CommandRegistrationCallback.EVENT.register((dispatcher, ctx, env) -> dispatcher.register(Commands.literal("teamingguard")
+				.requires(Commands.hasPermission(Commands.LEVEL_ADMINS))
+				.then(Commands.literal("reload").executes(c -> {
+					reload();
+					c.getSource().sendSuccess(() -> Component.literal("Teaming Guard: настройки перечитаны, разрешено файлов: " + allowed.size() + " (" + allowedFrom + ")"), true);
+					return 1;
+				}))
+				.then(Commands.literal("unbind").then(Commands.argument("name", StringArgumentType.word()).executes(c -> {
+					String name = StringArgumentType.getString(c, "name").toLowerCase(Locale.ROOT);
+					boolean had;
+					synchronized (this) {
+						had = players.remove(name) != null;
+						savePlayers();
+					}
+					c.getSource().sendSuccess(() -> Component.literal(had ? "Ник " + name + " отвязан — следующий вход привяжет его заново" : "Ник " + name + " не был привязан"), true);
+					return 1;
+				})))));
+	}
+
+	/* ─────────── скины ─────────── */
+
+	record Skin(boolean slim, byte[] png) {}
+
+	private final Map<String, Skin> pendingSkins = new ConcurrentHashMap<>(); // по нику, до входа в мир
+	private final Map<java.util.UUID, Skin> skins = new ConcurrentHashMap<>(); // игроки онлайн
+
+	/** Только настоящий PNG 64×64 — ничего лишнего другим игрокам не пересылаем. */
+	private static boolean validSkin(byte[] png) {
+		try {
+			if (png.length < 8 || png[0] != (byte) 0x89 || png[1] != 'P' || png[2] != 'N' || png[3] != 'G') return false;
+			var img = javax.imageio.ImageIO.read(new java.io.ByteArrayInputStream(png));
+			return img != null && img.getWidth() == 64 && img.getHeight() == 64;
+		} catch (Exception e) {
+			return false;
+		}
+	}
+
+	private void registerSkins() {
+		net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents.JOIN.register((handler, sender, server) -> {
+			var player = handler.player;
+			Skin mine = pendingSkins.remove(player.getGameProfile().name().toLowerCase(Locale.ROOT));
+			// новичку — скины всех, кто уже онлайн
+			if (net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking.canSend(player, SkinPayload.TYPE))
+				skins.forEach((id, s) -> net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking.send(player, new SkinPayload(id, s.slim(), s.png())));
+			if (mine == null) return;
+			skins.put(player.getUUID(), mine);
+			SkinPayload p = new SkinPayload(player.getUUID(), mine.slim(), mine.png());
+			// сам игрок в момент JOIN ещё может не числиться в списке — шлём ему отдельно
+			java.util.Set<net.minecraft.server.level.ServerPlayer> to = new java.util.LinkedHashSet<>(server.getPlayerList().getPlayers());
+			to.add(player);
+			for (var other : to)
+				if (net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking.canSend(other, SkinPayload.TYPE)) net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking.send(other, p);
+		});
+		net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> {
+			if (skins.remove(handler.player.getUUID()) == null) return;
+			SkinPayload p = new SkinPayload(handler.player.getUUID(), false, new byte[0]);
+			for (var other : server.getPlayerList().getPlayers())
+				if (other != handler.player && net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking.canSend(other, SkinPayload.TYPE)) net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking.send(other, p);
+		});
+	}
+
+	/** null — пускаем, иначе текст причины отказа. */
+	private String check(ServerLoginPacketListenerImpl handler, boolean understood, FriendlyByteBuf buf, byte[] nonce) {
+		Config cfg = config;
+		// getUserName() отдаёт «Ник (/адрес)» — берём только ник (пробелов в нике не бывает)
+		String name = handler.getUserName();
+		int cut = name.indexOf(" (");
+		if (cut > 0) name = name.substring(0, cut);
+		if (!understood || nonce == null) {
+			if (!cfg.requireLauncher) return null;
+			LOG.info("{}: нет Teaming Guard на клиенте — не пускаю", name);
+			return cfg.msgNoLauncher;
+		}
+		try {
+			int protocol = buf.readVarInt();
+			String launcher = buf.readUtf(64);
+			byte[] pub = buf.readByteArray(512);
+			byte[] sig = buf.readByteArray(512);
+			int n = buf.readVarInt();
+			List<String[]> jars = new ArrayList<>();
+			for (int i = 0; i < Math.min(n, 4096); i++) jars.add(new String[] { buf.readUtf(512), buf.readUtf(64) });
+			Skin skin = null;
+			if (protocol >= 2 && buf.readBoolean()) {
+				byte[] png = buf.readByteArray(SkinPayload.MAX_PNG);
+				boolean slim = buf.readBoolean();
+				if (validSkin(png)) skin = new Skin(slim, png);
+			}
+
+			if (cfg.requireLauncher && (protocol != Guard.PROTOCOL || launcher.isEmpty() || pub.length == 0)) {
+				LOG.info("{}: вход не из лаунчера (protocol={}, launcher='{}')", name, protocol, launcher);
+				return cfg.msgNoLauncher;
+			}
+			if (pub.length > 0 && !verify(pub, sig, Guard.signedPayload(nonce, name))) {
+				LOG.info("{}: подпись не сошлась", name);
+				return cfg.msgBadKey;
+			}
+			if (cfg.bindNames && pub.length > 0) {
+				String key = name.toLowerCase(Locale.ROOT);
+				String pubB64 = Base64.getEncoder().encodeToString(pub);
+				synchronized (this) {
+					JsonElement bound = players.get(key);
+					if (bound == null) {
+						JsonObject o = new JsonObject();
+						o.addProperty("key", pubB64);
+						o.addProperty("bound", Instant.now().toString());
+						players.add(key, o);
+						savePlayers();
+						LOG.info("{}: ник привязан к ключу лаунчера", name);
+					} else if (!pubB64.equals(bound.getAsJsonObject().get("key").getAsString())) {
+						LOG.info("{}: ник привязан к другому ключу — не пускаю", name);
+						return String.format(cfg.msgNameTaken, name);
+					}
+				}
+			}
+			if (cfg.checkMods) {
+				Set<String> ok = allowed;
+				if (ok.isEmpty()) {
+					LOG.warn("Список модов сборки пуст (packUrl не задан и нет config/teaming-pack.json) — моды не проверяю");
+				} else {
+					List<String> extra = new ArrayList<>();
+					for (String[] j : jars) if (!ok.contains(j[1].toLowerCase(Locale.ROOT))) extra.add(j[0]);
+					if (!extra.isEmpty()) {
+						LOG.info("{}: лишние моды {}", name, extra);
+						String list = String.join(", ", extra.subList(0, Math.min(extra.size(), 8))) + (extra.size() > 8 ? " и ещё " + (extra.size() - 8) : "");
+						return String.format(cfg.msgExtraMods, list);
+					}
+				}
+			}
+			LOG.info("{}: проверка пройдена (лаунчер {}, модов {}{})", name, launcher, jars.size(), skin != null ? ", свой скин" : "");
+			if (skin != null) pendingSkins.put(name.toLowerCase(Locale.ROOT), skin);
+			else pendingSkins.remove(name.toLowerCase(Locale.ROOT));
+			return null;
+		} catch (Exception e) {
+			LOG.info("{}: битый ответ Teaming Guard: {}", name, e.toString());
+			return cfg.msgBadKey;
+		}
+	}
+
+	private static boolean verify(byte[] pub, byte[] sig, byte[] data) {
+		try {
+			PublicKey key = KeyFactory.getInstance("Ed25519").generatePublic(new X509EncodedKeySpec(pub));
+			Signature s = Signature.getInstance("Ed25519");
+			s.initVerify(key);
+			s.update(data);
+			return s.verify(sig);
+		} catch (Exception e) {
+			return false;
+		}
+	}
+
+	/* ─────────── настройки и списки ─────────── */
+
+	private synchronized void reload() {
+		try {
+			Files.createDirectories(dir);
+			if (Files.exists(configFile)) config = GSON.fromJson(Files.readString(configFile), Config.class);
+			Files.writeString(configFile, GSON.toJson(config)); // дописывает новые поля со значениями по умолчанию
+		} catch (Exception e) {
+			LOG.error("Не читается {}: {}", configFile, e.toString());
+		}
+		try {
+			players = Files.exists(playersFile) ? JsonParser.parseString(Files.readString(playersFile)).getAsJsonObject() : new JsonObject();
+		} catch (Exception e) {
+			LOG.error("Не читается {}: {}", playersFile, e.toString());
+		}
+		refreshPack();
+	}
+
+	private void savePlayers() {
+		try {
+			Files.writeString(playersFile, GSON.toJson(players));
+		} catch (Exception e) {
+			LOG.error("Не записать {}: {}", playersFile, e.toString());
+		}
+	}
+
+	/** Обновляет список разрешённых SHA1: pack.json из GitHub → кеш → config/teaming-pack.json. */
+	private void refreshPack() {
+		Config cfg = config;
+		String json = null;
+		String from = null;
+		if (!cfg.packUrl.isBlank()) {
+			try {
+				HttpClient http = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(10)).followRedirects(HttpClient.Redirect.NORMAL).build();
+				HttpResponse<String> r = http.send(HttpRequest.newBuilder(URI.create(cfg.packUrl)).timeout(Duration.ofSeconds(20))
+						.header("User-Agent", "teaming-guard").header("Cache-Control", "no-cache").build(), HttpResponse.BodyHandlers.ofString(StandardCharsets.UTF_8));
+				if (r.statusCode() == 200) {
+					json = r.body();
+					from = cfg.packUrl;
+					Files.writeString(packCache, json);
+				} else LOG.warn("pack.json: HTTP {}", r.statusCode());
+			} catch (Exception e) {
+				LOG.warn("pack.json не скачался: {}", e.toString());
+			}
+			if (json == null && Files.exists(packCache)) {
+				try {
+					json = Files.readString(packCache);
+					from = "кеш " + packCache.getFileName();
+				} catch (Exception ignored) {}
+			}
+		}
+		Path local = dir.resolve("teaming-pack.json");
+		if (json == null && Files.exists(local)) {
+			try {
+				json = Files.readString(local);
+				from = local.toString();
+			} catch (Exception ignored) {}
+		}
+		Set<String> set = new HashSet<>();
+		for (String s : cfg.allowedSha1) set.add(s.toLowerCase(Locale.ROOT));
+		if (json != null) {
+			try {
+				JsonArray files = JsonParser.parseString(json).getAsJsonObject().getAsJsonArray("files");
+				for (JsonElement f : files) {
+					JsonObject o = f.getAsJsonObject();
+					if (o.get("path").getAsString().toLowerCase(Locale.ROOT).endsWith(".jar")) set.add(o.get("sha1").getAsString().toLowerCase(Locale.ROOT));
+				}
+			} catch (Exception e) {
+				LOG.error("pack.json битый: {}", e.toString());
+			}
+		}
+		if (!set.equals(allowed)) LOG.info("Teaming Guard: разрешено jar-файлов {} ({})", set.size(), from == null ? "только allowedSha1" : from);
+		allowed = Set.copyOf(set);
+		allowedFrom = from == null ? "только allowedSha1" : from;
+	}
+}

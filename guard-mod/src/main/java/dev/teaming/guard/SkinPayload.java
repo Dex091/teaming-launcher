@@ -1,0 +1,29 @@
+package dev.teaming.guard;
+
+import java.util.UUID;
+import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+import net.minecraft.resources.Identifier;
+
+/** Сервер → клиент: скин игрока uuid (пустой png — убрать скин). */
+public record SkinPayload(UUID uuid, boolean slim, byte[] png) implements CustomPacketPayload {
+	public static final int MAX_PNG = 32 * 1024;
+	public static final Type<SkinPayload> TYPE = new Type<>(Identifier.fromNamespaceAndPath("teaming", "skin"));
+	public static final StreamCodec<RegistryFriendlyByteBuf, SkinPayload> CODEC = CustomPacketPayload.codec(SkinPayload::write, SkinPayload::read);
+
+	private static SkinPayload read(RegistryFriendlyByteBuf buf) {
+		return new SkinPayload(buf.readUUID(), buf.readBoolean(), buf.readByteArray(MAX_PNG));
+	}
+
+	private void write(RegistryFriendlyByteBuf buf) {
+		buf.writeUUID(uuid);
+		buf.writeBoolean(slim);
+		buf.writeByteArray(png);
+	}
+
+	@Override
+	public Type<? extends CustomPacketPayload> type() {
+		return TYPE;
+	}
+}

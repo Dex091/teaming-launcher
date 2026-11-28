@@ -1,0 +1,34 @@
+{
+  "name": "teaming-launcher",
+  "productName": "Teaming Launcher",
+  "version": "0.1.0",
+  "description": "Лаунчер сообщества Teaming",
+  "main": "./out/main/index.js",
+  "scripts": {
+    "dev": "electron-vite dev",
+    "build": "electron-vite build",
+    "start": "electron-vite preview",
+    "dist": "electron-vite build && electron-builder --win --publish never --config electron-builder.config.cjs",
+    "release": "electron-vite build && electron-builder --win --publish always --config electron-builder.config.cjs",
+    "pack": "node scripts/make-pack.mjs modpack"
+  },
+  "dependencies": {
+    "adm-zip": "0.5.16",
+    "electron-updater": "6.3.9"
+  },
+  "devDependencies": {
+    "@fontsource/anton": "5.1.0",
+    "@fontsource/grenze-gotisch": "5.1.0",
+    "@fontsource/inter": "5.1.0",
+    "@fontsource/jetbrains-mono": "5.1.0",
+    "@fontsource/playfair-display": "5.1.0",
+    "@vitejs/plugin-react": "4.3.4",
+    "electron": "33.2.1",
+    "electron-builder": "25.1.8",
+    "electron-vite": "2.3.0",
+    "react": "18.3.1",
+    "react-dom": "18.3.1",
+    "three": "^0.170.0",
+    "vite": "5.4.11"
+  }
+}

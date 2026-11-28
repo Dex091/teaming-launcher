@@ -1,0 +1,464 @@
+import { app, BrowserWindow, ipcMain, shell } from 'electron'
+import path from 'node:path'
+import fsp from 'node:fs/promises'
+import brand from '../../brand.config.json'
+import { getDirs } from './core/paths.js'
+import { listVersions } from './core/versions.js'
+import { launchGame } from './core/launch.js'
+import { pingServer } from './core/serverPing.js'
+import { loadSettings, saveSettings, totalMb } from './core/settings.js'
+import { loaderSupport, prepareProfile, instanceDir } from './core/loaders.js'
+import { searchMods, installMod, listMods, removeMod, toggleMod } from './core/mods.js'
+import { packStatus, installPack, packProfile, loadPack } from './core/modpack.js'
+import { initUpdater } from './core/updater.js'
+import { ensureIdentity } from './core/identity.js'
+
+let win = null
+let game = null
+let packBusy = false
+const dirs = getDirs()
+let pack = null
+// описание модпака: из GitHub (или старый список в brand.config.json); обновляем перед установкой/запуском
+let packLoading = null
+const refreshPack = () =>
+  (packLoading ||= loadPack(dirs, brand)
+    .then((p) => (pack = p))
+    .finally(() => (packLoading = null)))
+const packReady = refreshPack()
+// ключ CurseForge вшивается при сборке из secrets.json (см. electron.vite.config.mjs)
+const cfKey = __CF_KEY__ || brand.curseforgeApiKey || ''
+let updater = null
+
+function createWindow() {
+  win = new BrowserWindow({
+    width: 1240,
+    height: 760,
+    minWidth: 1040,
+    minHeight: 660,
+    frame: false,
+    show: false,
+    backgroundColor: '#000000',
+    title: `${brand.name} Launcher`,
+    webPreferences: {
+      preload: path.join(__dirname, '../preload/index.js'),
+      contextIsolation: true,
+      nodeIntegration: false,
+      sandbox: false
+    }
+  })
+  win.once('ready-to-show', () => win.show())
+  // Интерфейс нарисован под окно ~1280×780. В большом окне (и во весь экран) масштабируем его целиком,
+  // чтобы он не тонул в пустоте: пропорции и раскладка остаются как задуманы.
+  const fitZoom = () => {
+    if (win.isDestroyed()) return
+    const [w, h] = win.getContentSize()
+    const z = Math.min(2, Math.max(1, Math.min(w / 1280, h / 780)))
+    if (Math.abs(win.webContents.getZoomFactor() - z) > 0.01) win.webContents.setZoomFactor(z)
+  }
+  win.on('resize', fitZoom)
+  win.webContents.on('did-finish-load', fitZoom)
+  win.on('maximize', () => send('win:state', { maximized: true }))
+  win.on('unmaximize', () => send('win:state', { maximized: false }))
+  win.webContents.setWindowOpenHandler(({ url }) => {
+    if (/^https?:\/\//.test(url)) shell.openExternal(url)
+    return { action: 'deny' }
+  })
+
+  if (process.env.ELECTRON_RENDERER_URL) win.loadURL(process.env.ELECTRON_RENDERER_URL)
+  else win.loadFile(path.join(__dirname, '../renderer/index.html'))
+  if (process.env.TEAMING_SNAP) win.webContents.once('did-finish-load', () => snapshots(process.env.TEAMING_SNAP))
+  if (process.env.TEAMING_TEST_LAUNCH) win.webContents.once('did-finish-load', testLaunch)
+  if (process.env.TEAMING_PERF) win.webContents.once('did-finish-load', perfTest)
+  if (process.env.TEAMING_FADE) win.webContents.once('did-finish-load', fadeTest)
+}
+
+/** Отладка: TEAMING_FADE=<папка> — одно облако и 30 кадров его затухания. */
+async function fadeTest() {
+  const dir = process.env.TEAMING_FADE
+  await fsp.mkdir(dir, { recursive: true })
+  await new Promise((r) => setTimeout(r, 4000))
+  await win.webContents.executeJavaScript('window.__debug.one()')
+  for (let i = 0; i < 30; i++) {
+    const img = await win.webContents.capturePage({ x: 560, y: 160, width: 400, height: 360 })
+    await fsp.writeFile(path.join(dir, String(i).padStart(2, '0') + '.png'), img.toPNG())
+    await new Promise((r) => setTimeout(r, 100))
+  }
+  app.exit(0)
+}
+
+/** Отладка: TEAMING_PERF=<файл> — 6 секунд быстро «водит мышью» и пишет FPS фона. */
+async function perfTest() {
+  const out = process.env.TEAMING_PERF
+  await new Promise((r) => setTimeout(r, 4000))
+  const idle = await win.webContents.executeJavaScript(`new Promise(r => setTimeout(() => r(window.__debug?.fps), 1500))`)
+  const stress = await win.webContents.executeJavaScript(`new Promise(r => {
+    const t0 = performance.now(); const fpsList = []
+    const id = setInterval(() => {
+      const t = (performance.now() - t0) / 1000
+      const x = innerWidth / 2 + Math.cos(t * 9) * innerWidth * 0.42
+      const y = innerHeight / 2 + Math.sin(t * 13) * innerHeight * 0.38
+      window.dispatchEvent(new MouseEvent('mousemove', { clientX: x, clientY: y }))
+      if (t > 6) { clearInterval(id); r({ fps: window.__debug?.fps, samples: fpsList }) }
+    }, 4)
+    const s = setInterval(() => { fpsList.push(window.__debug?.fps + " fps, облаков " + window.__debug?.clouds); if (performance.now() - t0 > 6000) clearInterval(s) }, 1000)
+  })`)
+  await fsp.writeFile(out, JSON.stringify({ idle, stress }, null, 2))
+  app.exit(0)
+}
+
+/** Отладка: TEAMING_TEST_LAUNCH=<версия>[:fabric|:forge] или "pack" — запускает игру и выходит. */
+async function testLaunch() {
+  const spec = process.env.TEAMING_TEST_LAUNCH
+  const out = process.env.TEAMING_TEST_OUT
+  const [mc, loader] = spec.split(':')
+  const profile = spec === 'pack' ? { pack: true } : { mc, loader: loader || 'vanilla' }
+  // TEAMING_TEST_SERVER=host:port — сразу зайти на сервер и подождать, пустит ли
+  const [tsHost, tsPort] = (process.env.TEAMING_TEST_SERVER || '').split(':')
+  const testServer = tsHost ? { address: tsHost, port: Number(tsPort) || 25565 } : null
+  const log = []
+  const origSend = win.webContents.send.bind(win.webContents)
+  win.webContents.send = (ch, data) => {
+    if (ch === 'game:log') log.push(data)
+    if (ch === 'game:progress') log.push(`[progress] ${data.text}\n`)
+    return origSend(ch, data)
+  }
+  await new Promise((r) => setTimeout(r, 2000))
+  const t0 = Date.now()
+  const res = await win.webContents.executeJavaScript(`window.teaming.game.launch(${JSON.stringify(profile)}, ${JSON.stringify(testServer)})`)
+  log.push(`[test] launch result ${JSON.stringify(res)} after ${Date.now() - t0}ms\n`)
+  const ready = /Sound engine started|OpenAL initialized|Created: \d+x\d+/
+  const deadline = Date.now() + 240000
+  while (game && Date.now() < deadline && !ready.test(log.join(''))) await new Promise((r) => setTimeout(r, 1000))
+  log.push(`[test] game alive: ${!!game}, ready marker: ${ready.test(log.join(''))}\n`)
+  if (testServer) for (let i = 0; i < 40 && game && !/Connecting to|Disconnected|disconnect/i.test(log.join('')); i++) await new Promise((r) => setTimeout(r, 1000))
+  if (testServer && game) await new Promise((r) => setTimeout(r, 15000))
+  if (out) await fsp.writeFile(out + '.png', (await win.webContents.capturePage()).toPNG())
+  game?.kill()
+  await new Promise((r) => setTimeout(r, 1500))
+  if (out) await fsp.writeFile(out + '.log', log.join(''))
+  app.exit(0)
+}
+
+/** Отладка: TEAMING_SNAP=<папка> — снимает скриншоты страниц и выходит. */
+async function snapshots(dir) {
+  const pause = (ms) => new Promise((r) => setTimeout(r, ms))
+  const js = (code) => win.webContents.executeJavaScript(code).catch(() => {})
+  const shot = async (name) => fsp.writeFile(path.join(dir, name + '.png'), (await win.webContents.capturePage()).toPNG())
+  await fsp.mkdir(dir, { recursive: true })
+  if (process.env.TEAMING_SNAP_MAX) win.maximize() // посмотреть, как выглядит во весь экран
+  await pause(6000)
+  const prevLoader = (await loadSettings(dirs)).loader || 'vanilla'
+  for (const [i, title] of ['Главная', 'Моды', 'Настройки', 'Консоль'].entries()) {
+    await js(`document.querySelector('.nav[title="${title}"]')?.click()`)
+    await pause(title === 'Моды' ? 2500 : 1200)
+    await shot(`${i}-${title}`)
+    if (title === 'Моды') {
+      await js(`window.__debug.loader('fabric')`)
+      await pause(800)
+      await js(`[...document.querySelectorAll('.mods-head .tabs button')].find(b => b.textContent === 'Modrinth')?.click()`)
+      await pause(4000)
+      await shot(`${i}-Моды-modrinth`)
+      await js(`[...document.querySelectorAll('.mods-head .tabs button')].find(b => b.textContent.startsWith('Установленные'))?.click()`)
+      await pause(1500)
+      await shot(`${i}-Моды-installed`)
+      await js(`window.__debug.loader(${JSON.stringify(prevLoader)})`)
+    }
+  }
+  await js(`document.querySelector('.nav[title="Главная"]').click()`)
+  await pause(900)
+  await js(`document.querySelector('.vpick-btn').click()`)
+  await pause(1500)
+  await shot('4-versions')
+  await js(`document.querySelector('.vpick-btn').click(); window.__debug?.typeOpen?.(true); window.__debug?.splat?.()`)
+  await pause(900)
+  await shot('5-home-open')
+  await js(`window.__debug?.typeOpen?.(false); window.__debug?.flash?.()`)
+  await pause(500)
+  await shot('6-flash')
+  await pause(1500)
+  // редактор скина: открыть, сгенерировать, надеть детали
+  await js(`document.querySelector('.pb-skin')?.click()`)
+  await pause(1800)
+  await shot('7-skin')
+  await js(`document.querySelector('.skin-random')?.click()`)
+  await pause(400)
+  await js(`[...document.querySelectorAll('.skin-details button')].filter(b => ${JSON.stringify((process.env.TEAMING_SNAP_DETAILS || 'Кепка,Очки,Шарф').split(','))}.includes(b.textContent.trim())).forEach(b => b.click())`)
+  await pause(1200)
+  await shot('8-skin-details')
+  // крупно: второй слой (кепка, очки, шарф) — проверка краёв
+  await js(`window.__debug.skinView(-0.7, 0.15, 40)`)
+  await pause(900)
+  await shot('8b-skin-close')
+  await js(`window.__debug.skinView(2.6, 0.2, 52)`)
+  await pause(900)
+  await shot('8c-skin-back')
+  const dump = await win.webContents.executeJavaScript(`(() => { try { const c = window.__debug.skinCanvas; const d = c.getContext('2d').getImageData(0,0,64,64).data; const rows=[]; for (let y=0;y<64;y++){let r='';for(let x=0;x<64;x++){const i=(y*64+x)*4; r += d[i+3]===0?'.':(d[i+2]>200&&d[i]<150?'P':'#')} rows.push(r)} return rows } catch (e) { return [String(e)] } })()`)
+  await fsp.writeFile(path.join(dir, 'texture.txt'), dump.join('\n'))
+  for (const [i, yaw] of [1.57, -1.57, 3.14].entries()) {
+    await js(`window.__debug.skinView(${yaw}, 0.25, 48)`)
+    await pause(700)
+    await shot('8d-skin-side' + i)
+  }
+  await js(`window.__debug.skinView(-0.55, 0.1, 74)`)
+  await pause(600)
+  // мазок кистью по центру модели и по развёртке
+  await js(`(() => {
+    const fire = (el, type, x, y) => el.dispatchEvent(new PointerEvent(type, { clientX: x, clientY: y, bubbles: true, pointerId: 1, button: 0 }))
+    const c = document.querySelector('.skin3d canvas'); const r = c.getBoundingClientRect()
+    const cx = r.left + r.width / 2, cy = r.top + r.height * 0.52
+    fire(c, 'pointerdown', cx - 30, cy); for (let i = 0; i <= 12; i++) fire(c, 'pointermove', cx - 30 + i * 5, cy); fire(c, 'pointerup', cx + 30, cy)
+    fire(c, 'pointermove', cx - 10, cy - 60)
+  })()`)
+  await pause(900)
+  await shot('9-skin-paint')
+  app.exit(0)
+}
+
+const send = (ch, data) => win && !win.isDestroyed() && win.webContents.send(ch, data)
+const logLine = (line) => send('game:log', line)
+
+/** Профиль из запроса интерфейса: {mc, loader} или {pack: true}. */
+function resolveProfile(p) {
+  if (p?.pack) {
+    if (!pack) throw new Error('Модпак не настроен в brand.config.json')
+    return packProfile(pack)
+  }
+  return { mc: p.mc, loader: p.loader || 'vanilla' }
+}
+
+// Окно
+ipcMain.on('win:min', () => win.minimize())
+ipcMain.on('win:max', () => (win.isMaximized() ? win.unmaximize() : win.maximize()))
+ipcMain.on('win:close', () => win.close())
+
+// Данные
+ipcMain.handle('brand:get', async () => {
+  await Promise.race([packReady, new Promise((r) => setTimeout(r, 5000))])
+  return { ...brand, modpack: pack, curseforgeApiKey: undefined, curseforge: !!cfKey }
+})
+ipcMain.handle('skin:head', async (_e, name) => {
+  if (!/^\w{1,16}$/.test(name || '')) return null
+  try {
+    const res = await fetch(`https://mc-heads.net/avatar/${name}/8`)
+    if (!res.ok) return null
+    return 'data:image/png;base64,' + Buffer.from(await res.arrayBuffer()).toString('base64')
+  } catch {
+    return null
+  }
+})
+/** Свой скин из редактора — мод Teaming Guard отправит его серверу, а тот разошлёт всем. */
+async function skinArgs() {
+  const png = path.join(dirs.root, 'skins', 'skin.png')
+  try {
+    await fsp.access(png)
+  } catch {
+    return []
+  }
+  let slim = false
+  try {
+    slim = !!JSON.parse(await fsp.readFile(path.join(dirs.root, 'skins', 'skin.json'), 'utf8')).slim
+  } catch {}
+  return [`-Dteaming.skin=${png}`, `-Dteaming.skinSlim=${slim}`]
+}
+
+// Свой скин: хранится в .teaming/skins/skin.png (+ skin.json с типом модели)
+const skinDir = () => path.join(dirs.root, 'skins')
+ipcMain.handle('skin:get', async () => {
+  try {
+    const png = await fsp.readFile(path.join(skinDir(), 'skin.png'))
+    let meta = {}
+    try {
+      meta = JSON.parse(await fsp.readFile(path.join(skinDir(), 'skin.json'), 'utf8'))
+    } catch {}
+    return { png: 'data:image/png;base64,' + png.toString('base64'), slim: !!meta.slim }
+  } catch {
+    return null
+  }
+})
+ipcMain.handle('skin:save', async (_e, { png, slim }) => {
+  const m = /^data:image\/png;base64,(.+)$/.exec(png || '')
+  if (!m) throw new Error('Нужна картинка PNG')
+  await fsp.mkdir(skinDir(), { recursive: true })
+  await fsp.writeFile(path.join(skinDir(), 'skin.png'), Buffer.from(m[1], 'base64'))
+  await fsp.writeFile(path.join(skinDir(), 'skin.json'), JSON.stringify({ slim: !!slim, updated: new Date().toISOString() }, null, 2))
+  return true
+})
+ipcMain.handle('skin:reset', async () => {
+  await fsp.rm(skinDir(), { recursive: true, force: true })
+  return true
+})
+ipcMain.handle('system:info', () => ({ totalMb, gameDir: dirs.game, platform: process.platform }))
+ipcMain.handle('settings:get', () => loadSettings(dirs))
+ipcMain.handle('settings:set', (_e, s) => saveSettings(dirs, s))
+ipcMain.handle('versions:list', () => listVersions(dirs))
+ipcMain.handle('loaders:support', () => loaderSupport())
+ipcMain.handle('server:ping', async (_e, { address, port }) => {
+  try {
+    return { ok: true, ...(await pingServer(address, port)) }
+  } catch (e) {
+    return { ok: false, error: e.message }
+  }
+})
+
+/** Открыть папку в Проводнике; если Windows отказала — показать её выделенной в родительской папке. */
+async function openDir(p) {
+  await fsp.mkdir(p, { recursive: true })
+  const err = await shell.openPath(p)
+  if (err) {
+    logLine(`[TEAMING] Не удалось открыть папку ${p}: ${err}
+`)
+    shell.showItemInFolder(p)
+  }
+  return err
+}
+ipcMain.handle('open:folder', (_e, sub) => openDir(path.join(dirs.game, sub || '')))
+ipcMain.handle('open:instance', (_e, { profile, sub }) => openDir(path.join(instanceDir(dirs, resolveProfile(profile)), sub || '')))
+ipcMain.handle('open:link', (_e, url) => {
+  if (/^https?:\/\//.test(url)) return shell.openExternal(url)
+})
+
+// Моды
+const wrap = (fn) => async (_e, arg) => {
+  try {
+    return { ok: true, ...(await fn(arg)) }
+  } catch (e) {
+    return { ok: false, error: e.message, code: e.code, url: e.url }
+  }
+}
+ipcMain.handle(
+  'mods:search',
+  wrap(async ({ source, query, profile, offset }) => {
+    const p = resolveProfile(profile)
+    return searchMods({ source, query, mc: p.mc, loader: p.loader, offset, cfKey })
+  })
+)
+ipcMain.handle(
+  'mods:install',
+  wrap(async ({ source, id, profile }) => {
+    const p = resolveProfile(profile)
+    if (p.loader === 'vanilla') throw new Error('Моды работают только с Fabric или Forge')
+    if (p.pack) throw new Error('В модпак нельзя добавлять свои моды — сервер не пустит. Поставь их в отдельную сборку Fabric/Forge')
+    const installed = await installMod({ source, id }, { mc: p.mc, loader: p.loader, gameDir: instanceDir(dirs, p), cfKey, onWarn: (w) => logLine(`[TEAMING] ${w}\n`) })
+    return { installed }
+  })
+)
+ipcMain.handle('mods:list', wrap(async ({ profile }) => ({ mods: await listMods(instanceDir(dirs, resolveProfile(profile))) })))
+ipcMain.handle('mods:remove', wrap(async ({ profile, file }) => removeMod(instanceDir(dirs, resolveProfile(profile)), file)))
+ipcMain.handle('mods:toggle', wrap(async ({ profile, file, enabled }) => toggleMod(instanceDir(dirs, resolveProfile(profile)), file, enabled)))
+
+// Модпак
+ipcMain.handle('pack:status', async () => {
+  await refreshPack()
+  return pack ? packStatus(dirs, pack) : null
+})
+ipcMain.handle(
+  'pack:install',
+  wrap(async () => {
+    await refreshPack()
+    if (!pack) throw new Error('Модпак не настроен')
+    if (packBusy) throw new Error('Модпак уже устанавливается')
+    packBusy = true
+    try {
+      const r = await installPack(dirs, pack, { cfKey, onProgress: (p) => send('pack:progress', p), onLog: logLine })
+      return { failed: r.failed }
+    } finally {
+      packBusy = false
+      send('pack:progress', null)
+    }
+  })
+)
+
+// Игра
+ipcMain.handle('game:launch', async (_e, { profile, server }) => {
+  if (game) return { ok: false, error: 'Игра уже запущена' }
+  if (packBusy) return { ok: false, error: 'Подожди, модпак ещё устанавливается' }
+  const settings = await loadSettings(dirs)
+  const onProgress = (p) => send('game:progress', p)
+  send('game:state', { state: 'preparing' })
+  try {
+    let prepared
+    if (profile?.pack) {
+      await refreshPack()
+      if (!pack) throw new Error('Не удалось получить модпак — проверь интернет')
+      const st = await packStatus(dirs, pack)
+      // пак из GitHub проверяем при каждом запуске: докачать изменённое и убрать лишние моды в карантин
+      if (!st.upToDate || pack.source === 'github') {
+        packBusy = true
+        try {
+          prepared = await installPack(dirs, pack, { cfKey, onProgress, onLog: logLine })
+        } finally {
+          packBusy = false
+        }
+      } else prepared = await prepareProfile(dirs, packProfile(pack), onProgress, logLine)
+    } else prepared = await prepareProfile(dirs, resolveProfile(profile), onProgress, logLine)
+
+    const child = await launchGame({
+      dirs,
+      settings,
+      versionId: prepared.versionId,
+      gameDir: prepared.gameDir,
+      server,
+      onProgress,
+      onLog: logLine,
+      extraJvm: [`-Dteaming.launcher=${app.getVersion()}`, `-Dteaming.key=${ensureIdentity(dirs).file}`, ...(await skinArgs())]
+    })
+    game = child
+    send('game:state', { state: 'running', pid: child.pid })
+    if (settings.hideOnLaunch && !process.env.TEAMING_TEST_LAUNCH) setTimeout(() => game && win?.hide(), 4000)
+    child.on('exit', (code) => {
+      game = null
+      win?.show()
+      send('game:state', { state: 'idle', code })
+    })
+    child.on('error', (err) => {
+      game = null
+      win?.show()
+      send('game:state', { state: 'idle', code: -1, error: err.message })
+    })
+    return { ok: true }
+  } catch (e) {
+    send('game:state', { state: 'idle', error: e.message })
+    logLine(`[TEAMING] Ошибка: ${e.stack || e.message}\n`)
+    return { ok: false, error: e.message }
+  }
+})
+
+// Обновления лаунчера
+ipcMain.handle('update:state', () => updater?.state())
+ipcMain.handle('update:check', () => updater?.check())
+ipcMain.handle('update:install', () => updater?.install())
+
+ipcMain.handle('game:kill', () => {
+  game?.kill()
+  return true
+})
+
+app.whenReady().then(() => {
+  createWindow()
+  updater = initUpdater({ brand, send, canRestart: () => !game && !packBusy })
+  if (process.env.TEAMING_UPDATE_TEST) updateTest(process.env.TEAMING_UPDATE_TEST)
+  // Отладка: TEAMING_UPDATE_AUTOINSTALL=1 — как только обновление скачано, «нажать» перезапуск
+  if (process.env.TEAMING_UPDATE_AUTOINSTALL) {
+    const t = setInterval(() => updater.state().status === 'ready' && updater.install() && clearInterval(t), 500)
+  }
+})
+
+/** Отладка: TEAMING_UPDATE_TEST=<файл> — ждёт, пока обновление скачается (до 90 с), пишет состояние. */
+async function updateTest(out) {
+  const states = []
+  const t0 = Date.now()
+  while (Date.now() - t0 < 90000) {
+    const st = updater.state()
+    const last = states[states.length - 1]
+    if (!last || last.status !== st.status || last.percent !== st.percent) states.push({ t: Date.now() - t0, ...st })
+    if (st.status === 'ready' || (st.status === 'error' && Date.now() - t0 > 8000)) break
+    await new Promise((r) => setTimeout(r, 200))
+  }
+  await new Promise((r) => setTimeout(r, 1200))
+  await fsp.writeFile(out + '.png', (await win.webContents.capturePage()).toPNG())
+  await fsp.writeFile(out, JSON.stringify(states, null, 2))
+  app.exit(0)
+}
+app.on('window-all-closed', () => {
+  if (!game) app.quit()
+})

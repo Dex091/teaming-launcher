@@ -1,0 +1,8 @@
+{
+  "packUrl": "https://raw.githubusercontent.com/Dex091/teaming-launcher/main/modpack/pack.json",
+  "allowedSha1": [],
+  "requireLauncher": true,
+  "bindNames": true,
+  "checkMods": true,
+  "refreshMinutes": 10
+}
