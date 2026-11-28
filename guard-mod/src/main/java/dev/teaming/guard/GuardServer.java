@@ -130,17 +130,20 @@ public final class GuardServer implements DedicatedServerModInitializer {
 
 	/* ─────────── скины ─────────── */
 
-	record Skin(boolean slim, byte[] png) {}
+	record Skin(boolean slim, byte[] png, byte[] cape) {}
 
 	private final Map<String, Skin> pendingSkins = new ConcurrentHashMap<>(); // по нику, до входа в мир
 	private final Map<java.util.UUID, Skin> skins = new ConcurrentHashMap<>(); // игроки онлайн
 
-	/** Только настоящий PNG 64×64 — ничего лишнего другим игрокам не пересылаем. */
-	private static boolean validSkin(byte[] png) {
+	/** Только настоящий PNG нужного размера — ничего лишнего другим игрокам не пересылаем.
+	 *  w/h = 0 — плащ: пропорция 2:1 (64×32, HD до 512×256) или старый 22×17. */
+	private static boolean validImage(byte[] png, int w, int h) {
 		try {
 			if (png.length < 8 || png[0] != (byte) 0x89 || png[1] != 'P' || png[2] != 'N' || png[3] != 'G') return false;
 			var img = javax.imageio.ImageIO.read(new java.io.ByteArrayInputStream(png));
-			return img != null && img.getWidth() == 64 && img.getHeight() == 64;
+			if (img == null) return false;
+			if (w > 0) return img.getWidth() == w && img.getHeight() == h;
+			return (img.getWidth() == img.getHeight() * 2 && img.getWidth() >= 64 && img.getWidth() <= 512) || (img.getWidth() == 22 && img.getHeight() == 17);
 		} catch (Exception e) {
 			return false;
 		}
@@ -152,10 +155,10 @@ public final class GuardServer implements DedicatedServerModInitializer {
 			Skin mine = pendingSkins.remove(player.getGameProfile().name().toLowerCase(Locale.ROOT));
 			// новичку — скины всех, кто уже онлайн
 			if (net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking.canSend(player, SkinPayload.TYPE))
-				skins.forEach((id, s) -> net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking.send(player, new SkinPayload(id, s.slim(), s.png())));
+				skins.forEach((id, s) -> net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking.send(player, new SkinPayload(id, s.slim(), s.png(), s.cape())));
 			if (mine == null) return;
 			skins.put(player.getUUID(), mine);
-			SkinPayload p = new SkinPayload(player.getUUID(), mine.slim(), mine.png());
+			SkinPayload p = new SkinPayload(player.getUUID(), mine.slim(), mine.png(), mine.cape());
 			// сам игрок в момент JOIN ещё может не числиться в списке — шлём ему отдельно
 			java.util.Set<net.minecraft.server.level.ServerPlayer> to = new java.util.LinkedHashSet<>(server.getPlayerList().getPlayers());
 			to.add(player);
@@ -164,7 +167,7 @@ public final class GuardServer implements DedicatedServerModInitializer {
 		});
 		net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> {
 			if (skins.remove(handler.player.getUUID()) == null) return;
-			SkinPayload p = new SkinPayload(handler.player.getUUID(), false, new byte[0]);
+			SkinPayload p = new SkinPayload(handler.player.getUUID(), false, new byte[0], new byte[0]);
 			for (var other : server.getPlayerList().getPlayers())
 				if (other != handler.player && net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking.canSend(other, SkinPayload.TYPE)) net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking.send(other, p);
 		});
@@ -190,18 +193,25 @@ public final class GuardServer implements DedicatedServerModInitializer {
 			int n = buf.readVarInt();
 			List<String[]> jars = new ArrayList<>();
 			for (int i = 0; i < Math.min(n, 4096); i++) jars.add(new String[] { buf.readUtf(512), buf.readUtf(64) });
-			Skin skin = null;
+			byte[] skinPng = new byte[0];
+			boolean slim = false;
 			if (protocol >= 2 && buf.readBoolean()) {
 				byte[] png = buf.readByteArray(SkinPayload.MAX_PNG);
-				boolean slim = buf.readBoolean();
-				if (validSkin(png)) skin = new Skin(slim, png);
+				slim = buf.readBoolean();
+				if (validImage(png, 64, 64)) skinPng = png;
 			}
+			byte[] capePng = new byte[0];
+			if (protocol >= 3 && buf.readBoolean()) {
+				byte[] png = buf.readByteArray(SkinPayload.MAX_PNG);
+				if (validImage(png, 0, 0)) capePng = png;
+			}
+			Skin skin = skinPng.length > 0 || capePng.length > 0 ? new Skin(slim, skinPng, capePng) : null;
 
-			if (cfg.requireLauncher && (protocol != Guard.PROTOCOL || launcher.isEmpty() || pub.length == 0)) {
+			if (cfg.requireLauncher && (protocol < Guard.MIN_PROTOCOL || protocol > Guard.PROTOCOL || launcher.isEmpty() || pub.length == 0)) {
 				LOG.info("{}: вход не из лаунчера (protocol={}, launcher='{}')", name, protocol, launcher);
 				return cfg.msgNoLauncher;
 			}
-			if (pub.length > 0 && !verify(pub, sig, Guard.signedPayload(nonce, name))) {
+			if (pub.length > 0 && !verify(pub, sig, Guard.signedPayload(protocol, nonce, name))) {
 				LOG.info("{}: подпись не сошлась", name);
 				return cfg.msgBadKey;
 			}
@@ -237,7 +247,7 @@ public final class GuardServer implements DedicatedServerModInitializer {
 					}
 				}
 			}
-			LOG.info("{}: проверка пройдена (лаунчер {}, модов {}{})", name, launcher, jars.size(), skin != null ? ", свой скин" : "");
+			LOG.info("{}: проверка пройдена (лаунчер {}, модов {}{})", name, launcher, jars.size(), skin == null ? "" : skin.cape().length > 0 ? (skin.png().length > 0 ? ", свой скин и плащ" : ", свой плащ") : ", свой скин");
 			if (skin != null) pendingSkins.put(name.toLowerCase(Locale.ROOT), skin);
 			else pendingSkins.remove(name.toLowerCase(Locale.ROOT));
 			return null;

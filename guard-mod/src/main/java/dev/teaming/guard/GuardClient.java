@@ -48,7 +48,7 @@ public final class GuardClient implements ClientModInitializer {
 				out.writeByteArray(new byte[0]);
 			} else {
 				out.writeByteArray(key[1]);
-				out.writeByteArray(sign(key[0], Guard.signedPayload(nonce, name)));
+				out.writeByteArray(sign(key[0], Guard.signedPayload(Guard.PROTOCOL, nonce, name)));
 			}
 			Map<String, String> jars = loadedJars();
 			out.writeVarInt(jars.size());
@@ -63,12 +63,20 @@ public final class GuardClient implements ClientModInitializer {
 				out.writeByteArray(skin);
 				out.writeBoolean(Boolean.getBoolean("teaming.skinSlim"));
 			}
+			// плащ из редактора лаунчера (-Dteaming.cape): виден всем, красит и элитры
+			byte[] cape = readFile("teaming.cape");
+			out.writeBoolean(cape != null);
+			if (cape != null) out.writeByteArray(cape);
 			return CompletableFuture.completedFuture(out);
 		});
 	}
 
 	private static byte[] readSkin() {
-		String p = System.getProperty("teaming.skin");
+		return readFile("teaming.skin");
+	}
+
+	private static byte[] readFile(String prop) {
+		String p = System.getProperty(prop);
 		if (p == null || p.isBlank()) return null;
 		try {
 			byte[] b = Files.readAllBytes(Path.of(p));

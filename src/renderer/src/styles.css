@@ -479,3 +479,17 @@ input { font: inherit; color: inherit; }
 .pb-nick::placeholder { color: rgba(255, 170, 130, 0.75); font-weight: 500; }
 .pb-nick.need { border-radius: 8px; box-shadow: 0 0 0 1px rgba(255, 122, 69, 0.55), 0 0 18px -4px rgba(255, 106, 61, 0.6); animation: nickPulse 2.4s ease-in-out infinite; }
 @keyframes nickPulse { 50% { box-shadow: 0 0 0 1px rgba(255, 122, 69, 0.25), 0 0 8px -4px rgba(255, 106, 61, 0.3); } }
+
+/* плащ в редакторе скина */
+.skin-switch { position: relative; width: 40px; height: 22px; border-radius: 999px; background: rgba(255, 255, 255, 0.1); transition: 0.25s var(--ease); }
+.skin-switch i { position: absolute; top: 3px; left: 3px; width: 16px; height: 16px; border-radius: 50%; background: #cfcddb; transition: 0.25s var(--ease); }
+.skin-switch.on { background: var(--grad-warm); }
+.skin-switch.on i { left: 21px; background: #fff; }
+.skin-random.small { padding: 9px 12px; }
+.skin-random.small .dice { font-size: 26px; }
+.skin-cape-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 12px; }
+.skin-cape-row .muted { color: var(--muted); }
+.skin-cape-row .btn { height: 30px; padding: 0 12px; font-size: 12px; margin-left: auto; }
+.skin-color-mini { position: relative; width: 26px; height: 26px; border-radius: 8px; cursor: pointer; box-shadow: inset 0 0 0 2px rgba(255, 255, 255, 0.25); }
+.skin-color-mini input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+.skin-flat.cape { aspect-ratio: 2 / 1; }

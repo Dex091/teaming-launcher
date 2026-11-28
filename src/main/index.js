@@ -200,6 +200,21 @@ async function snapshots(dir) {
     await pause(700)
     await shot('8d-skin-side' + i)
   }
+  // плащ: включить фирменный, посмотреть сзади и сбоку
+  if (process.env.TEAMING_SNAP_CAPE) {
+    await js(`document.querySelector('.skin-switch')?.click()`)
+    await pause(500)
+    await js(`[...document.querySelectorAll('.skin-details button')].find(b => b.textContent.trim() === ${JSON.stringify(process.env.TEAMING_SNAP_CAPE)})?.click()`)
+    await pause(500)
+    for (const [i, [yaw, pitch]] of [[Math.PI, 0.05], [2.5, 0.2], [1.4, 0.1], [-0.55, 0.1]].entries()) {
+      await js(`window.__debug.skinView(${yaw}, ${pitch}, 70)`)
+      await pause(1500)
+      await shot('8e-cape' + i)
+    }
+    await js(`document.querySelector('.skin-tools').scrollTop = 600`)
+    await pause(500)
+    await shot('8f-cape-tools')
+  }
   await js(`window.__debug.skinView(-0.55, 0.1, 74)`)
   await pause(600)
   // мазок кистью по центру модели и по развёртке
@@ -259,7 +274,9 @@ async function skinArgs() {
   try {
     slim = !!JSON.parse(await fsp.readFile(path.join(dirs.root, 'skins', 'skin.json'), 'utf8')).slim
   } catch {}
-  return [`-Dteaming.skin=${png}`, `-Dteaming.skinSlim=${slim}`]
+  const cape = path.join(dirs.root, 'skins', 'cape.png')
+  const hasCape = await fsp.access(cape).then(() => true, () => false)
+  return [`-Dteaming.skin=${png}`, `-Dteaming.skinSlim=${slim}`, ...(hasCape ? [`-Dteaming.cape=${cape}`] : [])]
 }
 
 // Свой скин: хранится в .teaming/skins/skin.png (+ skin.json с типом модели)
@@ -271,17 +288,25 @@ ipcMain.handle('skin:get', async () => {
     try {
       meta = JSON.parse(await fsp.readFile(path.join(skinDir(), 'skin.json'), 'utf8'))
     } catch {}
-    return { png: 'data:image/png;base64,' + png.toString('base64'), slim: !!meta.slim }
+    let cape = null
+    try {
+      cape = 'data:image/png;base64,' + (await fsp.readFile(path.join(skinDir(), 'cape.png'))).toString('base64')
+    } catch {}
+    return { png: 'data:image/png;base64,' + png.toString('base64'), slim: !!meta.slim, cape }
   } catch {
     return null
   }
 })
-ipcMain.handle('skin:save', async (_e, { png, slim }) => {
+ipcMain.handle('skin:save', async (_e, { png, slim, cape }) => {
   const m = /^data:image\/png;base64,(.+)$/.exec(png || '')
   if (!m) throw new Error('Нужна картинка PNG')
   await fsp.mkdir(skinDir(), { recursive: true })
   await fsp.writeFile(path.join(skinDir(), 'skin.png'), Buffer.from(m[1], 'base64'))
   await fsp.writeFile(path.join(skinDir(), 'skin.json'), JSON.stringify({ slim: !!slim, updated: new Date().toISOString() }, null, 2))
+  // плащ: есть — сохраняем, выключен — удаляем файл
+  const c = /^data:image\/png;base64,(.+)$/.exec(cape || '')
+  if (c) await fsp.writeFile(path.join(skinDir(), 'cape.png'), Buffer.from(c[1], 'base64'))
+  else await fsp.rm(path.join(skinDir(), 'cape.png'), { force: true })
   return true
 })
 ipcMain.handle('skin:reset', async () => {

@@ -8,7 +8,8 @@ import net.minecraft.resources.Identifier;
 /** Общее для клиента и сервера: канал и формат подписи. */
 public final class Guard {
 	public static final Identifier CHANNEL = Identifier.fromNamespaceAndPath("teaming", "guard");
-	public static final int PROTOCOL = 2; // 2: в ответе при входе ещё и скин игрока
+	public static final int PROTOCOL = 3; // 2: + скин игрока; 3: + плащ
+	public static final int MIN_PROTOCOL = 2; // старые клиенты (2) ещё пускаем, пока у всех не обновится пак
 
 	private Guard() {}
 
@@ -22,8 +23,8 @@ public final class Guard {
 	}
 
 	/** Что подписывает клиент: протокол, одноразовый nonce сервера и ник (в нижнем регистре). */
-	public static byte[] signedPayload(byte[] nonce, String name) {
-		String s = "teaming-guard|" + PROTOCOL + "|" + HexFormat.of().formatHex(nonce) + "|" + name.toLowerCase(java.util.Locale.ROOT);
+	public static byte[] signedPayload(int protocol, byte[] nonce, String name) {
+		String s = "teaming-guard|" + protocol + "|" + HexFormat.of().formatHex(nonce) + "|" + name.toLowerCase(java.util.Locale.ROOT);
 		return s.getBytes(StandardCharsets.UTF_8);
 	}
 

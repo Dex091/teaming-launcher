@@ -18,7 +18,7 @@ contextBridge.exposeInMainWorld('teaming', {
   skinHead: (name) => ipcRenderer.invoke('skin:head', name),
   skin: {
     get: () => ipcRenderer.invoke('skin:get'),
-    save: (png, slim) => ipcRenderer.invoke('skin:save', { png, slim }),
+    save: (png, slim, cape) => ipcRenderer.invoke('skin:save', { png, slim, cape }),
     reset: () => ipcRenderer.invoke('skin:reset')
   },
   system: () => ipcRenderer.invoke('system:info'),

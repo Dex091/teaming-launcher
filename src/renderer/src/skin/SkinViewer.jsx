@@ -10,16 +10,16 @@ const SHADE = { left: 0.8, right: 0.8, top: 1, bottom: 0.55, front: 0.94, back: 
 // чуть «поджимаем» UV внутрь каждого пикселя — иначе на краях граней подтекают соседние пиксели (линии вокруг модели)
 const EPS = 0.02 / SIZE
 
-function boxGeometry(sx, sy, sz, rects) {
+function boxGeometry(sx, sy, sz, rects, tw = SIZE, th = SIZE) {
   const geo = new THREE.BoxGeometry(sx, sy, sz)
   const uv = geo.attributes.uv
   const col = new Float32Array(uv.count * 3)
   ORDER.forEach((name, f) => {
     const [x, y, w, h] = rects[name]
-    const u0 = x / SIZE + EPS
-    const u1 = (x + w) / SIZE - EPS
-    const v0 = 1 - y / SIZE - EPS
-    const v1 = 1 - (y + h) / SIZE + EPS
+    const u0 = x / tw + EPS
+    const u1 = (x + w) / tw - EPS
+    const v0 = 1 - y / th - EPS * (tw / th)
+    const v1 = 1 - (y + h) / th + EPS * (tw / th)
     const q = [
       [u0, v0],
       [u1, v0],
@@ -69,11 +69,11 @@ function ringTexture() {
  * С инструментом рисования мышь по модели рисует: onStroke(x, y, phase) в пикселях текстуры,
  * а пиксель под курсором подсвечивается цветом кисти.
  */
-export default function SkinViewer({ canvas, slim, version, overlay = true, layer = 'base', paint = false, pose = 'stand', color = '#ffffff', eraser = false, onStroke }) {
+export default function SkinViewer({ canvas, capeCanvas = null, cape = false, slim, version, overlay = true, layer = 'base', paint = false, pose = 'stand', color = '#ffffff', eraser = false, onStroke }) {
   const host = useRef(null)
   const api = useRef({})
   const props = useRef({})
-  props.current = { overlay, layer, paint, onStroke, pose, color, eraser }
+  props.current = { overlay, layer, paint, onStroke, pose, color, eraser, cape }
 
   // сцена — один раз на холст
   useEffect(() => {
@@ -92,6 +92,12 @@ export default function SkinViewer({ canvas, slim, version, overlay = true, laye
     texture.minFilter = THREE.NearestFilter
     texture.colorSpace = THREE.SRGBColorSpace
     texture.generateMipmaps = false
+    // плащ — отдельная текстура 64×32, как у настоящих плащей Minecraft
+    const capeTex = new THREE.CanvasTexture(capeCanvas || document.createElement('canvas'))
+    capeTex.magFilter = THREE.NearestFilter
+    capeTex.minFilter = THREE.NearestFilter
+    capeTex.colorSpace = THREE.SRGBColorSpace
+    capeTex.generateMipmaps = false
 
     // подиум и тень
     const ring = new THREE.Mesh(new THREE.PlaneGeometry(34, 34), new THREE.MeshBasicMaterial({ map: ringTexture(), transparent: true, depthWrite: false }))
@@ -155,6 +161,9 @@ export default function SkinViewer({ canvas, slim, version, overlay = true, laye
         if (id === 'head') m.rotation.x = walking ? Math.sin(t * 5) * 0.04 : Math.sin(t * 0.8) * 0.03
       }
       root.position.y = walking ? Math.abs(Math.sin(t * 5)) * 0.6 : Math.sin(t * 1.6) * 0.12
+      // плащ отклоняется назад и колышется: сильнее при ходьбе, как в игре
+      const capePivot = root.children.find((m) => m.userData.id === 'cape')
+      if (capePivot) capePivot.rotation.x = walking ? 0.42 + Math.sin(t * 5 * 2) * 0.08 : 0.1 + Math.sin(t * 1.3) * 0.025
       // чем ближе камера, тем выше точка взгляда — при приближении в кадре лицо, а не пояс
       const ty = 16 + Math.max(0, Math.min(1, (74 - view.dist) / 38)) * 9
       camera.position.set(Math.sin(view.yaw) * Math.cos(view.pitch) * view.dist, ty + Math.sin(view.pitch) * view.dist, Math.cos(view.yaw) * Math.cos(view.pitch) * view.dist)
@@ -174,14 +183,16 @@ export default function SkinViewer({ canvas, slim, version, overlay = true, laye
       ray.setFromCamera(ndc, camera)
       const lay = props.current.layer
       const meshes = []
-      root.traverse((o) => o.isMesh && o.visible && (lay === 'overlay' ? o.userData.overlay : o.userData.overlay === false) && meshes.push(o))
+      root.traverse((o) => o.isMesh && o.visible && (o.userData.cape ? props.current.cape : (lay === 'overlay' ? o.userData.overlay : o.userData.overlay === false)) && meshes.push(o))
       const h = ray.intersectObjects(meshes, false)[0]
       if (!h) return null
       const ud = h.object.userData
       const face = ORDER[h.face.materialIndex]
       const rect = ud.rects[face]
-      let x = Math.floor(h.uv.x * SIZE)
-      let y = Math.floor((1 - h.uv.y) * SIZE)
+      const tw = ud.tw || SIZE
+      const th = ud.th || SIZE
+      let x = Math.floor(h.uv.x * tw)
+      let y = Math.floor((1 - h.uv.y) * th)
       x = Math.min(rect[0] + rect[2] - 1, Math.max(rect[0], x))
       y = Math.min(rect[1] + rect[3] - 1, Math.max(rect[1], y))
       // центр пикселя в координатах детали
@@ -200,7 +211,7 @@ export default function SkinViewer({ canvas, slim, version, overlay = true, laye
         center[a] = (Math.min(tex[a] - 1, Math.floor((p[a] + size[a] / 2) / step)) + 0.5) * step - size[a] / 2
       }
       const step = size[axes.find((a) => Math.abs(n[a]) < 0.5)] / tex[axes.find((a) => Math.abs(n[a]) < 0.5)]
-      return { px: [x, y], object: h.object, center, normal: n.clone(), step }
+      return { px: [x, y], object: h.object, center, normal: n.clone(), step, target: ud.cape ? 'cape' : 'skin' }
     }
     // подсветка привязана к детали — едет вместе с анимацией позы
     let hlTarget = null
@@ -229,7 +240,8 @@ export default function SkinViewer({ canvas, slim, version, overlay = true, laye
       const hh = props.current.paint && e.button === 0 ? hit(e) : null
       if (hh) {
         drag = { mode: 'paint' }
-        props.current.onStroke?.(hh.px[0], hh.px[1], 'start')
+        drag.target = hh.target
+        props.current.onStroke?.(hh.px[0], hh.px[1], 'start', hh.target)
       } else {
         drag = { mode: 'rotate', x: e.clientX, y: e.clientY }
         dragging = true
@@ -258,12 +270,14 @@ export default function SkinViewer({ canvas, slim, version, overlay = true, laye
         showHL(null)
       } else {
         const hh = hit(e)
-        showHL(hh)
-        if (hh) props.current.onStroke?.(hh.px[0], hh.px[1], 'move')
+        // мазок не перескакивает со скина на плащ и обратно
+        const ok = hh && hh.target === drag.target
+        showHL(ok ? hh : null)
+        if (ok) props.current.onStroke?.(hh.px[0], hh.px[1], 'move', hh.target)
       }
     }
     const up = () => {
-      if (drag?.mode === 'paint') props.current.onStroke?.(0, 0, 'end')
+      if (drag?.mode === 'paint') props.current.onStroke?.(0, 0, 'end', drag.target)
       dragging = false
       drag = null
     }
@@ -285,16 +299,17 @@ export default function SkinViewer({ canvas, slim, version, overlay = true, laye
     cv.addEventListener('dblclick', reset)
     cv.addEventListener('contextmenu', (e) => e.preventDefault())
 
-    api.current = { root, texture, view, reset }
+    api.current = { root, texture, capeTex, view, reset }
     window.__debug = { ...(window.__debug || {}), skinView: (yaw, pitch, dist) => Object.assign(view, { yaw, pitch, tDist: dist, dist }) }
     return () => {
       cancelAnimationFrame(raf)
       ro.disconnect()
       renderer.dispose()
       texture.dispose()
+      capeTex.dispose()
       el.removeChild(renderer.domElement)
     }
-  }, [canvas])
+  }, [canvas, capeCanvas])
 
   // модель — при смене типа рук
   useEffect(() => {
@@ -328,15 +343,36 @@ export default function SkinViewer({ canvas, slim, version, overlay = true, laye
       }
       root.add(pivot)
     }
-  }, [slim, canvas])
+    // плащ: коробка 10×16×1 с развёрткой от (0,0) на текстуре 64×32; висит от верха спины
+    const { capeTex } = api.current
+    const capePivot = new THREE.Group()
+    capePivot.userData.id = 'cape'
+    capePivot.position.set(0, 24, -2)
+    const flip = new THREE.Group()
+    flip.rotation.y = Math.PI // внешняя сторона плаща («перед» развёртки) смотрит назад
+    const capeRects = faces([0, 0], 10, 16, 1)
+    const capeMesh = new THREE.Mesh(
+      boxGeometry(10, 16, 1, capeRects, 64, 32),
+      new THREE.MeshBasicMaterial({ map: capeTex, vertexColors: true, alphaTest: 0.5 })
+    )
+    capeMesh.position.set(0, -8, 0.5)
+    capeMesh.userData = { rects: capeRects, overlay: null, cape: true, size: [10, 16, 1], tex: [10, 16, 1], tw: 64, th: 32 }
+    flip.add(capeMesh)
+    capePivot.add(flip)
+    capePivot.visible = !!props.current.cape
+    root.add(capePivot)
+  }, [slim, canvas, capeCanvas])
 
   // текстура и видимость второго слоя
   useEffect(() => {
-    const { root, texture } = api.current
+    const { root, texture, capeTex } = api.current
     if (!root) return
     texture.needsUpdate = true
+    capeTex.needsUpdate = true
     root.traverse((o) => o.isMesh && o.userData.overlay && (o.visible = overlay))
-  }, [version, overlay, slim])
+    const cp = root.children.find((m) => m.userData.id === 'cape')
+    if (cp) cp.visible = !!cape
+  }, [version, overlay, slim, cape])
 
   return <div className="skin3d" ref={host} />
 }

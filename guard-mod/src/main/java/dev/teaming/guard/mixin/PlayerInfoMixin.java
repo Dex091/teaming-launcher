@@ -22,6 +22,12 @@ public abstract class PlayerInfoMixin {
 		ClientSkins.Entry e = ClientSkins.get(getProfile().id());
 		if (e == null) return;
 		PlayerSkin o = cir.getReturnValue();
-		cir.setReturnValue(new PlayerSkin(e.texture(), o.cape(), o.elytra(), e.slim() ? PlayerModelType.SLIM : PlayerModelType.WIDE, o.secure()));
+		// плащ рисует сама игра: он развевается и прижимается, как настоящий; элитры берут ту же текстуру
+		cir.setReturnValue(new PlayerSkin(
+				e.texture() != null ? e.texture() : o.body(),
+				e.cape() != null ? e.cape() : o.cape(),
+				e.cape() != null ? e.cape() : o.elytra(),
+				e.texture() != null ? (e.slim() ? PlayerModelType.SLIM : PlayerModelType.WIDE) : o.model(),
+				o.secure()));
 	}
 }

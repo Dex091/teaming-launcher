@@ -294,3 +294,112 @@ export function clearOverlay(canvas, slim) {
   const x = canvas.getContext('2d')
   for (const p of parts(slim)) for (const r of Object.values(faces(p.ov, p.w, p.h, p.d))) x.clearRect(...r)
 }
+
+// ─── плащи (текстура 64×32, как у настоящих плащей Minecraft) ───
+export const CAPE_W = 64
+export const CAPE_H = 32
+// плащ: коробка 10×16×1 от (0,0); элитры берут ту же текстуру от (22,0): коробка 10×20×2
+export const capeFaces = () => faces([0, 0], 10, 16, 1)
+const elytraFaces = () => faces([22, 0], 10, 20, 2)
+
+export function blankCape() {
+  const c = document.createElement('canvas')
+  c.width = CAPE_W
+  c.height = CAPE_H
+  return c
+}
+
+/** Залить плащ и элитры узором fn(u, v) → [r,g,b] (u, v от 0 до 1 по лицевой стороне). */
+function paintCape(canvas, fn) {
+  const x = canvas.getContext('2d')
+  x.clearRect(0, 0, CAPE_W, CAPE_H)
+  const face = ([fx, fy, w, h], k = 1, flip = false) => {
+    for (let j = 0; j < h; j++)
+      for (let i = 0; i < w; i++) {
+        const u = w > 1 ? (flip ? w - 1 - i : i) / (w - 1) : 0.5
+        const v = h > 1 ? j / (h - 1) : 0.5
+        px(x, fx + i, fy + j, shade(fn(u, v), k))
+      }
+  }
+  const c = capeFaces()
+  face(c.front) // внешняя сторона — её видят все
+  face(c.back, 0.78, true) // изнанка, к спине
+  face(c.top, 0.85)
+  face(c.bottom, 0.6)
+  face(c.right, 0.7)
+  face(c.left, 0.7)
+  const e = elytraFaces()
+  face(e.front)
+  face(e.back, 0.8, true)
+  face(e.top, 0.85)
+  face(e.bottom, 0.6)
+  face(e.right, 0.7)
+  face(e.left, 0.7)
+}
+
+/** Пиксель на лицевой стороне плаща (для логотипа и мелких деталей). */
+const capePx = (canvas, i, j, col) => {
+  const [fx, fy] = capeFaces().front
+  px(canvas.getContext('2d'), fx + i, fy + j, col)
+}
+
+const mix = (a, b, t) => a.map((v, i) => v + (b[i] - v) * t)
+const grad = (stops, t) => {
+  t = Math.max(0, Math.min(1, t))
+  const n = stops.length - 1
+  const k = Math.min(n - 1, Math.floor(t * n))
+  return mix(stops[k], stops[k + 1], t * n - k)
+}
+
+export const CAPE_DESIGNS = [
+  { id: 'teaming', label: 'Teaming' },
+  { id: 'solid', label: 'Однотонный' },
+  { id: 'stripes', label: 'Полосы' },
+  { id: 'twotone', label: 'Два цвета' },
+  { id: 'night', label: 'Звёздная ночь' },
+  { id: 'flame', label: 'Пламя' }
+]
+
+/** Нарисовать плащ по образцу. c1, c2 — основной и второй цвет (#rrggbb). */
+export function drawCape(canvas, design, c1 = '#ff6a3d', c2 = '#6b4dff') {
+  const a = parseHex(c1)
+  const b = parseHex(c2)
+  const noise = (col, n = 8) => jitter(col, n)
+  switch (design) {
+    case 'teaming': {
+      const stops = [[255, 122, 69], [255, 90, 122], [180, 92, 255]]
+      paintCape(canvas, (u, v) => noise(grad(stops, v * 0.85 + u * 0.15), 6))
+      // буква «T» и оранжевая точка, как в логотипе
+      for (let i = 2; i <= 7; i++) capePx(canvas, i, 3, [250, 248, 255]), capePx(canvas, i, 4, [235, 232, 245])
+      for (let j = 5; j <= 11; j++) capePx(canvas, 4, j, [250, 248, 255]), capePx(canvas, 5, j, [235, 232, 245])
+      capePx(canvas, 7, 11, [255, 170, 90])
+      break
+    }
+    case 'solid':
+      paintCape(canvas, (u, v) => noise(shade(a, u < 0.06 || u > 0.94 || v > 0.97 ? 0.7 : 1 - v * 0.12), 7))
+      break
+    case 'stripes':
+      paintCape(canvas, (u, v) => noise(Math.floor(v * 16) % 4 < 2 ? a : b, 6))
+      break
+    case 'twotone':
+      paintCape(canvas, (u, v) => noise(v + u * 0.35 < 0.62 ? a : b, 6))
+      break
+    case 'night': {
+      paintCape(canvas, (u, v) => noise(grad([[18, 20, 52], [34, 26, 80], [70, 40, 120]], v), 5))
+      for (let k = 0; k < 14; k++) capePx(canvas, Math.floor(Math.random() * 10), Math.floor(Math.random() * 16), Math.random() < 0.3 ? [255, 230, 140] : [240, 240, 255])
+      break
+    }
+    case 'flame':
+      paintCape(canvas, (u, v) => noise(grad([[60, 10, 10], [200, 30, 20], [255, 120, 20], [255, 220, 80]], v + Math.sin(u * 9) * 0.08), 14))
+      break
+  }
+}
+
+/** Случайный плащ: узор и цвета наугад. */
+export function randomCape(canvas) {
+  const d = pick(CAPE_DESIGNS).id
+  const c1 = hex(pick(CLOTH))
+  const c2 = hex(pick(CLOTH.filter((q) => hex(q) !== c1)))
+  drawCape(canvas, d, c1, c2)
+  return d
+}
