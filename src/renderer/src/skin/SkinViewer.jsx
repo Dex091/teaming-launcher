@@ -139,6 +139,9 @@ export default function SkinViewer({ canvas, capeCanvas = null, cape = false, sl
     let dragging = false
     const frame = () => {
       raf = requestAnimationFrame(frame)
+      draw()
+    }
+    const draw = () => {
       const t = (performance.now() - t0) / 1000
       // инерция вращения и плавный зум
       if (!dragging && (Math.abs(view.vYaw) > 1e-4 || Math.abs(view.vPitch) > 1e-4)) {
@@ -300,7 +303,10 @@ export default function SkinViewer({ canvas, capeCanvas = null, cape = false, sl
     cv.addEventListener('contextmenu', (e) => e.preventDefault())
 
     api.current = { root, texture, capeTex, view, reset }
-    window.__debug = { ...(window.__debug || {}), skinView: (yaw, pitch, dist) => Object.assign(view, { yaw, pitch, tDist: dist, dist }) }
+    window.__debug = { ...(window.__debug || {}), skinView: (yaw, pitch, dist) => {
+        Object.assign(view, { yaw, pitch, tDist: dist, dist, vYaw: 0, vPitch: 0 })
+        draw() // сразу перерисовать — окно теста в фоне рисует редко
+      } }
     return () => {
       cancelAnimationFrame(raf)
       ro.disconnect()

@@ -272,6 +272,7 @@ export default function Skin({ toast, onSaved }) {
   // ─── действия ───
   const doRandom = () => {
     snapshot()
+    setWorn([])
     const r = randomSkin()
     const x = work.getContext('2d')
     x.clearRect(0, 0, SIZE, SIZE)
@@ -279,15 +280,51 @@ export default function Skin({ toast, onSaved }) {
     setSlim(r.slim)
     bump()
   }
+  // надетые детали по порядку: какие пиксели каждая поменяла (k → [было, стало]) — чтобы повторный клик её снял
+  // список в ref: несколько быстрых кликов подряд видят актуальный список, а не устаревший снимок состояния
+  const wornRef = useRef([])
+  const [, setWornVer] = useState(0)
+  const setWorn = (list) => {
+    wornRef.current = list
+    setWornVer((v) => v + 1)
+  }
+  const isWorn = (id) => wornRef.current.some((w) => w.id === id)
   const doDetail = (d) => {
     snapshot()
-    addDetail(work, d.id, detailOwn ? color : d.color, slim)
-    setOverlay(true)
+    const x = work.getContext('2d')
+    const worn = wornRef.current
+    const at = worn.findIndex((w) => w.id === d.id)
+    if (at >= 0) {
+      const me = worn[at]
+      const img = x.getImageData(0, 0, SIZE, SIZE)
+      for (const [k, [before, after]] of me.px) {
+        // детали, надетые позже и закрывшие этот пиксель: под ними теперь то, что было под снимаемой
+        for (const later of worn.slice(at + 1)) {
+          const e = later.px.get(k)
+          if (e && e[0].join() === after.join()) e[0] = before
+        }
+        // сам пиксель возвращаем, только если он всё ещё такой, каким его сделала деталь
+        if (img.data.slice(k, k + 4).join() === after.join()) img.data.set(before, k)
+      }
+      x.putImageData(img, 0, 0)
+      setWorn(worn.filter((w) => w.id !== d.id))
+    } else {
+      const before = x.getImageData(0, 0, SIZE, SIZE).data
+      addDetail(work, d.id, detailOwn ? color : d.color, slim)
+      const after = x.getImageData(0, 0, SIZE, SIZE).data
+      const px = new Map()
+      for (let k = 0; k < after.length; k += 4)
+        if (before[k] !== after[k] || before[k + 1] !== after[k + 1] || before[k + 2] !== after[k + 2] || before[k + 3] !== after[k + 3])
+          px.set(k, [Array.from(before.slice(k, k + 4)), Array.from(after.slice(k, k + 4))])
+      setWorn([...worn, { id: d.id, px }])
+      setOverlay(true)
+    }
     bump()
   }
   const doClearOverlay = () => {
     snapshot()
     clearOverlay(work, slim)
+    setWorn([])
     bump()
   }
   const onFile = async (e) => {
@@ -297,6 +334,7 @@ export default function Skin({ toast, onSaved }) {
     snapshot()
     try {
       await loadImage(URL.createObjectURL(f))
+      setWorn([])
       bump()
       toast('ok', 'Скин загружен — можно дорабатывать')
     } catch (err) {
@@ -476,7 +514,7 @@ export default function Skin({ toast, onSaved }) {
             </div>
             <div className="skin-details">
               {DETAILS.map((d) => (
-                <button key={d.id} onClick={() => doDetail(d)}>
+                <button key={d.id} className={isWorn(d.id) ? 'on' : ''} onClick={() => doDetail(d)} title={isWorn(d.id) ? 'Нажми ещё раз — снять' : 'Надеть'}>
                   <i style={{ background: detailOwn ? color : d.color }} />
                   {d.label}
                 </button>

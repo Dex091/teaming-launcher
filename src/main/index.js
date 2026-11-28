@@ -194,6 +194,7 @@ async function snapshots(dir) {
   await shot('6c-account-register')
   await js(`document.querySelector('.modal-x')?.click()`)
   await pause(400)
+  await fsp.writeFile(path.join(dir, 'modal-after-x.txt'), String(await js(`[!!document.querySelector('.modal-x'), !!document.querySelector('.modal')].join()`)))
   // редактор скина — теперь отдельная вкладка в меню
   await js(`document.querySelector('.nav[title="Скин"]')?.click()`)
   await pause(1800)
@@ -203,9 +204,26 @@ async function snapshots(dir) {
   await fsp.writeFile(path.join(dir, 'skin-pixel.txt'), String(px))
   await js(`document.querySelector('.skin-random')?.click()`)
   await pause(400)
+  const hash = () => js(`(() => { const c = window.__debug.skinCanvas; const d = c.getContext('2d').getImageData(0, 0, 64, 64).data; let h = 0; for (let i = 0; i < d.length; i++) h = (h * 31 + d[i]) >>> 0; return h })()`)
+  const h0 = await hash()
+  await js(`window.__debug.skin0 = Array.from(window.__debug.skinCanvas.getContext('2d').getImageData(0, 0, 64, 64).data)`)
   await js(`[...document.querySelectorAll('.skin-details button')].filter(b => ${JSON.stringify((process.env.TEAMING_SNAP_DETAILS || 'Кепка,Очки,Шарф').split(','))}.includes(b.textContent.trim())).forEach(b => b.click())`)
   await pause(1200)
+  const h1 = await hash()
+  const on = await js(`document.querySelectorAll('.skin-details button.on').length`)
   await shot('8-skin-details')
+  // повторный клик по тем же деталям — должны сняться
+  await js(`[...document.querySelectorAll('.skin-details button')].filter(b => ${JSON.stringify((process.env.TEAMING_SNAP_DETAILS || 'Кепка,Очки,Шарф').split(','))}.includes(b.textContent.trim())).forEach(b => b.click())`)
+  await pause(900)
+  const h2 = await hash()
+  const off = await js(`document.querySelectorAll('.skin-details button.on').length`)
+  const bad = await js(`(() => { const a = window.__debug.skin0, b = window.__debug.skinCanvas.getContext('2d').getImageData(0, 0, 64, 64).data, out = []; for (let k = 0; k < b.length; k += 4) if (a[k] !== b[k] || a[k+1] !== b[k+1] || a[k+2] !== b[k+2] || a[k+3] !== b[k+3]) out.push((k/4)%64 + ',' + Math.floor(k/4/64) + ' было ' + a.slice(k,k+4).join('.') + ' стало ' + Array.from(b.slice(k,k+4)).join('.')); return out.length + ': ' + out.slice(0, 8).join(' | ') })()`)
+  await fsp.writeFile(path.join(dir, 'details-bad.txt'), String(bad))
+  await fsp.writeFile(path.join(dir, 'details.txt'), `без деталей ${h0}
+с деталями ${h1} (подсвечено ${on})
+после повторного клика ${h2} (подсвечено ${off})
+сняты полностью: ${h0 === h2 && h1 !== h0}`)
+  await shot('8g-details-off')
   // крупно: второй слой (кепка, очки, шарф) — проверка краёв
   await js(`window.__debug.skinView(-0.7, 0.15, 40)`)
   await pause(900)
@@ -226,6 +244,7 @@ async function snapshots(dir) {
     await pause(500)
     await js(`[...document.querySelectorAll('.skin-details button')].find(b => b.textContent.trim() === ${JSON.stringify(process.env.TEAMING_SNAP_CAPE)})?.click()`)
     await pause(500)
+    if (process.env.TEAMING_SNAP_WALK) await js(`[...document.querySelectorAll('.skin-stage-bar button')].find(b => b.textContent.trim() === 'Ходьба')?.click()`)
     for (const [i, [yaw, pitch]] of [[Math.PI, 0.05], [2.5, 0.2], [1.4, 0.1], [-0.55, 0.1]].entries()) {
       await js(`window.__debug.skinView(${yaw}, ${pitch}, 70)`)
       await pause(1500)

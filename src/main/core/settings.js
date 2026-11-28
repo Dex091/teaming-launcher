@@ -17,23 +17,32 @@ export const DEFAULTS = {
   hideOnLaunch: true,
   showSnapshots: false,
   showOld: false,
-  loader: 'vanilla',
+  loader: 'pack', // при первом запуске выбрана наша сборка с модами
   onlineHeads: true // голова скина по нику с mc-heads.net (ник уходит на этот сайт)
 }
 
 const file = (dirs) => path.join(dirs.root, 'launcher_settings.json')
 
 export async function loadSettings(dirs) {
+  let saved
   try {
-    return { ...DEFAULTS, ...JSON.parse(await fsp.readFile(file(dirs), 'utf8')) }
+    saved = JSON.parse(await fsp.readFile(file(dirs), 'utf8'))
   } catch {
     return { ...DEFAULTS }
   }
+  const s = { ...DEFAULTS, ...saved }
+  // один раз переключаем уже установленные лаунчеры на нашу сборку — дальше игрок выбирает сам
+  if (!saved.packDefault) {
+    s.loader = 'pack'
+    s.packDefault = true
+    await fsp.writeFile(file(dirs), JSON.stringify(s, null, 2)).catch(() => {})
+  }
+  return s
 }
 
 export async function saveSettings(dirs, s) {
   await fsp.mkdir(dirs.root, { recursive: true })
-  const clean = { ...DEFAULTS, ...s }
+  const clean = { ...DEFAULTS, packDefault: true, ...s }
   await fsp.writeFile(file(dirs), JSON.stringify(clean, null, 2))
   return clean
 }
