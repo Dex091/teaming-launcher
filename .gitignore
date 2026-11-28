@@ -11,3 +11,7 @@ for-github/
 backups/
 scripts/fix-appdata.*
 modpack-src/
+# личные заметки — только на этом компьютере
+CHECKLIST.txt
+CHECKLIST.md
+RELEASE-NEXT.md
