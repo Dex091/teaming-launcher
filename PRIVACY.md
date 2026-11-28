@@ -14,7 +14,7 @@ Teaming Launcher **не собирает статистику, не ставит
 | **Forge** (`files.minecraftforge.net`, `maven.minecraftforge.net`) | Установка Forge — только если ты выбрал Forge | Запрос на скачивание файла |
 | **Modrinth** (`api.modrinth.com`, `cdn.modrinth.com`) | Поиск и установка модов — только когда ты сам открываешь вкладку Modrinth | Текст поиска, версия игры и загрузчик |
 | **CurseForge** (`api.curseforge.com`, `edge.forgecdn.net`) | Поиск и установка модов — только когда ты сам открываешь вкладку CurseForge | Текст поиска, версия игры и загрузчик |
-| **mc-heads.net** | Картинка головы скина в лаунчере, если ты не сделал свой скин в редакторе | **Твой ник** |
+| **mc-heads.net** | Картинка головы скина в лаунчере, если ты не сделал свой скин в редакторе. Отключается: Настройки → «Голова скина по нику» | **Твой ник** |
 | **Сервер Minecraft из карточки** (сейчас — сервер Teaming) | Показ онлайна и пинга на главной | Стандартный запрос статуса сервера Minecraft |
 
 ## Что получает сервер Teaming, когда ты на него заходишь
@@ -45,7 +45,7 @@ Teaming Launcher has **no telemetry, analytics or tracking** and does not send a
 - **GitHub** — launcher updates and the community modpack;
 - **Mojang, Fabric, Forge** — game files, libraries, Java runtime and mod loaders the user chose;
 - **Modrinth / CurseForge** — only when the user searches for or installs mods (search text, game version, loader);
-- **mc-heads.net** — the user's nickname, to show the skin head when no custom skin is set;
+- **mc-heads.net** — the user's nickname, to show the skin head when no custom skin is set (can be turned off in Settings);
 - **the Minecraft server shown on the home page** — a standard server status ping;
 - **the Teaming server, when the user joins it** — nickname, a login signature (public key only), names and SHA1 hashes of loaded mod files, the user's skin and cape, and the launcher version.
 

@@ -77,6 +77,12 @@ export default function Settings({ settings: s, update, system, busy }) {
             value={s.hideOnLaunch}
             onChange={(v) => update({ hideOnLaunch: v })}
           />
+          <Toggle
+            label="Голова скина по нику"
+            hint="Берётся с mc-heads.net — сайт видит твой ник. Свой скин из редактора работает и без этого"
+            value={s.onlineHeads !== false}
+            onChange={(v) => update({ onlineHeads: v })}
+          />
           <Toggle label="Показывать снапшоты" value={s.showSnapshots} onChange={(v) => update({ showSnapshots: v })} />
           <Toggle label="Показывать альфы и беты" hint="Самые первые версии игры" value={s.showOld} onChange={(v) => update({ showOld: v })} />
           <div className="row">

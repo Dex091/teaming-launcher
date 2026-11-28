@@ -17,7 +17,8 @@ export const DEFAULTS = {
   hideOnLaunch: true,
   showSnapshots: false,
   showOld: false,
-  loader: 'vanilla'
+  loader: 'vanilla',
+  onlineHeads: true // голова скина по нику с mc-heads.net (ник уходит на этот сайт)
 }
 
 const file = (dirs) => path.join(dirs.root, 'launcher_settings.json')

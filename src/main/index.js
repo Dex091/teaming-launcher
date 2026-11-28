@@ -254,6 +254,7 @@ ipcMain.handle('brand:get', async () => {
 })
 ipcMain.handle('skin:head', async (_e, name) => {
   if (!/^\w{1,16}$/.test(name || '')) return null
+  if ((await loadSettings(dirs)).onlineHeads === false) return null // игрок отключил: ник не отправляем
   try {
     const res = await fetch(`https://mc-heads.net/avatar/${name}/8`)
     if (!res.ok) return null
