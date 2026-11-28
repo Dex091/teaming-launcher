@@ -1,4 +1,4 @@
-﻿import fs from 'node:fs'
+import fs from 'node:fs'
 import fsp from 'node:fs/promises'
 import path from 'node:path'
 import crypto from 'node:crypto'
@@ -13,11 +13,11 @@ export async function fetchJson(url, tries = 3, headers = {}) {
     try {
       const res = await fetch(url, { headers: { 'User-Agent': UA, ...headers } })
       if (res.status === 404 || res.status === 403) {
-        const e = new Error(`HTTP ${res.status} вЂ” ${url}`)
+        const e = new Error(`HTTP ${res.status} — ${url}`)
         e.status = res.status
         throw e
       }
-      if (!res.ok) throw new Error(`HTTP ${res.status} вЂ” ${url}`)
+      if (!res.ok) throw new Error(`HTTP ${res.status} — ${url}`)
       return await res.json()
     } catch (e) {
       err = e
@@ -38,7 +38,7 @@ export async function sha1File(file) {
   return hash.digest('hex')
 }
 
-/** Р‘С‹СЃС‚СЂР°СЏ РїСЂРѕРІРµСЂРєР°: С„Р°Р№Р» СЃСѓС‰РµСЃС‚РІСѓРµС‚ Рё (РµСЃР»Рё РёР·РІРµСЃС‚РµРЅ) СЃРѕРІРїР°РґР°РµС‚ СЂР°Р·РјРµСЂ. */
+/** Быстрая проверка: файл существует и (если известен) совпадает размер. */
 export async function fileReady(file, size) {
   try {
     const st = await fsp.stat(file)
@@ -48,7 +48,7 @@ export async function fileReady(file, size) {
   }
 }
 
-/** РЎРєР°С‡РёРІР°РµС‚ С„Р°Р№Р» С‡РµСЂРµР· .part СЃ РїСЂРѕРІРµСЂРєРѕР№ SHA1, СЂРµС‚СЂР°СЏРјРё Рё СЃС‡С‘С‚С‡РёРєРѕРј Р±Р°Р№С‚РѕРІ. */
+/** Скачивает файл через .part с проверкой SHA1, ретраями и счётчиком байтов. */
 export async function download(url, dest, { sha1, onBytes } = {}, tries = 4) {
   await fsp.mkdir(path.dirname(dest), { recursive: true })
   const tmp = dest + '.part'
@@ -56,7 +56,7 @@ export async function download(url, dest, { sha1, onBytes } = {}, tries = 4) {
   for (let i = 0; i < tries; i++) {
     try {
       const res = await fetch(url, { headers: { 'User-Agent': UA } })
-      if (!res.ok || !res.body) throw new Error(`HTTP ${res.status} вЂ” ${url}`)
+      if (!res.ok || !res.body) throw new Error(`HTTP ${res.status} — ${url}`)
       const hash = crypto.createHash('sha1')
       const meter = new Transform({
         transform(chunk, _enc, cb) {
@@ -67,7 +67,7 @@ export async function download(url, dest, { sha1, onBytes } = {}, tries = 4) {
       })
       await pipeline(Readable.fromWeb(res.body), meter, fs.createWriteStream(tmp))
       const got = hash.digest('hex')
-      if (sha1 && got !== sha1) throw new Error(`SHA1 РЅРµ СЃРѕРІРїР°Р»: ${path.basename(dest)}`)
+      if (sha1 && got !== sha1) throw new Error(`SHA1 не совпал: ${path.basename(dest)}`)
       await fsp.rename(tmp, dest)
       return
     } catch (e) {
@@ -80,8 +80,8 @@ export async function download(url, dest, { sha1, onBytes } = {}, tries = 4) {
 }
 
 /**
- * РљР°С‡Р°РµС‚ СЃРїРёСЃРѕРє Р·Р°РґР°С‡ {url, path, sha1, size} РїСѓР»РѕРј РІРѕСЂРєРµСЂРѕРІ.
- * РЈР¶Рµ РіРѕС‚РѕРІС‹Рµ С„Р°Р№Р»С‹ РїСЂРѕРїСѓСЃРєР°СЋС‚СЃСЏ. onProgress({done,total,bytes,totalBytes}).
+ * Качает список задач {url, path, sha1, size} пулом воркеров.
+ * Уже готовые файлы пропускаются. onProgress({done,total,bytes,totalBytes}).
  */
 export async function downloadAll(tasks, onProgress, limit = 24) {
   const pending = []
