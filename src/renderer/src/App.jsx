@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import DotField from './fx/DotField.jsx'
 import Snow from './fx/Snow.jsx'
+import Aurora from './fx/Aurora.jsx'
 import Garland from './fx/Garland.jsx'
 import { applyTheme, savedTheme } from './theme.js'
 import Header from './components/Header.jsx'
@@ -148,6 +149,7 @@ export default function App() {
   return (
     <div className="app">
       <DotField boost={busy ? 1 : page === 'home' ? 0 : -0.55} />
+      {theme === 'newyear' && <Aurora />}
       {theme === 'newyear' && <Snow />}
       {theme === 'newyear' && settings && brand && <Garland />}
       {!settings || !brand ? (
