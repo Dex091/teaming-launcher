@@ -295,6 +295,28 @@ public final class GuardServer implements DedicatedServerModInitializer {
 		}
 	}
 
+	private static final java.util.regex.Pattern RAW = java.util.regex.Pattern.compile("^https://raw\\.githubusercontent\\.com/([^/]+)/([^/]+)/([^/]+)/(.+)$");
+
+	/**
+	 * raw.githubusercontent.com по адресу ветки несколько минут отдаёт старую копию файла (кеш CDN).
+	 * Поэтому узнаём у GitHub номер последнего коммита ветки и берём файл ровно из него — такой адрес всегда свежий.
+	 * Если GitHub API недоступен — остаётся исходный адрес.
+	 */
+	private static String freshUrl(HttpClient http, String packUrl) {
+		var m = RAW.matcher(packUrl);
+		if (!m.matches() || m.group(3).matches("[0-9a-f]{40}")) return packUrl;
+		try {
+			HttpResponse<String> r = http.send(HttpRequest.newBuilder(URI.create("https://api.github.com/repos/" + m.group(1) + "/" + m.group(2) + "/commits/" + m.group(3)))
+					.timeout(Duration.ofSeconds(10)).header("User-Agent", "teaming-guard").header("Accept", "application/vnd.github+json").build(),
+					HttpResponse.BodyHandlers.ofString(StandardCharsets.UTF_8));
+			if (r.statusCode() != 200) return packUrl;
+			String sha = JsonParser.parseString(r.body()).getAsJsonObject().get("sha").getAsString();
+			return "https://raw.githubusercontent.com/" + m.group(1) + "/" + m.group(2) + "/" + sha + "/" + m.group(4);
+		} catch (Exception e) {
+			return packUrl;
+		}
+	}
+
 	/** Обновляет список разрешённых SHA1: pack.json из GitHub → кеш → config/teaming-pack.json. */
 	private void refreshPack() {
 		Config cfg = config;
@@ -303,11 +325,12 @@ public final class GuardServer implements DedicatedServerModInitializer {
 		if (!cfg.packUrl.isBlank()) {
 			try {
 				HttpClient http = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(10)).followRedirects(HttpClient.Redirect.NORMAL).build();
-				HttpResponse<String> r = http.send(HttpRequest.newBuilder(URI.create(cfg.packUrl)).timeout(Duration.ofSeconds(20))
+				String url = freshUrl(http, cfg.packUrl);
+				HttpResponse<String> r = http.send(HttpRequest.newBuilder(URI.create(url)).timeout(Duration.ofSeconds(20))
 						.header("User-Agent", "teaming-guard").header("Cache-Control", "no-cache").build(), HttpResponse.BodyHandlers.ofString(StandardCharsets.UTF_8));
 				if (r.statusCode() == 200) {
 					json = r.body();
-					from = cfg.packUrl;
+					from = url;
 					Files.writeString(packCache, json);
 				} else LOG.warn("pack.json: HTTP {}", r.statusCode());
 			} catch (Exception e) {

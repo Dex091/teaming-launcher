@@ -6,7 +6,7 @@
   "minecraft": "26.3",
   "loader": "fabric",
   "server": true,
-  "updated": "2026-11-28T13:18:43.287Z",
+  "updated": "2026-11-28T13:29:26.604Z",
   "files": [
     {
       "path": "config/animatica.properties",
@@ -1092,13 +1092,13 @@
       "url": "https://github.com/Dex091/teaming-launcher/releases/download/modpack-files/73973705825ac487a848.jar"
     },
     {
-      "path": "mods/teaming-guard-1.2.0.jar",
-      "sha1": "4ce834b9f72bc5663c560b4525734faeca6c1356",
-      "size": 30734,
+      "path": "mods/teaming-guard-1.2.1.jar",
+      "sha1": "7ca4c4202e58f2255b55b33ea72b0418893e7500",
+      "size": 31340,
       "title": "Teaming Guard",
-      "version": "1.2.0",
+      "version": "1.2.1",
       "env": "*",
-      "url": "https://github.com/Dex091/teaming-launcher/releases/download/modpack-files/4ce834b9f72bc5663c56.jar"
+      "url": "https://github.com/Dex091/teaming-launcher/releases/download/modpack-files/7ca4c4202e58f2255b55.jar"
     },
     {
       "path": "mods/vehicleupgrade-v26.3.0-mc26.3.x+fabric.jar",
