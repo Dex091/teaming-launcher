@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { FACES } from './TypeMark.jsx'
+import { t } from '../../../shared/i18n/index.js'
 
 // Anton и Grenze Gotisch без кириллицы — для русских слов их не берём
 const CYRILLIC = FACES.map((_, n) => n).filter((n) => !/Anton|Grenze/.test(FACES[n].name))
@@ -34,9 +35,9 @@ function Rotating({ prefix, words }) {
 
   return (
     <p className="tagline rotating">
-      <span className="tg-prefix">{prefix}</span>{' '}
+      <span className="tg-prefix">{t(prefix)}</span>{' '}
       <span className={`tg-word ${out ? 'out' : ''}`} style={FACES[face].style}>
-        {words[i]}
+        {t(words[i])}
       </span>
       <span className="tg-dot">.</span>
     </p>

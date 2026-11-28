@@ -1,6 +1,7 @@
 import fsp from 'node:fs/promises'
 import path from 'node:path'
 import { fetchJson, downloadAll, fileReady } from './net.js'
+import { t } from '../../shared/i18n/index.js'
 
 const ALL =
   'https://launchermeta.mojang.com/v1/products/java-runtime/2ec0cc96c44e5a76b9c8b7c39df7210883d12871/all.json'
@@ -20,10 +21,10 @@ export async function ensureJava(dirs, component, onProgress) {
   const legacyMarker = path.join(root, '.nova-ok')
   if (((await fileReady(marker)) || (await fileReady(legacyMarker))) && (await fileReady(exe))) return exe
 
-  onProgress({ stage: 'java', text: `Подбираю Java (${component})` })
+  onProgress({ stage: 'java', text: t("Подбираю Java ({0})", [component]) })
   const all = await fetchJson(ALL)
   const entry = all[platformKey()]?.[component]?.[0]
-  if (!entry) throw new Error(`Mojang не даёт Java «${component}» для этой системы`)
+  if (!entry) throw new Error(t("Mojang не даёт Java «{0}» для этой системы", [component]))
   const manifest = await fetchJson(entry.manifest.url)
 
   const tasks = []
@@ -36,7 +37,7 @@ export async function ensureJava(dirs, component, onProgress) {
     }
   }
   await downloadAll(tasks, (p) =>
-    onProgress({ stage: 'java', text: `Загрузка Java · ${p.done}/${p.total}`, ...p })
+    onProgress({ stage: 'java', text: t("Загрузка Java · {0}/{1}", [p.done, p.total]), ...p })
   )
   if (process.platform !== 'win32') {
     for (const t of tasks) if (t.exec) await fsp.chmod(t.path, 0o755)

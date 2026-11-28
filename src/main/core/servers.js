@@ -47,11 +47,11 @@ function reader(buf) {
       }
       case T.INTS: { const n = buf.readInt32BE(o); o += 4; const a = []; for (let i = 0; i < n; i++, o += 4) a.push(buf.readInt32BE(o)); return a }
       case T.LONGS: { const n = buf.readInt32BE(o); o += 4; const a = []; for (let i = 0; i < n; i++, o += 8) a.push(buf.readBigInt64BE(o)); return a }
-      default: throw new Error('NBT: неизвестный тип ' + t)
+      default: throw new Error("NBT: unknown tag " + t)
     }
   }
   const rootType = buf.readInt8(o++)
-  if (rootType !== T.COMPOUND) throw new Error('servers.dat: корень не compound')
+  if (rootType !== T.COMPOUND) throw new Error("servers.dat: root is not a compound")
   const rootName = str()
   return { rootName, root: payload(T.COMPOUND) }
 }

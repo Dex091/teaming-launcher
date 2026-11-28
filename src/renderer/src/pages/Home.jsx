@@ -1,15 +1,16 @@
 import TypeMark from '../fx/TypeMark.jsx'
 import ServerPanel from '../components/ServerPanel.jsx'
 import Tagline from '../fx/Tagline.jsx'
+import { t } from '../../../shared/i18n/index.js'
 
 export default function Home({ brand, busy, selected, onPlayServer }) {
   return (
     <div className="home">
       <section className="home-main">
         <div className="label meta-line">
-          <span>Лаунчер сообщества</span>
+          <span>{t("Лаунчер сообщества")}</span>
           <span>Java Edition</span>
-          <span>Офлайн-профиль</span>
+          <span>{t("Офлайн-профиль")}</span>
           <span>{selected || '—'}</span>
         </div>
         <TypeMark

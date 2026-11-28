@@ -1,4 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { t as tr } from '../../../shared/i18n/index.js'
 
 // Гибрид «Микс + Анатомия»: каждая буква своим шрифтом,
 // при наведении/загрузке появляется типографская разметка и подписи шрифтов.
@@ -97,10 +98,10 @@ export default function TypeMark({ text, active, words = [] }) {
   })
 
   const guides = geo && [
-    ['Высота прописных', geo.baseline - 0.72 * geo.base, false, false],
-    ['Высота строчных', geo.baseline - X_HEIGHT * geo.base, true, true],
-    ['Базовая линия', geo.baseline, false, true],
-    ['Нижние выносные', geo.baseline + 0.24 * geo.base, true, false]
+    [tr("Высота прописных"), geo.baseline - 0.72 * geo.base, false, false],
+    [tr("Высота строчных"), geo.baseline - X_HEIGHT * geo.base, true, true],
+    [tr("Базовая линия"), geo.baseline, false, true],
+    [tr("Нижние выносные"), geo.baseline + 0.24 * geo.base, true, false]
   ]
 
   return (

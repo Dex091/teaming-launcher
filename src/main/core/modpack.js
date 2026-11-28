@@ -3,6 +3,7 @@ import path from 'node:path'
 import { installMod, readIndex, writeIndex } from './mods.js'
 import { prepareProfile, instanceDir } from './loaders.js'
 import { fetchJson, download, sha1File } from './net.js'
+import { t } from '../../shared/i18n/index.js'
 
 /**
  * Модпак берётся из GitHub-репозитория (brand.config.json → github):
@@ -18,7 +19,7 @@ import { fetchJson, download, sha1File } from './net.js'
 
 export function parseEntry(s) {
   const m = /^(modrinth|curseforge):([^@\s]+)(?:@(\S+))?$/.exec(String(s).trim())
-  if (!m) throw new Error(`Не понимаю запись мода: «${s}» — нужно modrinth:<slug> или curseforge:<id>`)
+  if (!m) throw new Error(t("Не понимаю запись мода: «{0}» — нужно modrinth:<slug> или curseforge:<id>", [s]))
   return { source: m[1], id: m[2], version: m[3] }
 }
 
@@ -61,7 +62,7 @@ function normalize(manifest, base, fallback) {
     .filter((f) => !f.url || /^https?:\/\//.test(f.url))
   return {
     id: manifest.id || fallback?.id || 'teaming-pack',
-    name: manifest.name || fallback?.name || 'Модпак',
+    name: manifest.name || fallback?.name || t("Модпак"),
     description: manifest.description ?? fallback?.description ?? '',
     minecraft: manifest.minecraft,
     loader: manifest.loader || 'fabric',
@@ -89,7 +90,7 @@ export async function loadPack(dirs, brand) {
   try {
     const base = await remoteBase(gh)
     const manifest = await fetchJson(`${base}/pack.json`, 2)
-    if (!manifest.minecraft) throw new Error('В pack.json нет поля minecraft')
+    if (!manifest.minecraft) throw new Error(t("В pack.json нет поля minecraft"))
     const pack = normalize(manifest, base, brand.modpack)
     await fsp.mkdir(path.dirname(cache), { recursive: true })
     await fsp.writeFile(cache, JSON.stringify(pack, null, 2))
@@ -182,7 +183,7 @@ async function installGithub(dirs, pack, { onProgress, onLog }) {
         } else if (userEdited) {
           onLog(`[TEAMING] Оставил твой изменённый файл: ${f.path}\n`)
         } else {
-          step(`Модпак · ${done + 1}/${total} · ${f.title || path.basename(f.path)}`)
+          step(t("Модпак · {0}/{1} · {2}", [done + 1, total, f.title || path.basename(f.path)]))
           if (haveOff) await fsp.rm(dest + '.disabled', { force: true })
           await download(f.url || `${pack.base}/${encPath(f.path)}`, dest, { sha1: f.sha1 })
         }
@@ -191,10 +192,10 @@ async function installGithub(dirs, pack, { onProgress, onLog }) {
         onLog(`[TEAMING] Не скачался ${f.path}: ${e.message}\n`)
       }
       done++
-      step(`Модпак · ${done}/${total}`)
+      step(t("Модпак · {0}/{1}", [done, total]))
     }
   }
-  step(`Модпак · 0/${total}`)
+  step(t("Модпак · 0/{0}", [total]))
   await Promise.all(Array.from({ length: Math.min(6, total || 1) }, worker))
 
   // файлы, которые убрали из пака
@@ -250,7 +251,7 @@ async function installGithub(dirs, pack, { onProgress, onLog }) {
       2
     )
   )
-  onProgress({ stage: 'mods', text: 'Модпак готов', done: total, total })
+  onProgress({ stage: 'mods', text: t("Модпак готов"), done: total, total })
   return { versionId, gameDir, failed, removed }
 }
 
@@ -265,8 +266,8 @@ async function installLegacy(dirs, pack, { cfKey, onProgress, onLog }) {
   for (const [i, raw] of pack.mods.entries()) {
     try {
       const entry = parseEntry(raw)
-      onProgress({ stage: 'mods', text: `Моды пака · ${i + 1}/${pack.mods.length}`, done: i, total: pack.mods.length })
-      ctx.onStep = (title) => onProgress({ stage: 'mods', text: `Моды пака · ${i + 1}/${pack.mods.length} · ${title}`, done: i, total: pack.mods.length })
+      onProgress({ stage: 'mods', text: t("Моды пака · {0}/{1}", [i + 1, pack.mods.length]), done: i, total: pack.mods.length })
+      ctx.onStep = (title) => onProgress({ stage: 'mods', text: t("Моды пака · {0}/{1} · {2}", [i + 1, pack.mods.length, title]), done: i, total: pack.mods.length })
       await installMod(entry, ctx, seen, idx)
     } catch (e) {
       failed.push({ entry: String(raw), reason: e.message, url: e.url })
@@ -282,7 +283,7 @@ async function installLegacy(dirs, pack, { cfKey, onProgress, onLog }) {
   }
   await writeIndex(gameDir, idx)
   await fsp.writeFile(stateFile(gameDir), JSON.stringify({ fingerprint: fingerprint(pack), installedAt: new Date().toISOString(), failed }, null, 2))
-  onProgress({ stage: 'mods', text: 'Модпак готов', done: pack.mods.length, total: pack.mods.length })
+  onProgress({ stage: 'mods', text: t("Модпак готов"), done: pack.mods.length, total: pack.mods.length })
   return { versionId, gameDir, failed }
 }
 

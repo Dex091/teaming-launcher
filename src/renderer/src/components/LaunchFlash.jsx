@@ -1,3 +1,4 @@
+import { t } from '../../../shared/i18n/index.js'
 /** Вспышка Klein blue с сеткой при старте игры (референс 7). */
 export default function LaunchFlash({ version, username }) {
   return (
@@ -7,7 +8,7 @@ export default function LaunchFlash({ version, username }) {
       <div className="flash-corner tr">{version}</div>
       <div className="flash-corner bl">{username}</div>
       <div className="flash-corner br">ok</div>
-      <div className="flash-text">Увидимся в игре</div>
+      <div className="flash-text">{t("Увидимся в игре")}</div>
     </div>
   )
 }

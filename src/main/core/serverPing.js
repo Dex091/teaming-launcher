@@ -1,5 +1,6 @@
 import net from 'node:net'
 import dns from 'node:dns/promises'
+import { t } from '../../shared/i18n/index.js'
 
 function varint(n) {
   const out = []
@@ -44,7 +45,7 @@ export async function pingServer(address, port = 25565, timeout = 5000) {
     let sentAt = 0
     sock.setTimeout(timeout, () => {
       sock.destroy()
-      fail(new Error('Сервер не отвечает'))
+      fail(new Error(t("Сервер не отвечает")))
     })
     sock.on('error', (e) => fail(e))
     sock.on('connect', () => {

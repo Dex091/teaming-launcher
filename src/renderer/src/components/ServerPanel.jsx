@@ -3,6 +3,7 @@ import Odometer from '../fx/Odometer.jsx'
 import { Motd } from '../motd.jsx'
 import { Refresh } from '../icons.jsx'
 import fallbackIcon from '../assets/server-icon.png'
+import { t } from '../../../shared/i18n/index.js'
 
 // текст MOTD без цветовых кодов — чтобы узнать стандартное «A Minecraft Server»
 const plain = (d) => {
@@ -43,8 +44,8 @@ export default function ServerPanel({ server, busy, onPlay }) {
   return (
     <aside className={`server ${online ? 'on' : st ? 'off' : ''}`}>
       <div className="label row-between">
-        <span>Сервер</span>
-        <button className="icon-btn" onClick={refresh} title="Обновить">
+        <span>{t("Сервер")}</span>
+        <button className="icon-btn" onClick={refresh} title={t("Обновить")}>
           <Refresh size={14} className={loading ? 'spin' : ''} />
         </button>
       </div>
@@ -63,32 +64,32 @@ export default function ServerPanel({ server, busy, onPlay }) {
         <Odometer value={online ? st.players.online : null} />
       </div>
       <div className="srv-count-label">
-        <span>игроков онлайн</span>
-        <span>из {online ? st.players.max.toLocaleString('ru-RU') : '—'}</span>
+        <span>{t("игроков онлайн")}</span>
+        <span>{t("из")}{' '}{online ? st.players.max.toLocaleString('ru-RU') : '—'}</span>
       </div>
       <div className="srv-meter">
         <div style={{ width: `${fill * 100}%` }} />
       </div>
 
       <div className="srv-motd">
-        {loading && !st ? <span className="muted">Опрашиваю сервер…</span> : online ? <Motd value={server.motd && /^(A Minecraft Server)?$/i.test(plain(st.description)) ? server.motd : st.description} /> : <span className="muted">{st?.error || 'Сервер недоступен'}</span>}
+        {loading && !st ? <span className="muted">{t("Опрашиваю сервер…")}</span> : online ? <Motd value={server.motd && /^(A Minecraft Server)?$/i.test(plain(st.description)) ? server.motd : st.description} /> : <span className="muted">{st?.error || t("Сервер недоступен")}</span>}
       </div>
 
       <div className="srv-stats">
         <div>
-          <span className="label">Пинг</span>
+          <span className="label">{t("Пинг")}</span>
           <span className="srv-stat">
-            <PingBars ms={online ? st.latency : null} /> {online ? `${st.latency} мс` : '—'}
+            <PingBars ms={online ? st.latency : null} /> {online ? t("{0} мс", [st.latency]) : '—'}
           </span>
         </div>
         <div>
-          <span className="label">Версия</span>
+          <span className="label">{t("Версия")}</span>
           <span className="srv-stat">{online ? st.version?.name?.replace(/§./g, '').slice(0, 22) : '—'}</span>
         </div>
       </div>
 
       <button className="srv-join" onClick={onPlay} disabled={busy}>
-        <span>Подключиться</span>
+        <span>{t("Подключиться")}</span>
         <span className="arrow">→</span>
       </button>
     </aside>

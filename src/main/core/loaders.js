@@ -5,6 +5,7 @@ import AdmZip from 'adm-zip'
 import { fetchJson, download, fileReady } from './net.js'
 import { resolveVersion } from './versions.js'
 import { ensureJava } from './java.js'
+import { t } from '../../shared/i18n/index.js'
 
 const FABRIC = 'https://meta.fabricmc.net/v2'
 const FORGE_PROMOS = 'https://files.minecraftforge.net/net/minecraftforge/forge/promotions_slim.json'
@@ -30,9 +31,9 @@ export async function loaderSupport() {
 
 /** Ставит профиль Fabric (последний стабильный загрузчик). Возвращает id версии. */
 export async function installFabric(dirs, mc, onProgress) {
-  onProgress({ stage: 'loader', text: `Подбираю Fabric для ${mc}` })
+  onProgress({ stage: 'loader', text: t("Подбираю Fabric для {0}", [mc]) })
   const loaders = await fetchJson(`${FABRIC}/versions/loader/${mc}`)
-  if (!loaders.length) throw new Error(`Fabric не поддерживает ${mc}`)
+  if (!loaders.length) throw new Error(t("Fabric не поддерживает {0}", [mc]))
   const pick = loaders.find((l) => l.loader.stable) || loaders[0]
   const lv = pick.loader.version
   const id = `fabric-loader-${lv}-${mc}`
@@ -54,25 +55,25 @@ function run(cmd, args, cwd, onLog) {
     p.stdout.on('data', onLog)
     p.stderr.on('data', onLog)
     p.on('error', fail)
-    p.on('exit', (code) => (code === 0 ? ok() : fail(new Error(`Установщик завершился с кодом ${code}`))))
+    p.on('exit', (code) => (code === 0 ? ok() : fail(new Error(t("Установщик завершился с кодом {0}", [code])))))
   })
 }
 
 /** Ставит Forge (рекомендованную сборку) через официальный установщик в тихом режиме. */
 export async function installForge(dirs, mc, onProgress, onLog = () => {}) {
-  onProgress({ stage: 'loader', text: `Подбираю Forge для ${mc}` })
+  onProgress({ stage: 'loader', text: t("Подбираю Forge для {0}", [mc]) })
   const { promos } = await fetchJson(FORGE_PROMOS)
   const fv = promos[`${mc}-recommended`] || promos[`${mc}-latest`]
-  if (!fv) throw new Error(`Forge не поддерживает ${mc}`)
+  if (!fv) throw new Error(t("Forge не поддерживает {0}", [mc]))
   const full = `${mc}-${fv}`
   const installer = path.join(dirs.root, 'cache', `forge-${full}-installer.jar`)
   if (!(await fileReady(installer))) {
-    onProgress({ stage: 'loader', text: `Скачиваю установщик Forge ${fv}` })
+    onProgress({ stage: 'loader', text: t("Скачиваю установщик Forge {0}", [fv]) })
     await download(`${FORGE_MAVEN}/${full}/forge-${full}-installer.jar`, installer)
   }
   const zip = new AdmZip(installer)
   const entry = zip.getEntry('version.json')
-  if (!entry) throw new Error(`Forge ${full} слишком старый — поддерживаются версии с 1.13`)
+  if (!entry) throw new Error(t("Forge {0} слишком старый — поддерживаются версии с 1.13", [full]))
   const id = JSON.parse(zip.readAsText(entry)).id
   if (await fileReady(path.join(dirs.versions, id, id + '.json'))) return id
 
@@ -82,10 +83,10 @@ export async function installForge(dirs, mc, onProgress, onLog = () => {}) {
   const lp = path.join(dirs.root, 'launcher_profiles.json')
   if (!(await fileReady(lp))) await fsp.writeFile(lp, JSON.stringify({ profiles: {} }))
 
-  onProgress({ stage: 'loader', text: `Устанавливаю Forge ${fv} — это может занять минуту` })
+  onProgress({ stage: 'loader', text: t("Устанавливаю Forge {0} — это может занять минуту", [fv]) })
   onLog(`[TEAMING] Установка Forge ${full}\n`)
   await run(java, ['-jar', installer, '--installClient', dirs.root], dirs.root, onLog)
-  if (!(await fileReady(path.join(dirs.versions, id, id + '.json')))) throw new Error('Forge не установился — подробности в консоли')
+  if (!(await fileReady(path.join(dirs.versions, id, id + '.json')))) throw new Error(t("Forge не установился — подробности в консоли"))
   return id
 }
 

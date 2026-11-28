@@ -1,6 +1,7 @@
 import fsp from 'node:fs/promises'
 import path from 'node:path'
 import { fetchJson, download } from './net.js'
+import { t } from '../../shared/i18n/index.js'
 
 const MR = 'https://api.modrinth.com/v2'
 const CF = 'https://api.curseforge.com/v1'
@@ -44,7 +45,7 @@ async function mrResolve(id, mc, loader, versionPin) {
       `${MR}/project/${encodeURIComponent(id)}/version?${q({ loaders: JSON.stringify([loader]), game_versions: JSON.stringify([mc]) })}`
     )
   const ver = versions.find((v) => v.version_type === 'release') || versions[0]
-  if (!ver) throw new Error(`«${project.title}» нет для ${mc} (${loader})`)
+  if (!ver) throw new Error(t("«{0}» нет для {1} ({2})", [project.title, mc, loader]))
   const file = ver.files.find((f) => f.primary) || ver.files[0]
   return {
     key: `modrinth:${project.id}`,
@@ -63,7 +64,7 @@ async function mrResolve(id, mc, loader, versionPin) {
 
 function cfHeaders(key) {
   if (!key) {
-    const e = new Error('Для CurseForge нужен API-ключ: впиши curseforgeApiKey в brand.config.json')
+    const e = new Error(t("Для CurseForge нужен API-ключ: впиши curseforgeApiKey в brand.config.json"))
     e.code = 'NO_KEY'
     throw e
   }
@@ -112,10 +113,10 @@ async function cfResolve(id, mc, loader, cfKey, filePin) {
     files.sort((a, b) => new Date(b.fileDate) - new Date(a.fileDate))
     file = files.find((f) => f.releaseType === 1) || files[0]
   }
-  if (!file) throw new Error(`«${mod.name}» нет для ${mc} (${loader})`)
+  if (!file) throw new Error(t("«{0}» нет для {1} ({2})", [mod.name, mc, loader]))
   if (!file.downloadUrl) {
     // автор запретил скачивание сторонними лаунчерами — только вручную с сайта
-    const e = new Error(`Автор «${mod.name}» разрешает скачивание только с сайта CurseForge`)
+    const e = new Error(t("Автор «{0}» разрешает скачивание только с сайта CurseForge", [mod.name]))
     e.code = 'MANUAL'
     e.url = mod.links?.websiteUrl
     throw e
@@ -141,7 +142,7 @@ async function cfResolve(id, mc, loader, cfKey, filePin) {
 /** 403 от CurseForge — ключ есть, но доступ к модам ещё не одобрен (или ключ отозван). */
 function cfFriendly(e) {
   if (e?.status === 403) {
-    const f = new Error('CurseForge пока не дал этому ключу доступ к модам — дождись одобрения заявки в console.curseforge.com')
+    const f = new Error(t("CurseForge пока не дал этому ключу доступ к модам — дождись одобрения заявки в console.curseforge.com"))
     f.code = 'NO_ACCESS'
     return f
   }
@@ -221,7 +222,7 @@ export async function installMod(ref, ctx, seen = new Set(), idx = null) {
       done.push(...(await installMod({ ...d, dependency: true }, ctx, seen, idx)))
     } catch (e) {
       // зависимость с другого сайта может называться иначе — не роняем установку
-      ctx.onWarn?.(`Зависимость не найдена: ${e.message}`)
+      ctx.onWarn?.(t("Зависимость не найдена: {0}", [e.message]))
     }
   }
   if (own) await writeIndex(ctx.gameDir, idx)

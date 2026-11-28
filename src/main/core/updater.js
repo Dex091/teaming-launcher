@@ -2,6 +2,7 @@ import { app } from 'electron'
 import fs from 'node:fs'
 import path from 'node:path'
 import updaterPkg from 'electron-updater'
+import { t } from '../../shared/i18n/index.js'
 
 const { autoUpdater } = updaterPkg
 
@@ -27,7 +28,7 @@ export function initUpdater({ brand, send, canRestart }) {
   const state = {
     version: app.getVersion(),
     enabled: !!feed && (app.isPackaged || !!process.env.TEAMING_UPDATE_URL),
-    reason: !feed ? 'Репозиторий GitHub не задан (brand.config.json → github)' : !app.isPackaged ? 'В режиме разработки не обновляется' : null,
+    reason: !feed ? t("Репозиторий GitHub не задан (brand.config.json → github)") : !app.isPackaged ? t("В режиме разработки не обновляется") : null,
     status: 'idle', // idle | checking | latest | downloading | ready | error
     next: null,
     percent: 0,

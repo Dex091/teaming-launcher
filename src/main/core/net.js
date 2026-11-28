@@ -4,6 +4,7 @@ import path from 'node:path'
 import crypto from 'node:crypto'
 import { Readable, Transform } from 'node:stream'
 import { pipeline } from 'node:stream/promises'
+import { t } from '../../shared/i18n/index.js'
 
 export const UA = 'teaming-launcher/0.1.6 (Minecraft community launcher)'
 
@@ -67,7 +68,7 @@ export async function download(url, dest, { sha1, onBytes } = {}, tries = 4) {
       })
       await pipeline(Readable.fromWeb(res.body), meter, fs.createWriteStream(tmp))
       const got = hash.digest('hex')
-      if (sha1 && got !== sha1) throw new Error(`SHA1 не совпал: ${path.basename(dest)}`)
+      if (sha1 && got !== sha1) throw new Error(t("SHA1 не совпал: {0}", [path.basename(dest)]))
       await fsp.rename(tmp, dest)
       return
     } catch (e) {

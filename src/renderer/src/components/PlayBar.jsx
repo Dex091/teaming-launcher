@@ -2,19 +2,20 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { Search, Check } from '../icons.jsx'
 import LedHead from '../fx/LedHead.jsx'
 import LoaderOrb from '../fx/LoaderOrb.jsx'
+import { t } from '../../../shared/i18n/index.js'
 
 const STAGE_LABEL = {
-  meta: 'Подготовка',
-  files: 'Файлы игры',
+  meta: t("Подготовка"),
+  files: t("Файлы игры"),
   java: 'Java',
-  natives: 'Нативные библиотеки',
-  assets: 'Ресурсы',
-  launch: 'Запуск',
-  loader: 'Загрузчик модов',
-  mods: 'Моды'
+  natives: t("Нативные библиотеки"),
+  assets: t("Ресурсы"),
+  launch: t("Запуск"),
+  loader: t("Загрузчик модов"),
+  mods: t("Моды")
 }
-const TYPE_LABEL = { release: 'релиз', snapshot: 'снапшот', old_beta: 'бета', old_alpha: 'альфа' }
-export const LOADER_LABEL = { vanilla: 'Ванилла', fabric: 'Fabric', forge: 'Forge' }
+const TYPE_LABEL = { release: t("релиз"), snapshot: t("снапшот"), old_beta: t("бета"), old_alpha: t("альфа") }
+export const LOADER_LABEL = { vanilla: t("Ванилла"), fabric: 'Fabric', forge: 'Forge' }
 
 const fmtMb = (n) => (n ? (n / 1024 ** 2).toFixed(n > 1024 ** 3 ? 0 : 1) : '0')
 
@@ -49,17 +50,17 @@ function VersionPicker({ versions, installed, latest, selected, loader, support,
 
   const isPack = loader === 'pack'
   const tabs = [
-    ['vanilla', 'Ванилла'],
+    ['vanilla', t("Ванилла")],
     ['fabric', 'Fabric'],
     ['forge', 'Forge'],
     ['optifine', 'OptiFine'],
-    ...(pack ? [['pack', '★ Модпак']] : [])
+    ...(pack ? [['pack', t("★ Модпак")]] : [])
   ]
 
   return (
     <div className="vpick" ref={ref}>
       <button className={`vpick-btn ${open ? 'open' : ''}`} onClick={() => setOpen((o) => !o)}>
-        <span className="label">{isPack ? 'Сборка' : 'Версия'}</span>
+        <span className="label">{isPack ? t("Сборка") : t("Версия")}</span>
         <span className="vpick-value">
           {isPack ? pack?.name : selected || '—'}
           <span className="vpick-tag">
@@ -68,7 +69,7 @@ function VersionPicker({ versions, installed, latest, selected, loader, support,
               : loader !== 'vanilla'
                 ? LOADER_LABEL[loader]
                 : selected === latest?.release
-                  ? 'новая'
+                  ? t("новая")
                   : sel?.type
                     ? TYPE_LABEL[sel.type]
                     : ''}
@@ -88,11 +89,11 @@ function VersionPicker({ versions, installed, latest, selected, loader, support,
           {tab === 'pack' && pack && (
             <div className="vpick-card">
               <div className="vc-title">{pack.name}</div>
-              <div className="vc-text">{pack.description}</div>
+              <div className="vc-text">{t(pack.description)}</div>
               <div className="vc-chips">
                 <span>{pack.minecraft}</span>
                 <span>{LOADER_LABEL[pack.loader]}</span>
-                <span>{pack.mods.length} модов</span>
+                <span>{pack.mods.length}{' '}{t("модов")}</span>
               </div>
               <button
                 className="vc-btn"
@@ -101,7 +102,7 @@ function VersionPicker({ versions, installed, latest, selected, loader, support,
                   setOpen(false)
                 }}
               >
-                {isPack ? 'Выбрано' : 'Играть с модпаком'}
+                {isPack ? t("Выбрано") : t("Играть с модпаком")}
               </button>
             </div>
           )}
@@ -110,8 +111,8 @@ function VersionPicker({ versions, installed, latest, selected, loader, support,
             <div className="vpick-card">
               <div className="vc-title">OptiFine</div>
               <div className="vc-text">
-                Автор OptiFine запрещает скачивать его сторонними программами — только с его сайта. Готовая замена в один клик:
-                <b> Sodium + Iris</b> на Fabric — та же оптимизация, шейдеры и обычно больше FPS.
+                {t("Автор OptiFine запрещает скачивать его сторонними программами — только с его сайта. Готовая замена в один клик:")}
+                <b> Sodium + Iris</b>{' '}{t("на Fabric — та же оптимизация, шейдеры и обычно больше FPS.")}
               </div>
               <button
                 className="vc-btn"
@@ -120,10 +121,10 @@ function VersionPicker({ versions, installed, latest, selected, loader, support,
                   setOpen(false)
                 }}
               >
-                Поставить Sodium + Iris
+                {t("Поставить Sodium + Iris")}
               </button>
               <button className="vc-link" onClick={() => window.teaming.openLink('https://optifine.net/downloads')}>
-                Открыть сайт OptiFine →
+                {t("Открыть сайт OptiFine →")}
               </button>
             </div>
           )}
@@ -132,7 +133,7 @@ function VersionPicker({ versions, installed, latest, selected, loader, support,
             <>
               <div className="vpick-search">
                 <Search size={15} />
-                <input autoFocus placeholder="Найти версию" value={q} onChange={(e) => setQ(e.target.value)} />
+                <input autoFocus placeholder={t("Найти версию")} value={q} onChange={(e) => setQ(e.target.value)} />
               </div>
               <div className="vpick-list">
                 {list.map((v) => (
@@ -142,7 +143,7 @@ function VersionPicker({ versions, installed, latest, selected, loader, support,
                     <span className="vi-inst">{tab === 'vanilla' && installed.includes(v.id) && <Check size={13} />}</span>
                   </button>
                 ))}
-                {!list.length && <div className="vpick-empty">{support ? 'Ничего не нашлось' : 'Загружаю список…'}</div>}
+                {!list.length && <div className="vpick-empty">{support ? t("Ничего не нашлось") : t("Загружаю список…")}</div>}
               </div>
             </>
           )}
@@ -168,18 +169,18 @@ export default function PlayBar({ settings, update, versions, installed, latest,
   }
 
   const ready =
-    loader === 'pack' ? 'Модпак скачается при запуске, если нужно' : loader !== 'vanilla' ? `${LOADER_LABEL[loader]} поставится сам` : installed.includes(selected) ? 'Готово к запуску' : 'Скачается при первом запуске'
+    loader === 'pack' ? t("Модпак скачается при запуске, если нужно") : loader !== 'vanilla' ? t("{0} поставится сам", [LOADER_LABEL[loader]]) : installed.includes(selected) ? t("Готово к запуску") : t("Скачается при первом запуске")
 
   return (
     <div className="playbar">
       <div className="pb-cell pb-player">
-        <button className="pb-skin" onClick={onAccount} title="Аккаунт: вход и регистрация">
+        <button className="pb-skin" onClick={onAccount} title={t("Аккаунт: вход и регистрация")}>
           <LedHead name={account?.loggedIn ? account.nick : ''} busy={preparing} skinVer={skinVer} />
-          <span className="pb-skin-tag">{account?.loggedIn ? 'Аккаунт' : 'Войти'}</span>
+          <span className="pb-skin-tag">{account?.loggedIn ? t("Аккаунт") : t("Войти")}</span>
         </button>
         <button className="pb-account" onClick={onAccount}>
-          <span className="label">Игрок</span>
-          {account?.loggedIn ? <span className="pb-nick">{account.nick}</span> : <span className="pb-nick need">Войти</span>}
+          <span className="label">{t("Игрок")}</span>
+          {account?.loggedIn ? <span className="pb-nick">{account.nick}</span> : <span className="pb-nick need">{t("Войти")}</span>}
         </button>
       </div>
 
@@ -203,25 +204,25 @@ export default function PlayBar({ settings, update, versions, installed, latest,
           <>
             <LoaderOrb pct={pct} stage={progress?.stage} />
             <div className="pb-status-body">
-              <span className="label">{STAGE_LABEL[progress?.stage] || 'Подготовка'}</span>
-              <div className="pb-status-text">{progress?.text || 'Подготовка…'}</div>
+              <span className="label">{STAGE_LABEL[progress?.stage] || t("Подготовка")}</span>
+              <div className="pb-status-text">{progress?.text || t("Подготовка…")}</div>
               <div className="pb-line">
                 <div style={{ width: `${((pct ?? 0) * 100).toFixed(1)}%` }} />
               </div>
               {progress?.totalBytes > 0 && (
                 <div className="pb-sub">
-                  {fmtMb(progress.bytes)} / {fmtMb(progress.totalBytes)} МБ
+                  {fmtMb(progress.bytes)} / {fmtMb(progress.totalBytes)}{' '}{t("МБ")}
                 </div>
               )}
             </div>
           </>
         ) : running ? (
           <div className="pb-running">
-            <span className="live-dot" /> Minecraft запущен
+            <span className="live-dot" />{' '}{t("Minecraft запущен")}
           </div>
         ) : (
           <div className="pb-ready">
-            <span className="label">Статус</span>
+            <span className="label">{t("Статус")}</span>
             <div>{ready}</div>
           </div>
         )}
@@ -231,13 +232,13 @@ export default function PlayBar({ settings, update, versions, installed, latest,
         <div key={beam} className={`beam ${beam ? 'fire' : ''}`} />
         {running ? (
           <button className="play stop" onClick={onKill}>
-            <span className="play-label">Закрыть игру</span>
+            <span className="play-label">{t("Закрыть игру")}</span>
             <span className="play-arrow">■</span>
           </button>
         ) : (
           <button className={`play ${preparing ? 'busy' : ''}`} onClick={play} disabled={preparing || !selected}>
             {preparing && <span className="play-fill" style={{ width: `${(pct ?? 0) * 100}%` }} />}
-            <span className="play-label">{preparing ? (pct != null ? `${Math.round(pct * 100)}%` : 'Загрузка') : 'Играть'}</span>
+            <span className="play-label">{preparing ? (pct != null ? `${Math.round(pct * 100)}%` : t("Загрузка")) : t("Играть")}</span>
             {!preparing && <span className="play-arrow">→</span>}
           </button>
         )}

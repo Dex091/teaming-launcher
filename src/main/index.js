@@ -13,6 +13,7 @@ import { packStatus, installPack, packProfile, loadPack } from './core/modpack.j
 import { initUpdater } from './core/updater.js'
 import { identityFiles, authStatus, setPassword, logout } from './core/identity.js'
 import { ensureServerEntry } from './core/servers.js'
+import { t, setLang, detectLang, langInfo } from '../shared/i18n/index.js'
 
 let win = null
 let game = null
@@ -157,7 +158,7 @@ async function snapshots(dir) {
   await pause(6000)
   const prevLoader = (await loadSettings(dirs)).loader || 'vanilla'
   for (const [i, title] of ['Главная', 'Моды', 'Настройки', 'Консоль'].entries()) {
-    await js(`document.querySelector('.nav[title="${title}"]')?.click()`)
+    await js(`document.querySelector('.nav[title="${t(title)}"]')?.click()`)
     await pause(title === 'Моды' ? 2500 : 1200)
     await shot(`${i}-${title}`)
     if (title === 'Моды') {
@@ -166,13 +167,13 @@ async function snapshots(dir) {
       await js(`[...document.querySelectorAll('.mods-head .tabs button')].find(b => b.textContent === 'Modrinth')?.click()`)
       await pause(4000)
       await shot(`${i}-Моды-modrinth`)
-      await js(`[...document.querySelectorAll('.mods-head .tabs button')].find(b => b.textContent.startsWith('Установленные'))?.click()`)
+      await js(`[...document.querySelectorAll('.mods-head .tabs button')].find(b => b.textContent.startsWith(${JSON.stringify(t('Установленные{0}', ['']))}))?.click()`)
       await pause(1500)
       await shot(`${i}-Моды-installed`)
       await js(`window.__debug.loader(${JSON.stringify(prevLoader)})`)
     }
   }
-  await js(`document.querySelector('.nav[title="Главная"]').click()`)
+  await js(`document.querySelector('.nav[title="${t('Главная')}"]').click()`)
   await pause(900)
   await js(`document.querySelector('.vpick-btn').click()`)
   await pause(1500)
@@ -189,14 +190,14 @@ async function snapshots(dir) {
   await js(`document.querySelector('.pb-skin')?.click()`)
   await pause(900)
   await shot('6b-account')
-  await js(`[...document.querySelectorAll('.acc-tabs button')].find(b => b.textContent.trim() === 'Регистрация')?.click()`)
+  await js(`[...document.querySelectorAll('.acc-tabs button')].find(b => b.textContent.trim() === ${JSON.stringify(t('Регистрация'))})?.click()`)
   await pause(500)
   await shot('6c-account-register')
   await js(`document.querySelector('.modal-x')?.click()`)
   await pause(400)
   await fsp.writeFile(path.join(dir, 'modal-after-x.txt'), String(await js(`[!!document.querySelector('.modal-x'), !!document.querySelector('.modal')].join()`)))
   // редактор скина — теперь отдельная вкладка в меню
-  await js(`document.querySelector('.nav[title="Скин"]')?.click()`)
+  await js(`document.querySelector('.nav[title="${t('Скин')}"]')?.click()`)
   await pause(1800)
   await shot('7-skin')
   // какой скин открылся в редакторе: цвет пикселя тела (8,20 — грань правой ноги)
@@ -207,13 +208,13 @@ async function snapshots(dir) {
   const hash = () => js(`(() => { const c = window.__debug.skinCanvas; const d = c.getContext('2d').getImageData(0, 0, 64, 64).data; let h = 0; for (let i = 0; i < d.length; i++) h = (h * 31 + d[i]) >>> 0; return h })()`)
   const h0 = await hash()
   await js(`window.__debug.skin0 = Array.from(window.__debug.skinCanvas.getContext('2d').getImageData(0, 0, 64, 64).data)`)
-  await js(`[...document.querySelectorAll('.skin-details button')].filter(b => ${JSON.stringify((process.env.TEAMING_SNAP_DETAILS || 'Кепка,Очки,Шарф').split(','))}.includes(b.textContent.trim())).forEach(b => b.click())`)
+  await js(`[...document.querySelectorAll('.skin-details button')].filter(b => ${JSON.stringify((process.env.TEAMING_SNAP_DETAILS || t("Кепка,Очки,Шарф")).split(','))}.includes(b.textContent.trim())).forEach(b => b.click())`)
   await pause(1200)
   const h1 = await hash()
   const on = await js(`document.querySelectorAll('.skin-details button.on').length`)
   await shot('8-skin-details')
   // повторный клик по тем же деталям — должны сняться
-  await js(`[...document.querySelectorAll('.skin-details button')].filter(b => ${JSON.stringify((process.env.TEAMING_SNAP_DETAILS || 'Кепка,Очки,Шарф').split(','))}.includes(b.textContent.trim())).forEach(b => b.click())`)
+  await js(`[...document.querySelectorAll('.skin-details button')].filter(b => ${JSON.stringify((process.env.TEAMING_SNAP_DETAILS || t("Кепка,Очки,Шарф")).split(','))}.includes(b.textContent.trim())).forEach(b => b.click())`)
   await pause(900)
   const h2 = await hash()
   const off = await js(`document.querySelectorAll('.skin-details button.on').length`)
@@ -275,7 +276,7 @@ const logLine = (line) => send('game:log', line)
 /** Профиль из запроса интерфейса: {mc, loader} или {pack: true}. */
 function resolveProfile(p) {
   if (p?.pack) {
-    if (!pack) throw new Error('Модпак не настроен в brand.config.json')
+    if (!pack) throw new Error(t("Модпак не настроен в brand.config.json"))
     return packProfile(pack)
   }
   return { mc: p.mc, loader: p.loader || 'vanilla' }
@@ -323,7 +324,7 @@ ipcMain.handle('auth:status', () => accountStatus())
 ipcMain.handle('auth:enter', async (_e, { nick, password }) => {
   try {
     nick = String(nick || '').trim()
-    if (!/^[A-Za-z0-9_]{3,16}$/.test(nick)) throw new Error('Ник: 3–16 символов — латиница, цифры и _')
+    if (!/^[A-Za-z0-9_]{3,16}$/.test(nick)) throw new Error(t("Ник: 3–16 символов — латиница, цифры и _"))
     setPassword(dirs, nick, password)
     const cur = await loadSettings(dirs)
     await saveSettings(dirs, { ...cur, username: nick })
@@ -374,7 +375,7 @@ ipcMain.handle('skin:get', async () => {
 })
 ipcMain.handle('skin:save', async (_e, { png, slim, cape }) => {
   const m = /^data:image\/png;base64,(.+)$/.exec(png || '')
-  if (!m) throw new Error('Нужна картинка PNG')
+  if (!m) throw new Error(t("Нужна картинка PNG"))
   await fsp.mkdir(skinDir(), { recursive: true })
   await fsp.writeFile(path.join(skinDir(), 'skin.png'), Buffer.from(m[1], 'base64'))
   await fsp.writeFile(path.join(skinDir(), 'skin.json'), JSON.stringify({ slim: !!slim, updated: new Date().toISOString() }, null, 2))
@@ -389,8 +390,17 @@ ipcMain.handle('skin:reset', async () => {
   return true
 })
 ipcMain.handle('system:info', () => ({ totalMb, gameDir: dirs.game, platform: process.platform }))
-ipcMain.handle('settings:get', () => loadSettings(dirs))
-ipcMain.handle('settings:set', (_e, s) => saveSettings(dirs, s))
+// Отладка: TEAMING_LANG=<код> — показать лаунчер на этом языке, не меняя язык в настройках игрока
+const TEST_LANG = process.env.TEAMING_LANG
+ipcMain.handle('settings:get', async () => {
+  const s = await loadSettings(dirs)
+  return TEST_LANG ? { ...s, lang: TEST_LANG } : s
+})
+ipcMain.handle('settings:set', async (_e, s) => {
+  if (TEST_LANG) s = { ...s, lang: (await loadSettings(dirs)).lang }
+  else if (s?.lang) setLang(s.lang)
+  return saveSettings(dirs, s)
+})
 ipcMain.handle('versions:list', () => listVersions(dirs))
 ipcMain.handle('loaders:support', () => loaderSupport())
 ipcMain.handle('server:ping', async (_e, { address, port }) => {
@@ -437,8 +447,8 @@ ipcMain.handle(
   'mods:install',
   wrap(async ({ source, id, profile }) => {
     const p = resolveProfile(profile)
-    if (p.loader === 'vanilla') throw new Error('Моды работают только с Fabric или Forge')
-    if (p.pack) throw new Error('В модпак нельзя добавлять свои моды — сервер не пустит. Поставь их в отдельную сборку Fabric/Forge')
+    if (p.loader === 'vanilla') throw new Error(t("Моды работают только с Fabric или Forge"))
+    if (p.pack) throw new Error(t("В модпак нельзя добавлять свои моды — сервер не пустит. Поставь их в отдельную сборку Fabric/Forge"))
     const installed = await installMod({ source, id }, { mc: p.mc, loader: p.loader, gameDir: instanceDir(dirs, p), cfKey, onWarn: (w) => logLine(`[TEAMING] ${w}\n`) })
     return { installed }
   })
@@ -456,8 +466,8 @@ ipcMain.handle(
   'pack:install',
   wrap(async () => {
     await refreshPack()
-    if (!pack) throw new Error('Модпак не настроен')
-    if (packBusy) throw new Error('Модпак уже устанавливается')
+    if (!pack) throw new Error(t("Модпак не настроен"))
+    if (packBusy) throw new Error(t("Модпак уже устанавливается"))
     packBusy = true
     try {
       const r = await installPack(dirs, pack, { cfKey, onProgress: (p) => send('pack:progress', p), onLog: logLine })
@@ -469,10 +479,34 @@ ipcMain.handle(
   })
 )
 
+/**
+ * Язык игры = язык лаунчера, но только когда игрок сменил язык в лаунчере:
+ * если потом выберет другой язык в самой игре — не перебиваем его при каждом запуске.
+ */
+async function applyGameLang(gameDir, settings) {
+  const lang = settings.lang
+  if (!lang || settings.gameLang === lang) return
+  // у старых игроков с русским ничего не трогаем — просто запоминаем
+  if (settings.gameLang || lang !== 'ru') {
+    const file = path.join(gameDir, 'options.txt')
+    let text = ''
+    try {
+      text = await fsp.readFile(file, 'utf8')
+    } catch (e) {
+      if (e.code !== 'ENOENT') throw e
+    }
+    const line = `lang:${langInfo(lang).game}`
+    text = /^lang:.*$/m.test(text) ? text.replace(/^lang:.*$/m, line) : text + (text && !text.endsWith('\n') ? '\n' : '') + line + '\n'
+    await fsp.mkdir(gameDir, { recursive: true })
+    await fsp.writeFile(file, text)
+  }
+  await saveSettings(dirs, { ...(await loadSettings(dirs)), gameLang: lang })
+}
+
 // Игра
 ipcMain.handle('game:launch', async (_e, { profile, server }) => {
-  if (game) return { ok: false, error: 'Игра уже запущена' }
-  if (packBusy) return { ok: false, error: 'Подожди, модпак ещё устанавливается' }
+  if (game) return { ok: false, error: t("Игра уже запущена") }
+  if (packBusy) return { ok: false, error: t("Подожди, модпак ещё устанавливается") }
   const settings = await loadSettings(dirs)
   const onProgress = (p) => send('game:progress', p)
   send('game:state', { state: 'preparing' })
@@ -481,11 +515,11 @@ ipcMain.handle('game:launch', async (_e, { profile, server }) => {
     // играть — только после входа в аккаунт (ник + пароль)
     if (!(await accountStatus()).loggedIn) {
       send('game:state', { state: 'idle' })
-      return { ok: false, needLogin: true, error: 'Войди в аккаунт или зарегистрируйся — нажми на аватарку слева внизу' }
+      return { ok: false, needLogin: true, error: t("Войди в аккаунт или зарегистрируйся — нажми на аватарку слева внизу") }
     }
     if (profile?.pack) {
       await refreshPack()
-      if (!pack) throw new Error('Не удалось получить модпак — проверь интернет')
+      if (!pack) throw new Error(t("Не удалось получить модпак — проверь интернет"))
       const st = await packStatus(dirs, pack)
       // пак из GitHub проверяем при каждом запуске: докачать изменённое и убрать лишние моды в карантин
       if (!st.upToDate || pack.source === 'github') {
@@ -500,6 +534,7 @@ ipcMain.handle('game:launch', async (_e, { profile, server }) => {
 
     // наш сервер — первым в «Сетевой игре» (серверы игрока остаются)
     await ensureServerEntry(prepared.gameDir, brand.server).catch((e) => logLine(`[TEAMING] servers.dat: ${e.message}\n`))
+    await applyGameLang(prepared.gameDir, settings).catch((e) => logLine(`[TEAMING] options.txt: ${e.message}\n`))
 
     const child = await launchGame({
       dirs,
@@ -542,7 +577,9 @@ ipcMain.handle('game:kill', () => {
   return true
 })
 
-app.whenReady().then(() => {
+app.whenReady().then(async () => {
+  // язык сообщений из главного процесса (ошибки, прогресс) — тот же, что в окне
+  setLang(process.env.TEAMING_LANG || (await loadSettings(dirs)).lang || detectLang(app.getLocale()))
   createWindow()
   updater = initUpdater({ brand, send, canRestart: () => !game && !packBusy })
   if (process.env.TEAMING_UPDATE_TEST) updateTest(process.env.TEAMING_UPDATE_TEST)

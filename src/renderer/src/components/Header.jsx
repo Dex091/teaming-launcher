@@ -1,13 +1,14 @@
 import { useEffect, useState } from 'react'
 import { Minus, Square, X, Folder } from '../icons.jsx'
 import { UpdatePill } from './Update.jsx'
+import { t } from '../../../shared/i18n/index.js'
 
 const ITEMS = [
-  ['home', 'Главная'],
-  ['mods', 'Моды'],
-  ['skin', 'Скин'],
-  ['settings', 'Настройки'],
-  ['console', 'Консоль']
+  ['home', t("Главная")],
+  ['mods', t("Моды")],
+  ['skin', t("Скин")],
+  ['settings', t("Настройки")],
+  ['console', t("Консоль")]
 ]
 
 function useClock() {
@@ -41,16 +42,16 @@ export default function Header({ page, setPage, running, busy }) {
       <UpdatePill busy={busy} />
       <div className="tb-meta">{clock}</div>
       <div className="tb-controls">
-        <button onClick={() => window.teaming.openFolder('')} title="Папка игры">
+        <button onClick={() => window.teaming.openFolder('')} title={t("Папка игры")}>
           <Folder size={15} />
         </button>
-        <button onClick={() => window.teaming.win.min()} aria-label="Свернуть">
+        <button onClick={() => window.teaming.win.min()} aria-label={t("Свернуть")}>
           <Minus size={15} />
         </button>
-        <button onClick={() => window.teaming.win.max()} aria-label="Развернуть">
+        <button onClick={() => window.teaming.win.max()} aria-label={t("Развернуть")}>
           <Square size={12} />
         </button>
-        <button className="close" onClick={() => window.teaming.win.close()} aria-label="Закрыть">
+        <button className="close" onClick={() => window.teaming.win.close()} aria-label={t("Закрыть")}>
           <X size={15} />
         </button>
       </div>

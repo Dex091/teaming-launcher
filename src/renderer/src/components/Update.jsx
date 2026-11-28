@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { t } from '../../../shared/i18n/index.js'
 
 /** Состояние автообновления лаунчера (общий хук для шапки и настроек). */
 export function useUpdate() {
@@ -16,31 +17,31 @@ export function UpdatePill({ busy }) {
   if (!st || (st.status !== 'downloading' && st.status !== 'ready')) return null
   if (st.status === 'downloading')
     return (
-      <div className="upd-pill" title={`Скачиваю версию ${st.next}`}>
+      <div className="upd-pill" title={t("Скачиваю версию {0}", [st.next])}>
         <span className="upd-ring" style={{ '--p': `${st.percent}%` }} />
-        Обновление {st.next} · {st.percent}%
+        {t("Обновление")}{' '}{st.next} · {st.percent}%
       </div>
     )
   return (
     <button
       className="upd-pill ready"
       disabled={busy}
-      title={busy ? 'Сначала закрой игру' : 'Лаунчер закроется на пару секунд и откроется уже обновлённым'}
+      title={busy ? t("Сначала закрой игру") : t("Лаунчер закроется на пару секунд и откроется уже обновлённым")}
       onClick={() => window.teaming.update.install()}
     >
       <span className="upd-dot" />
-      Перезапустить и обновить до {st.next}
+      {t("Перезапустить и обновить до")}{' '}{st.next}
     </button>
   )
 }
 
 const TEXT = {
-  idle: 'Ещё не проверял',
-  checking: 'Проверяю…',
-  latest: 'Установлена последняя версия',
-  downloading: 'Скачиваю обновление',
-  ready: 'Обновление скачано',
-  error: 'Не удалось проверить'
+  idle: t("Ещё не проверял"),
+  checking: t("Проверяю…"),
+  latest: t("Установлена последняя версия"),
+  downloading: t("Скачиваю обновление"),
+  ready: t("Обновление скачано"),
+  error: t("Не удалось проверить")
 }
 
 /** Блок в настройках: версия, статус, кнопки. */
@@ -50,14 +51,14 @@ export function UpdateRow({ busy }) {
   return (
     <div className="row">
       <div>
-        <div className="row-label">Версия лаунчера {st.version}</div>
+        <div className="row-label">{t("Версия лаунчера")}{' '}{st.version}</div>
         <div className="row-hint">
           {!st.enabled
             ? st.reason
             : st.status === 'downloading'
               ? `${TEXT.downloading} ${st.next} · ${st.percent}%`
               : st.status === 'ready'
-                ? `${TEXT.ready}: ${st.next}. Поставится при перезапуске`
+                ? t("{0}: {1}. Поставится при перезапуске", [TEXT.ready, st.next])
                 : st.status === 'error'
                   ? `${TEXT.error}: ${st.error}`
                   : TEXT[st.status]}
@@ -66,11 +67,11 @@ export function UpdateRow({ busy }) {
       {st.enabled &&
         (st.status === 'ready' ? (
           <button className="btn upd-btn" disabled={busy} onClick={() => window.teaming.update.install()}>
-            Перезапустить
+            {t("Перезапустить")}
           </button>
         ) : (
           <button className="btn" disabled={st.status === 'checking' || st.status === 'downloading'} onClick={() => window.teaming.update.check()}>
-            Проверить
+            {t("Проверить")}
           </button>
         ))}
     </div>

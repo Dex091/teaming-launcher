@@ -4,6 +4,7 @@ import AdmZip from 'adm-zip'
 import { fetchJson, download, downloadAll, fileReady } from './net.js'
 import { rulesAllow, OS_NAME } from './rules.js'
 import { resolveVersion } from './versions.js'
+import { t } from '../../shared/i18n/index.js'
 
 const RESOURCES = 'https://resources.download.minecraft.net'
 
@@ -15,7 +16,7 @@ function mavenPath(name) {
 
 /** Ставит всё, что нужно версии: jar, библиотеки, нативы, ассеты. */
 export async function installVersion(dirs, id, onProgress) {
-  onProgress({ stage: 'meta', text: `Читаю данные версии ${id}` })
+  onProgress({ stage: 'meta', text: t("Читаю данные версии {0}", [id]) })
   const v = await resolveVersion(dirs, id)
 
   const tasks = []
@@ -88,15 +89,15 @@ export async function installVersion(dirs, id, onProgress) {
     tasks.push({ url: lf.url, path: logConfig, sha1: lf.sha1, size: lf.size })
   }
 
-  onProgress({ stage: 'files', text: 'Проверяю файлы игры' })
+  onProgress({ stage: 'files', text: t("Проверяю файлы игры") })
   await downloadAll(tasks, (p) =>
-    onProgress({ stage: 'files', text: `Загрузка файлов игры · ${p.done}/${p.total}`, ...p })
+    onProgress({ stage: 'files', text: t("Загрузка файлов игры · {0}/{1}", [p.done, p.total]), ...p })
   )
 
   // Распаковка нативов
   const nativesDir = path.join(dirs.versions, v.id, 'natives')
   if (natives.length) {
-    onProgress({ stage: 'natives', text: 'Распаковываю нативные библиотеки' })
+    onProgress({ stage: 'natives', text: t("Распаковываю нативные библиотеки") })
     await fsp.rm(nativesDir, { recursive: true, force: true })
     await fsp.mkdir(nativesDir, { recursive: true })
     for (const n of natives) {
@@ -112,7 +113,7 @@ export async function installVersion(dirs, id, onProgress) {
   // Старые версии: виртуальные ассеты
   let gameAssets = path.join(dirs.assets, 'virtual', ai.id)
   if (index.virtual || index.map_to_resources) {
-    onProgress({ stage: 'assets', text: 'Готовлю ресурсы старой версии' })
+    onProgress({ stage: 'assets', text: t("Готовлю ресурсы старой версии") })
     const target = index.map_to_resources ? path.join(dirs.game, 'resources') : gameAssets
     gameAssets = target
     for (const [name, obj] of Object.entries(index.objects)) {

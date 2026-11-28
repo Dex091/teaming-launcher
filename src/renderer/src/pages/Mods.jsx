@@ -1,9 +1,10 @@
 import { useEffect, useRef, useState } from 'react'
 import { Search, Folder, X, Check, Refresh } from '../icons.jsx'
 import { LOADER_LABEL } from '../components/PlayBar.jsx'
+import { t } from '../../../shared/i18n/index.js'
 
 const api = window.teaming
-const fmtNum = (n) => (n >= 1e6 ? (n / 1e6).toFixed(1) + ' млн' : n >= 1e3 ? Math.round(n / 1e3) + ' тыс' : String(n || 0))
+const fmtNum = (n) => (n >= 1e6 ? (n / 1e6).toFixed(1) + t(" млн") : n >= 1e3 ? Math.round(n / 1e3) + t(" тыс") : String(n || 0))
 
 function PackCard({ pack, busy, onPlay, toast }) {
   const [st, setSt] = useState(null)
@@ -22,25 +23,25 @@ function PackCard({ pack, busy, onPlay, toast }) {
     setWorking(false)
     refresh()
     if (!r.ok) toast('error', r.error)
-    else if (r.failed?.length) toast('error', `Не скачались: ${r.failed.map((f) => f.entry).join(', ')}`)
+    else if (r.failed?.length) toast('error', t("Не скачались: {0}", [r.failed.map((f) => f.entry).join(', ')]))
   }
 
   const pct = prog?.total ? prog.done / prog.total : null
-  const state = !st ? '' : !st.installed ? 'Не установлен' : st.upToDate ? 'Установлен' : 'Есть обновление'
+  const state = !st ? '' : !st.installed ? t("Не установлен") : st.upToDate ? t("Установлен") : t("Есть обновление")
 
   return (
     <section className="pack">
       <div className="pack-glow" />
       <div className="pack-main">
-        <span className="label">Наш модпак</span>
+        <span className="label">{t("Наш модпак")}</span>
         <h2>{pack.name}</h2>
-        <p>{pack.description}</p>
+        <p>{t(pack.description)}</p>
         <div className="pack-chips">
           <span>Minecraft {pack.minecraft}</span>
           <span>{LOADER_LABEL[pack.loader]}</span>
-          <span>{pack.mods.length} модов</span>
+          <span>{pack.mods.length}{' '}{t("модов")}</span>
           {pack.source === 'github' && <span>{pack.version ? `GitHub · v${pack.version}` : 'GitHub'}</span>}
-          {st?.offline && <span className="st warn">Нет связи с GitHub — последняя сохранённая версия</span>}
+          {st?.offline && <span className="st warn">{t("Нет связи с GitHub — последняя сохранённая версия")}</span>}
           {state && <span className={`st ${st?.upToDate ? 'ok' : 'warn'}`}>{state}</span>}
         </div>
         {st?.failed?.length > 0 && (
@@ -51,7 +52,7 @@ function PackCard({ pack, busy, onPlay, toast }) {
                 {f.url && (
                   <button className="link-btn" onClick={() => api.openLink(f.url)}>
                     {' '}
-                    открыть →
+                    {t("открыть →")}
                   </button>
                 )}
               </div>
@@ -62,7 +63,7 @@ function PackCard({ pack, busy, onPlay, toast }) {
       <div className="pack-actions">
         {working ? (
           <div className="pack-progress">
-            <div className="pb-status-text">{prog?.text || 'Готовлю…'}</div>
+            <div className="pb-status-text">{prog?.text || t("Готовлю…")}</div>
             <div className="pb-line">
               <div style={{ width: `${(pct ?? 0.05) * 100}%` }} />
             </div>
@@ -70,15 +71,15 @@ function PackCard({ pack, busy, onPlay, toast }) {
         ) : (
           <>
             <button className="play pack-play" onClick={onPlay} disabled={busy}>
-              <span className="play-label">Играть</span>
+              <span className="play-label">{t("Играть")}</span>
               <span className="play-arrow">→</span>
             </button>
             <div className="pack-row">
               <button className="btn" onClick={install} disabled={busy}>
-                <Refresh size={14} /> {st?.installed ? (st.upToDate ? 'Переустановить' : 'Обновить') : 'Скачать'}
+                <Refresh size={14} /> {st?.installed ? (st.upToDate ? t("Переустановить") : t("Обновить")) : t("Скачать")}
               </button>
               <button className="btn" onClick={() => api.openInstance({ pack: true }, 'mods')}>
-                <Folder size={14} /> Папка
+                <Folder size={14} />{' '}{t("Папка")}
               </button>
             </div>
           </>
@@ -96,7 +97,7 @@ function ModIcon({ src, title }) {
 
 function Installed({ profile, mods, reload, toast }) {
   if (!mods) return <div className="spinner" />
-  if (!mods.length) return <div className="mods-empty">Модов пока нет — найди их на вкладках Modrinth или CurseForge.</div>
+  if (!mods.length) return <div className="mods-empty">{t("Модов пока нет — найди их на вкладках Modrinth или CurseForge.")}</div>
   return (
     <div className="mod-list">
       {mods.map((m) => (
@@ -105,16 +106,16 @@ function Installed({ profile, mods, reload, toast }) {
           <div className="mod-body">
             <div className="mod-title">
               {m.title}
-              {m.managed === 'pack' && <span className="tag pack">из пака</span>}
-              {m.dependency && <span className="tag">зависимость</span>}
+              {m.managed === 'pack' && <span className="tag pack">{t("из пака")}</span>}
+              {m.dependency && <span className="tag">{t("зависимость")}</span>}
             </div>
             <div className="mod-sub">
-              {m.version || m.file} · {m.source === 'local' ? 'добавлен вручную' : m.source === 'curseforge' ? 'CurseForge' : 'Modrinth'}
+              {m.version || m.file} · {m.source === 'local' ? t("добавлен вручную") : m.source === 'curseforge' ? 'CurseForge' : 'Modrinth'}
             </div>
           </div>
           <button
             className={`toggle ${m.enabled ? 'on' : ''}`}
-            title={m.enabled ? 'Выключить' : 'Включить'}
+            title={m.enabled ? t("Выключить") : t("Включить")}
             onClick={async () => {
               await api.mods.toggle({ profile, file: m.file, enabled: !m.enabled })
               reload()
@@ -124,7 +125,7 @@ function Installed({ profile, mods, reload, toast }) {
           </button>
           <button
             className="icon-btn"
-            title="Удалить"
+            title={t("Удалить")}
             onClick={async () => {
               const r = await api.mods.remove({ profile, file: m.file })
               if (!r.ok) toast('error', r.error)
@@ -165,11 +166,11 @@ function Browse({ source, profile, installedKeys, onInstalled, toast, curseforge
   if (source === 'curseforge' && !curseforge)
     return (
       <div className="mods-empty">
-        <b>CurseForge подключается по API-ключу.</b> Получи бесплатный ключ на console.curseforge.com и впиши его в{' '}
-        <code>curseforgeApiKey</code> в brand.config.json — после пересборки вкладка заработает.
+        <b>{t("CurseForge подключается по API-ключу.")}</b>{' '}{t("Получи бесплатный ключ на console.curseforge.com и впиши его в")}{' '}
+        <code>curseforgeApiKey</code>{' '}{t("в brand.config.json — после пересборки вкладка заработает.")}
         <button className="link-btn" onClick={() => api.openLink('https://console.curseforge.com/')}>
           {' '}
-          Открыть консоль CurseForge →
+          {t("Открыть консоль CurseForge →")}
         </button>
       </div>
     )
@@ -180,7 +181,7 @@ function Browse({ source, profile, installedKeys, onInstalled, toast, curseforge
     if (r.ok) {
       setState((s) => ({ ...s, [h.id]: 'done' }))
       onInstalled()
-      if (r.installed?.length > 1) toast('ok', `Поставлено: ${r.installed.join(', ')}`)
+      if (r.installed?.length > 1) toast('ok', t("Поставлено: {0}", [r.installed.join(', ')]))
     } else if (r.code === 'MANUAL') setState((s) => ({ ...s, [h.id]: { manual: r.url || h.url } }))
     else {
       setState((s) => ({ ...s, [h.id]: undefined }))
@@ -192,7 +193,7 @@ function Browse({ source, profile, installedKeys, onInstalled, toast, curseforge
     <>
       <div className="mods-search">
         <Search size={16} />
-        <input placeholder={`Поиск на ${source === 'curseforge' ? 'CurseForge' : 'Modrinth'}`} value={query} onChange={(e) => setQuery(e.target.value)} />
+        <input placeholder={t("Поиск на {0}", [source === 'curseforge' ? 'CurseForge' : 'Modrinth'])} value={query} onChange={(e) => setQuery(e.target.value)} />
       </div>
       {err && <div className="mods-empty">{err.error}</div>}
       {!res && !err && <div className="spinner" />}
@@ -213,21 +214,21 @@ function Browse({ source, profile, installedKeys, onInstalled, toast, curseforge
                 <div className="mod-dl">{fmtNum(h.downloads)}</div>
                 {s?.manual ? (
                   <button className="btn" onClick={() => api.openLink(s.manual)}>
-                    Только с сайта →
+                    {t("Только с сайта →")}
                   </button>
                 ) : (
                   <button className={`btn install ${has ? 'done' : ''}`} disabled={has || s === 'busy'} onClick={() => install(h)}>
                     {s === 'busy' ? <span className="spinner sm" /> : has ? <Check size={14} /> : null}
-                    {s === 'busy' ? 'Ставлю' : has ? 'Установлен' : 'Установить'}
+                    {s === 'busy' ? t("Ставлю") : has ? t("Установлен") : t("Установить")}
                   </button>
                 )}
               </div>
             )
           })}
-          {!res.hits.length && <div className="mods-empty">Ничего не нашлось для этой версии и загрузчика.</div>}
+          {!res.hits.length && <div className="mods-empty">{t("Ничего не нашлось для этой версии и загрузчика.")}</div>}
           {res.hits.length < res.total && (
             <button className="btn more" onClick={() => load(res.hits.length)}>
-              Показать ещё
+              {t("Показать ещё")}
             </button>
           )}
         </div>
@@ -256,7 +257,7 @@ export default function Mods({ brand, profile, profileLabel, busy, onPlayPack, o
     <div className="mods-page">
       <div className="page-head">
         <h1>
-          <span className="idx">02</span>Моды
+          <span className="idx">02</span>{t("Моды")}
         </h1>
       </div>
 
@@ -265,12 +266,12 @@ export default function Mods({ brand, profile, profileLabel, busy, onPlayPack, o
       <section className="mods-panel">
         <div className="mods-head">
           <div>
-            <span className="label">Сборка</span>
+            <span className="label">{t("Сборка")}</span>
             <div className="mods-profile">{profileLabel}</div>
           </div>
           <div className="tabs">
             {[
-              ['installed', `Установленные${mods?.length ? ` · ${mods.length}` : ''}`],
+              ['installed', t("Установленные{0}", [mods?.length ? ` · ${mods.length}` : ''])],
               ['modrinth', 'Modrinth'],
               ['curseforge', 'CurseForge']
             ].map(([id, l]) => (
@@ -281,20 +282,20 @@ export default function Mods({ brand, profile, profileLabel, busy, onPlayPack, o
           </div>
           {!vanilla && (
             <button className="btn" onClick={() => api.openInstance(profile, 'mods')}>
-              <Folder size={14} /> Папка модов
+              <Folder size={14} />{' '}{t("Папка модов")}
             </button>
           )}
         </div>
 
         {vanilla ? (
           <div className="mods-empty">
-            Сейчас выбрана ванильная версия — моды работают только с загрузчиком.
+            {t("Сейчас выбрана ванильная версия — моды работают только с загрузчиком.")}
             <div className="pack-row">
               <button className="btn" onClick={() => onSwitchLoader('fabric')}>
-                Переключиться на Fabric
+                {t("Переключиться на Fabric")}
               </button>
               <button className="btn" onClick={() => onSwitchLoader('forge')}>
-                Переключиться на Forge
+                {t("Переключиться на Forge")}
               </button>
             </div>
           </div>

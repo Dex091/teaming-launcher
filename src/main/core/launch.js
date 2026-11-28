@@ -5,6 +5,7 @@ import fsp from 'node:fs/promises'
 import { installVersion } from './install.js'
 import { ensureJava } from './java.js'
 import { flattenArgs } from './rules.js'
+import { t } from '../../shared/i18n/index.js'
 
 export function offlineUUID(name) {
   const h = crypto.createHash('md5').update('OfflinePlayer:' + name).digest()
@@ -27,11 +28,11 @@ export async function launchGame({ dirs, settings, versionId, gameDir: gd, serve
   const component = v.javaVersion?.component || 'jre-legacy'
   const java = settings.javaPath?.trim() || (await ensureJava(dirs, component, onProgress))
 
-  onProgress({ stage: 'launch', text: 'Запускаю Minecraft' })
+  onProgress({ stage: 'launch', text: t("Запускаю Minecraft") })
   await fsp.mkdir(gameDir, { recursive: true })
 
   const username = (settings.username || '').trim()
-  if (!/^[A-Za-z0-9_]{3,16}$/.test(username)) throw new Error('Введи ник: 3–16 символов, латиница, цифры и _')
+  if (!/^[A-Za-z0-9_]{3,16}$/.test(username)) throw new Error(t("Введи ник: 3–16 символов, латиница, цифры и _"))
   const vars = {
     auth_player_name: username,
     version_name: v.id,

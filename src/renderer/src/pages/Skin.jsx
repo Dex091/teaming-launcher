@@ -2,16 +2,17 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import SkinViewer from '../skin/SkinViewer.jsx'
 import { SIZE, parts, faces, upgradeLegacy, mirrorPixel } from '../skin/uv.js'
 import { randomSkin, DETAILS, addDetail, clearOverlay, blank, parseHex, blankCape, drawCape, randomCape, CAPE_DESIGNS, capeFaces, CAPE_W, CAPE_H } from '../skin/generate.js'
+import { t } from '../../../shared/i18n/index.js'
 
 const api = window.teaming
 const SCALE = 6 // увеличение плоской развёртки
 
 const TOOLS = [
-  ['pencil', 'Кисть', 'B'],
-  ['eraser', 'Ластик', 'E'],
-  ['fill', 'Заливка', 'G'],
-  ['picker', 'Пипетка', 'I'],
-  ['rotate', 'Вращать', 'R']
+  ['pencil', t("Кисть"), 'B'],
+  ['eraser', t("Ластик"), 'E'],
+  ['fill', t("Заливка"), 'G'],
+  ['picker', t("Пипетка"), 'I'],
+  ['rotate', t("Вращать"), 'R']
 ]
 const SWATCHES = ['#14141a', '#3a3a46', '#8a8a99', '#f4f4f8', '#ff6a3d', '#ff4da0', '#6b4dff', '#3c9bff', '#3cbe78', '#ffc93c', '#7a5034', '#f0c3a0', '#c68c64', '#5a3a28', '#e0304f', '#00b4c0']
 
@@ -91,7 +92,7 @@ export default function Skin({ toast, onSaved }) {
     const img = new Image()
     img.src = src
     await img.decode()
-    if (img.width !== 64 || (img.height !== 64 && img.height !== 32)) throw new Error(`Скин должен быть 64×64 или 64×32, а не ${img.width}×${img.height}`)
+    if (img.width !== 64 || (img.height !== 64 && img.height !== 32)) throw new Error(t("Скин должен быть 64×64 или 64×32, а не {0}×{1}", [img.width, img.height]))
     const x = work.getContext('2d')
     x.clearRect(0, 0, SIZE, SIZE)
     x.drawImage(img.height === 32 ? upgradeLegacy(img) : img, 0, 0)
@@ -104,7 +105,7 @@ export default function Skin({ toast, onSaved }) {
     img.src = src
     await img.decode()
     const old = img.width === 22 && img.height === 17
-    if (!old && img.width !== img.height * 2) throw new Error(`Плащ должен быть 64×32 (или 22×17), а не ${img.width}×${img.height}`)
+    if (!old && img.width !== img.height * 2) throw new Error(t("Плащ должен быть 64×32 (или 22×17), а не {0}×{1}", [img.width, img.height]))
     const x = capeWork.getContext('2d')
     x.imageSmoothingEnabled = false
     x.clearRect(0, 0, CAPE_W, CAPE_H)
@@ -336,7 +337,7 @@ export default function Skin({ toast, onSaved }) {
       await loadImage(URL.createObjectURL(f))
       setWorn([])
       bump()
-      toast('ok', 'Скин загружен — можно дорабатывать')
+      toast('ok', t("Скин загружен — можно дорабатывать"))
     } catch (err) {
       hist.current.past.pop()
       toast('error', err.message)
@@ -370,7 +371,7 @@ export default function Skin({ toast, onSaved }) {
     try {
       await loadCape(URL.createObjectURL(f))
       bump()
-      toast('ok', 'Плащ загружен')
+      toast('ok', t("Плащ загружен"))
     } catch (err) {
       hist.current.past.pop()
       toast('error', err.message)
@@ -381,7 +382,7 @@ export default function Skin({ toast, onSaved }) {
       await api.skin.save(work.toDataURL('image/png'), slim, capeOn ? capeWork.toDataURL('image/png') : null)
       setDirty(false)
       onSaved?.()
-      toast('ok', 'Скин сохранён')
+      toast('ok', t("Скин сохранён"))
     } catch (e) {
       toast('error', e.message)
     }
@@ -399,17 +400,17 @@ export default function Skin({ toast, onSaved }) {
     <div className="skin-page">
       <div className="page-head">
         <h1>
-          <span className="idx">05</span>Скин
+          <span className="idx">05</span>{t("Скин")}
         </h1>
         <div className="skin-head-actions">
           <button className="btn" onClick={() => fileRef.current.click()}>
-            Загрузить PNG
+            {t("Загрузить PNG")}
           </button>
           <button className="btn" onClick={download}>
-            Скачать
+            {t("Скачать")}
           </button>
           <button className="play skin-save" onClick={save} disabled={!dirty}>
-            {dirty ? 'Сохранить' : 'Сохранено'}
+            {dirty ? t("Сохранить") : t("Сохранено")}
           </button>
           <input ref={fileRef} type="file" accept="image/png" hidden onChange={onFile} />
         </div>
@@ -422,39 +423,39 @@ export default function Skin({ toast, onSaved }) {
           <div className="skin-stage-bar">
             <div className="seg">
               <button className={!slim ? 'on' : ''} onClick={() => setSlim(false)}>
-                Классика
+                {t("Классика")}
               </button>
               <button className={slim ? 'on' : ''} onClick={() => setSlim(true)}>
-                Тонкие руки
+                {t("Тонкие руки")}
               </button>
             </div>
             <div className="seg">
               <button className={overlay ? 'on' : ''} onClick={() => setOverlay((v) => !v)}>
-                Второй слой
+                {t("Второй слой")}
               </button>
               <button className={walk ? 'on' : ''} onClick={() => setWalk((v) => !v)}>
-                Ходьба
+                {t("Ходьба")}
               </button>
             </div>
           </div>
-          <div className="skin-hint">{paintTool ? 'Рисуй прямо по модели · тяни фон или ПКМ — вращать · колесо — ближе · двойной клик — сброс' : 'Тяни — вращать · колесо — ближе · двойной клик — сброс'}</div>
+          <div className="skin-hint">{paintTool ? t("Рисуй прямо по модели · тяни фон или ПКМ — вращать · колесо — ближе · двойной клик — сброс") : t("Тяни — вращать · колесо — ближе · двойной клик — сброс")}</div>
         </section>
 
         {/* инструменты */}
         <section className="skin-tools">
           <div className="skin-block">
-            <span className="label">Генератор</span>
+            <span className="label">{t("Генератор")}</span>
             <button className="skin-random" onClick={doRandom}>
               <span className="dice">⚄</span>
               <span>
-                <b>Случайный скин</b>
-                <small>Лицо, причёска, одежда — каждый раз новый</small>
+                <b>{t("Случайный скин")}</b>
+                <small>{t("Лицо, причёска, одежда — каждый раз новый")}</small>
               </span>
             </button>
           </div>
 
           <div className="skin-block">
-            <span className="label">Инструменты</span>
+            <span className="label">{t("Инструменты")}</span>
             <div className="skin-toolrow">
               {TOOLS.map(([id, name, key]) => (
                 <button key={id} className={tool === id ? 'on' : ''} onClick={() => setTool(id)} title={`${name} (${key})`}>
@@ -465,7 +466,7 @@ export default function Skin({ toast, onSaved }) {
             <div className="skin-toolrow">
               <div className="seg">
                 <button className={layer === 'base' ? 'on' : ''} onClick={() => setLayer('base')}>
-                  Основной слой
+                  {t("Основной слой")}
                 </button>
                 <button
                   className={layer === 'overlay' ? 'on' : ''}
@@ -474,25 +475,25 @@ export default function Skin({ toast, onSaved }) {
                     setOverlay(true)
                   }}
                 >
-                  Второй слой
+                  {t("Второй слой")}
                 </button>
               </div>
               <button className={`chip ${mirror ? 'on' : ''}`} onClick={() => setMirror((v) => !v)} title="M">
-                Симметрия
+                {t("Симметрия")}
               </button>
             </div>
             <div className="skin-undo">
               <button className="btn" onClick={undo}>
-                ↶ Отменить
+                {t("↶ Отменить")}
               </button>
               <button className="btn" onClick={redo}>
-                ↷ Вернуть
+                {t("↷ Вернуть")}
               </button>
             </div>
           </div>
 
           <div className="skin-block">
-            <span className="label">Цвет</span>
+            <span className="label">{t("Цвет")}</span>
             <div className="skin-colors">
               <label className="skin-color-main" style={{ background: color }}>
                 <input type="color" value={color} onChange={(e) => setColor(e.target.value)} />
@@ -507,36 +508,36 @@ export default function Skin({ toast, onSaved }) {
 
           <div className="skin-block">
             <div className="skin-block-head">
-              <span className="label">Детали</span>
+              <span className="label">{t("Детали")}</span>
               <label className="skin-own">
-                <input type="checkbox" checked={detailOwn} onChange={(e) => setDetailOwn(e.target.checked)} /> моим цветом
+                <input type="checkbox" checked={detailOwn} onChange={(e) => setDetailOwn(e.target.checked)} />{' '}{t("моим цветом")}
               </label>
             </div>
             <div className="skin-details">
               {DETAILS.map((d) => (
-                <button key={d.id} className={isWorn(d.id) ? 'on' : ''} onClick={() => doDetail(d)} title={isWorn(d.id) ? 'Нажми ещё раз — снять' : 'Надеть'}>
+                <button key={d.id} className={isWorn(d.id) ? 'on' : ''} onClick={() => doDetail(d)} title={isWorn(d.id) ? t("Нажми ещё раз — снять") : t("Надеть")}>
                   <i style={{ background: detailOwn ? color : d.color }} />
                   {d.label}
                 </button>
               ))}
               <button className="ghost" onClick={doClearOverlay}>
-                Снять всё
+                {t("Снять всё")}
               </button>
             </div>
           </div>
 
           <div className="skin-block">
             <div className="skin-block-head">
-              <span className="label">Плащ</span>
-              <button className={`skin-switch ${capeOn ? 'on' : ''}`} onClick={toggleCape} aria-label="Плащ">
+              <span className="label">{t("Плащ")}</span>
+              <button className={`skin-switch ${capeOn ? 'on' : ''}`} onClick={toggleCape} aria-label={t("Плащ")}>
                 <i />
               </button>
             </div>
             <button className="skin-random small" onClick={doRandomCape}>
               <span className="dice">⚄</span>
               <span>
-                <b>Случайный плащ</b>
-                <small>Виден всем на сервере, развевается и красит элитры</small>
+                <b>{t("Случайный плащ")}</b>
+                <small>{t("Виден всем на сервере, развевается и красит элитры")}</small>
               </span>
             </button>
             <div className="skin-details">
@@ -547,12 +548,12 @@ export default function Skin({ toast, onSaved }) {
               ))}
             </div>
             <div className="skin-cape-row">
-              <span className="muted">Второй цвет узора</span>
+              <span className="muted">{t("Второй цвет узора")}</span>
               <label className="skin-color-mini" style={{ background: color2 }}>
                 <input type="color" value={color2} onChange={(e) => setColor2(e.target.value)} />
               </label>
               <button className="btn" onClick={() => capeFileRef.current.click()}>
-                Загрузить PNG
+                {t("Загрузить PNG")}
               </button>
               <input ref={capeFileRef} type="file" accept="image/png" hidden onChange={onCapeFile} />
             </div>
@@ -585,7 +586,7 @@ export default function Skin({ toast, onSaved }) {
           </div>
 
           <div className="skin-block">
-            <span className="label">Развёртка</span>
+            <span className="label">{t("Развёртка")}</span>
             <canvas
               ref={flat}
               className="skin-flat"

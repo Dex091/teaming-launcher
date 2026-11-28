@@ -1,6 +1,7 @@
 import crypto from 'node:crypto'
 import fs from 'node:fs'
 import path from 'node:path'
+import { t } from '../../shared/i18n/index.js'
 
 /*
  * Ключ игрока (Ed25519) — им мод Teaming Guard подписывает вход на сервер, а сервер привязывает к нему ник.
@@ -63,16 +64,16 @@ export function identityFiles(dirs) {
   return { key: readKey(p.key) ? p.key : null, prev: readKey(p.prev) ? p.prev : null }
 }
 
-const WEAK = new Set(['12345678', '123456789', '1234567890', 'password', 'password1', 'qwerty123', 'qwertyui', '11111111', '00000000', 'minecraft', 'teaming123', 'iloveyou', 'йцукенгш'])
+const WEAK = new Set(['12345678', '123456789', '1234567890', 'password', 'password1', 'qwerty123', 'qwertyui', '11111111', '00000000', 'minecraft', 'teaming123', 'iloveyou', "йцукенгш"])
 
 /** Проверка пароля: null — подходит, иначе текст причины. */
 export function passwordProblem(nick, password) {
   const pw = String(password || '')
-  if (pw.length < 8) return 'Пароль — минимум 8 символов'
-  if (pw.length > 128) return 'Слишком длинный пароль'
-  if (/^(.)\1+$/.test(pw)) return 'Пароль из одного повторяющегося символа слишком простой'
-  if (WEAK.has(pw.toLowerCase())) return 'Этот пароль слишком простой — его подберут первым'
-  if (nick && pw.toLowerCase().includes(String(nick).toLowerCase())) return 'Пароль не должен содержать ник'
+  if (pw.length < 8) return t("Пароль — минимум 8 символов")
+  if (pw.length > 128) return t("Слишком длинный пароль")
+  if (/^(.)\1+$/.test(pw)) return t("Пароль из одного повторяющегося символа слишком простой")
+  if (WEAK.has(pw.toLowerCase())) return t("Этот пароль слишком простой — его подберут первым")
+  if (nick && pw.toLowerCase().includes(String(nick).toLowerCase())) return t("Пароль не должен содержать ник")
   return null
 }
 

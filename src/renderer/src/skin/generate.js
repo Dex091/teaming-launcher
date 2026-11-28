@@ -1,4 +1,5 @@
 import { SIZE, parts, faces } from './uv.js'
+import { t } from '../../../shared/i18n/index.js'
 
 // ─── цвет ───
 const hex = (c) => '#' + c.map((v) => Math.max(0, Math.min(255, Math.round(v))).toString(16).padStart(2, '0')).join('')
@@ -160,16 +161,16 @@ export function randomSkin(slim = Math.random() < 0.4) {
 
 // ─── детали (рисуются поверх, в основном на втором слое) ───
 export const DETAILS = [
-  { id: 'glasses', label: 'Очки', color: '#14141a' },
-  { id: 'sunglasses', label: 'Тёмные очки', color: '#0d0d12' },
-  { id: 'cap', label: 'Кепка', color: '#ff6a3d' },
-  { id: 'crown', label: 'Корона', color: '#ffc93c' },
-  { id: 'headphones', label: 'Наушники', color: '#6b4dff' },
-  { id: 'beard', label: 'Борода', color: '#4a3020' },
-  { id: 'mask', label: 'Маска', color: '#2a2a33' },
-  { id: 'scarf', label: 'Шарф', color: '#e0304f' },
-  { id: 'backpack', label: 'Рюкзак', color: '#7a5034' },
-  { id: 'gloves', label: 'Перчатки', color: '#1d1d24' }
+  { id: 'glasses', label: t("Очки"), color: '#14141a' },
+  { id: 'sunglasses', label: t("Тёмные очки"), color: '#0d0d12' },
+  { id: 'cap', label: t("Кепка"), color: '#ff6a3d' },
+  { id: 'crown', label: t("Корона"), color: '#ffc93c' },
+  { id: 'headphones', label: t("Наушники"), color: '#6b4dff' },
+  { id: 'beard', label: t("Борода"), color: '#4a3020' },
+  { id: 'mask', label: t("Маска"), color: '#2a2a33' },
+  { id: 'scarf', label: t("Шарф"), color: '#e0304f' },
+  { id: 'backpack', label: t("Рюкзак"), color: '#7a5034' },
+  { id: 'gloves', label: t("Перчатки"), color: '#1d1d24' }
 ]
 
 export function addDetail(canvas, id, color, slim) {
@@ -353,11 +354,11 @@ const grad = (stops, t) => {
 
 export const CAPE_DESIGNS = [
   { id: 'teaming', label: 'Teaming' },
-  { id: 'solid', label: 'Однотонный' },
-  { id: 'stripes', label: 'Полосы' },
-  { id: 'twotone', label: 'Два цвета' },
-  { id: 'night', label: 'Звёздная ночь' },
-  { id: 'flame', label: 'Пламя' }
+  { id: 'solid', label: t("Однотонный") },
+  { id: 'stripes', label: t("Полосы") },
+  { id: 'twotone', label: t("Два цвета") },
+  { id: 'night', label: t("Звёздная ночь") },
+  { id: 'flame', label: t("Пламя") }
 ]
 
 /** Нарисовать плащ по образцу. c1, c2 — основной и второй цвет (#rrggbb). */

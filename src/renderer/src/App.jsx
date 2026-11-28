@@ -10,6 +10,7 @@ import Skin from './pages/Skin.jsx'
 import AccountModal from './components/AccountModal.jsx'
 import { LOADER_LABEL } from './components/PlayBar.jsx'
 import Console from './pages/Console.jsx'
+import { t, getLang, setLang } from '../../shared/i18n/index.js'
 
 const api = window.teaming
 const MAX_LOG = 4000
@@ -51,7 +52,15 @@ export default function App() {
   useEffect(() => {
     api.brand().then(setBrand)
     api.system().then(setSystem)
-    api.settings.get().then(setSettings)
+    api.settings.get().then((s) => {
+      // язык хранится в настройках (переживает переустановку) и дублируется в localStorage — чтобы окно сразу открывалось на нём
+      if (s.lang && s.lang !== getLang()) {
+        setLang(s.lang)
+        return location.reload()
+      }
+      if (!s.lang) api.settings.set({ ...s, lang: getLang() })
+      setSettings(s)
+    })
     api.versions().then(setVersions)
     api.loaders().then(setSupport)
     window.__debug = { ...(window.__debug || {}), flash: fireFlash, loader: (l) => update({ loader: l }) }
@@ -64,7 +73,7 @@ export default function App() {
         prevState.current = s.state
         if (s.state !== 'preparing') setProgress(null)
         if (s.error) showToast('error', s.error)
-        else if (s.state === 'idle' && s.code && s.code !== 0) showToast('error', `Игра завершилась с кодом ${s.code} — смотри консоль`)
+        else if (s.state === 'idle' && s.code && s.code !== 0) showToast('error', t("Игра завершилась с кодом {0} — смотри консоль", [s.code]))
         if (s.state === 'idle') api.versions().then(setVersions)
       }),
       api.game.onLog((chunk) =>
@@ -108,11 +117,11 @@ export default function App() {
     if (!selected) return
     if (!account?.loggedIn) {
       setAccountOpen(true)
-      return showToast('error', 'Сначала войди в аккаунт или зарегистрируйся')
+      return showToast('error', t("Сначала войди в аккаунт или зарегистрируйся"))
     }
     // на сервер сообщества — с модпаком, если он помечен как серверный
     const p = override || (withServer && pack?.server ? { pack: true } : profile)
-    setLogs((l) => l.concat(`──────── Запуск ${labelOf(p)} ────────`))
+    setLogs((l) => l.concat(t("──────── Запуск {0} ────────", [labelOf(p)])))
     const server = withServer && brand?.server ? { address: brand.server.address, port: brand.server.port } : null
     const res = await api.game.launch(p, server)
     if (!res.ok && res.needLogin) setAccountOpen(true)
@@ -129,21 +138,21 @@ export default function App() {
 
   const installOptifineAlt = async () => {
     const mc = switchLoader('fabric')
-    if (!mc) return showToast('error', 'Fabric пока недоступен — проверь интернет')
-    showToast('ok', `Ставлю Sodium + Iris для ${mc}…`)
+    if (!mc) return showToast('error', t("Fabric пока недоступен — проверь интернет"))
+    showToast('ok', t("Ставлю Sodium + Iris для {0}…", [mc]))
     const p = { mc, loader: 'fabric' }
     for (const id of ['sodium', 'iris']) {
       const r = await api.mods.install({ source: 'modrinth', id, profile: p })
       if (!r.ok) return showToast('error', r.error)
     }
-    showToast('ok', `Sodium + Iris установлены для ${mc} · Fabric`)
+    showToast('ok', t("Sodium + Iris установлены для {0} · Fabric", [mc]))
   }
 
   return (
     <div className="app">
       <DotField boost={busy ? 1 : page === 'home' ? 0 : -0.55} />
       {!settings || !brand ? (
-        <div className="boot label">teaming / загрузка</div>
+        <div className="boot label">{t("teaming / загрузка")}</div>
       ) : (
         <>
           <Header page={page} setPage={setPage} running={game.state === 'running'} busy={busy} />
