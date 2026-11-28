@@ -316,7 +316,7 @@ input { font: inherit; color: inherit; }
 .toggle.on span { left: 21px; }
 .ram-value { font-size: 12px; color: var(--muted); }
 .ram-value b { font-weight: 200; font-size: 34px; letter-spacing: -0.04em; color: var(--ink); margin-right: 4px; }
-.slider { -webkit-appearance: none; appearance: none; width: 100%; height: 6px; border-radius: 6px; outline: 0; margin: 14px 0 8px; background: linear-gradient(90deg, #ff7a45, #ff5a7a) 0 0 / var(--p) 100% no-repeat, rgba(255, 255, 255, 0.08); }
+.slider { -webkit-appearance: none; appearance: none; width: 100%; height: 6px; border-radius: 6px; outline: 0; margin: 14px 0 8px; background: var(--grad-warm) 0 0 / var(--p) 100% no-repeat, rgba(255, 255, 255, 0.08); }
 .slider::-webkit-slider-thumb { -webkit-appearance: none; width: 22px; height: 22px; border-radius: 50%; background: #fff; cursor: grab; box-shadow: 0 0 0 5px rgba(var(--accent-rgb), 0.22), 0 4px 12px rgba(0, 0, 0, 0.5); transition: box-shadow 0.3s; }
 .slider::-webkit-slider-thumb:hover { box-shadow: 0 0 0 8px rgba(var(--accent-rgb), 0.22), 0 4px 12px rgba(0, 0, 0, 0.5); }
 .ram-marks { display: flex; justify-content: space-between; font-size: 11px; color: var(--muted); }
@@ -543,7 +543,7 @@ input { font: inherit; color: inherit; }
 :root[data-rtl='1'] .tagline { direction: rtl; width: fit-content; text-align: right; }
 
 /* ─────────── выбор оформления ─────────── */
-.theme-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-top: 8px; }
+.theme-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 8px; }
 .theme-btn { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 12px; border: 1px solid var(--line); background: rgba(255, 255, 255, 0.04); color: var(--ink); font: 500 13px var(--sans); cursor: pointer; transition: 0.25s var(--ease); }
 .theme-btn:hover { background: rgba(255, 255, 255, 0.09); }
 .theme-btn.on { border-color: var(--orange); background: rgba(var(--accent-rgb), 0.14); }
@@ -606,3 +606,36 @@ input { font: inherit; color: inherit; }
 .meta-line .ny-chip { background: linear-gradient(120deg, rgba(255, 59, 79, 0.22), rgba(255, 201, 77, 0.22)) !important; color: #ffe4a8 !important; box-shadow: inset 0 0 0 1px rgba(255, 201, 77, 0.3); }
 
 @media (prefers-reduced-motion: reduce) { .garland .bulb { animation: none; } }
+.skin-sub { display: block; margin: 12px 0 6px; color: var(--peach); }
+
+/* ─────────── чёрное золото ─────────── */
+:root[data-theme='gold'] {
+  --bg: #040302;
+  --ink: #f4ecdb;
+  --soft: #cbbd9f;
+  --muted: #8f8269;
+  --dim: #4e4636;
+  --line: rgba(230, 190, 110, 0.1);
+  --line-2: rgba(230, 190, 110, 0.16);
+  --panel: rgba(16, 13, 8, 0.66);
+  --violet: #e8c372;
+  --blue: #c9a04e;
+  --orange: #d9aa4f;
+  --peach: #f1d38e;
+  --pink: #f5dc9a;
+  --red: #e07a5f;
+  --accent-rgb: 217, 170, 79;
+  --accent2-rgb: 245, 214, 140;
+  --grad-warm: linear-gradient(120deg, #f7dc8e, #d9aa4f 45%, #9c6a1c);
+}
+:root[data-theme='gold'] body { background: radial-gradient(120% 80% at 50% 0%, #17110a 0%, #040302 62%); }
+:root[data-theme='gold'] :is(.card, .server, .pack:not(.tag), .skin-stage, .playbar, .topbar .nav-wrap) { border-color: rgba(217, 170, 79, 0.22); }
+:root[data-theme='gold'] :is(.card, .server, .pack:not(.tag), .skin-stage, .playbar) { box-shadow: var(--shadow), inset 0 1px 0 rgba(255, 225, 160, 0.08); }
+:root[data-theme='gold'] .pack { background: rgba(20, 15, 8, 0.74); }
+:root[data-theme='gold'] .pack-glow { background: radial-gradient(circle, rgba(217, 170, 79, 0.24), rgba(156, 106, 28, 0.1) 50%, transparent 70%); }
+:root[data-theme='gold'] .skin-stage { background: radial-gradient(46% 52% at 50% 46%, rgba(217, 170, 79, 0.16), transparent 70%), linear-gradient(180deg, rgba(20, 15, 8, 0.55), rgba(4, 3, 2, 0.9)); }
+:root[data-theme='gold'] .tb-mark { background: radial-gradient(circle at 35% 35%, #fff4cf 0 18%, #d9aa4f 45%, #7a4f12); box-shadow: 0 0 14px rgba(217, 170, 79, 0.9); }
+/* на светлом золоте — тёмный текст, иначе не читается */
+:root[data-theme='gold'] :is(.play, .seg button.on, .chip.on, .skin-toolrow > button.on, .btn.primary, .vc-btn, .upd-pill.ready, .btn.upd-btn, .btn.install:not(:disabled):hover) { color: #1d1406; }
+:root[data-theme='gold'] .play { text-shadow: 0 1px 0 rgba(255, 240, 200, 0.4); }
+:root[data-theme='gold'] .tg-word { filter: drop-shadow(0 0 18px rgba(217, 170, 79, 0.35)); }

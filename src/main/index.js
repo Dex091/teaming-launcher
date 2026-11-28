@@ -201,6 +201,13 @@ async function paintTest(dir) {
   app.quit()
 }
 
+/** Какие детали скина надеть на снимках: TEAMING_SNAP_DETAILS=ny — новогодние, иначе список подписей через запятую. */
+function snapDetails() {
+  const v = process.env.TEAMING_SNAP_DETAILS
+  if (v === 'ny') return ['Колпак Деда Мороза', 'Новогодний свитер', 'Полосатый шарф', 'Варежки', 'Гирлянда'].map((k) => t(k))
+  return (v || t("Кепка,Очки,Шарф")).split(',')
+}
+
 /** Отладка: TEAMING_SNAP=<папка> — снимает скриншоты страниц и выходит. */
 async function snapshots(dir) {
   const pause = (ms) => new Promise((r) => setTimeout(r, ms))
@@ -251,13 +258,13 @@ async function snapshots(dir) {
   const hash = () => js(`(() => { const c = window.__debug.skinCanvas; const d = c.getContext('2d').getImageData(0, 0, 64, 64).data; let h = 0; for (let i = 0; i < d.length; i++) h = (h * 31 + d[i]) >>> 0; return h })()`)
   const h0 = await hash()
   await js(`window.__debug.skin0 = Array.from(window.__debug.skinCanvas.getContext('2d').getImageData(0, 0, 64, 64).data)`)
-  await js(`[...document.querySelectorAll('.skin-details button')].filter(b => ${JSON.stringify((process.env.TEAMING_SNAP_DETAILS || t("Кепка,Очки,Шарф")).split(','))}.includes(b.textContent.trim())).forEach(b => b.click())`)
+  await js(`[...document.querySelectorAll('.skin-details button')].filter(b => ${JSON.stringify(snapDetails())}.includes(b.textContent.trim())).forEach(b => b.click())`)
   await pause(1200)
   const h1 = await hash()
   const on = await js(`document.querySelectorAll('.skin-details button.on').length`)
   await shot('8-skin-details')
   // повторный клик по тем же деталям — должны сняться
-  await js(`[...document.querySelectorAll('.skin-details button')].filter(b => ${JSON.stringify((process.env.TEAMING_SNAP_DETAILS || t("Кепка,Очки,Шарф")).split(','))}.includes(b.textContent.trim())).forEach(b => b.click())`)
+  await js(`[...document.querySelectorAll('.skin-details button')].filter(b => ${JSON.stringify(snapDetails())}.includes(b.textContent.trim())).forEach(b => b.click())`)
   await pause(900)
   const h2 = await hash()
   const off = await js(`document.querySelectorAll('.skin-details button.on').length`)
@@ -408,11 +415,14 @@ ipcMain.handle('skin:reset', async () => {
 ipcMain.handle('system:info', () => ({ totalMb, gameDir: dirs.game, platform: process.platform }))
 // Отладка: TEAMING_LANG=<код> — показать лаунчер на этом языке, не меняя язык в настройках игрока
 const TEST_LANG = process.env.TEAMING_LANG
+// Отладка: TEAMING_THEME=<оформление> — так же, не трогая настройки игрока
+const TEST_THEME = process.env.TEAMING_THEME
 ipcMain.handle('settings:get', async () => {
   const s = await loadSettings(dirs)
-  return TEST_LANG ? { ...s, lang: TEST_LANG } : s
+  return { ...s, ...(TEST_LANG ? { lang: TEST_LANG } : {}), ...(TEST_THEME ? { theme: TEST_THEME } : {}) }
 })
 ipcMain.handle('settings:set', async (_e, s) => {
+  if (TEST_THEME) s = { ...s, theme: (await loadSettings(dirs)).theme }
   if (TEST_LANG) s = { ...s, lang: (await loadSettings(dirs)).lang }
   else if (s?.lang) setLang(s.lang)
   return saveSettings(dirs, s)

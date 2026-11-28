@@ -305,5 +305,14 @@ export default {
   "Новогоднее": "New Year",
   "Классическое": "Classic",
   "С Новым годом!": "Happy New Year!",
-  "Новый год через {0} дн.": "New Year in {0} days"
+  "Новый год через {0} дн.": "New Year in {0} days",
+  "Колпак Деда Мороза": "Santa hat",
+  "Колпак эльфа": "Elf hat",
+  "Новогодний свитер": "Holiday sweater",
+  "Полосатый шарф": "Striped scarf",
+  "Меховые наушники": "Earmuffs",
+  "Варежки": "Mittens",
+  "Гирлянда": "String lights",
+  "Новогодние": "New Year",
+  "Чёрное золото": "Black gold"
 }

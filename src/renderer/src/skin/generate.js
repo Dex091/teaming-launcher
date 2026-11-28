@@ -170,8 +170,38 @@ export const DETAILS = [
   { id: 'mask', label: t("Маска"), color: '#2a2a33' },
   { id: 'scarf', label: t("Шарф"), color: '#e0304f' },
   { id: 'backpack', label: t("Рюкзак"), color: '#7a5034' },
-  { id: 'gloves', label: t("Перчатки"), color: '#1d1d24' }
+  { id: 'gloves', label: t("Перчатки"), color: '#1d1d24' },
+  // новогодние
+  { id: 'santahat', label: t("Колпак Деда Мороза"), color: '#d22433', ny: true },
+  { id: 'elfhat', label: t("Колпак эльфа"), color: '#2f9e48', ny: true },
+  { id: 'sweater', label: t("Новогодний свитер"), color: '#c4202f', ny: true },
+  { id: 'knitscarf', label: t("Полосатый шарф"), color: '#d22433', ny: true },
+  { id: 'earmuffs', label: t("Меховые наушники"), color: '#f2f6ff', ny: true },
+  { id: 'mittens', label: t("Варежки"), color: '#d22433', ny: true },
+  { id: 'lights', label: t("Гирлянда"), color: '#2b3a33', ny: true }
 ]
+
+const WHITE = [244, 246, 252]
+const FUR = (i, j) => jitter(shade(WHITE, (i + j) % 2 ? 0.94 : 1), 6)
+
+/** Колпак: цветной верх, меховая опушка внизу, хвост с помпоном свисает по затылку. */
+function hat(x, ho, col, trim) {
+  fillFace(x, ho.top, col, { grad: 0.12, noise: 6 })
+  for (const k of ['front', 'right', 'left', 'back']) {
+    for (let i = 0; i < 8; i++) {
+      px(x, ho[k][0] + i, ho[k][1], shade(col, 1.05))
+      px(x, ho[k][0] + i, ho[k][1] + 1, col)
+      px(x, ho[k][0] + i, ho[k][1] + 2, trim === WHITE ? FUR(i, 2) : trim)
+    }
+  }
+  // хвост колпака по затылку и помпон
+  const [bx, by] = ho.back
+  for (let j = 3; j < 6; j++) px(x, bx + 5, by + j, shade(col, 0.85)), px(x, bx + 6, by + j, col)
+  for (let j = 5; j < 7; j++) for (let i = 4; i < 7; i++) px(x, bx + i, by + j, FUR(i, j))
+  // складка на макушке — светлее
+  for (let i = 2; i < 6; i++) px(x, ho.top[0] + i, ho.top[1] + 2, shade(col, 1.2))
+}
+
 
 export function addDetail(canvas, id, color, slim) {
   const x = canvas.getContext('2d')
@@ -287,6 +317,91 @@ export function addDetail(canvas, id, color, slim) {
         fillFace(x, F(arm, 'ov').bottom, col)
       }
       break
+    // ─── новогодние ───
+    case 'santahat':
+      hat(x, ho, col, WHITE)
+      break
+    case 'elfhat': {
+      hat(x, ho, col, [214, 40, 52])
+      // бубенчик вместо помпона
+      const [bx, by] = ho.back
+      for (let j = 5; j < 7; j++) for (let i = 4; i < 7; i++) px(x, bx + i, by + j, shade([255, 205, 70], (i + j) % 2 ? 0.85 : 1.05))
+      break
+    }
+    case 'sweater': {
+      // свитер на основном слое тела и рук: цвет, белая полоса с узором «ёлочкой», зелёные манжеты
+      const green = [36, 120, 60]
+      const body = F(p.body)
+      for (const k of ['front', 'right', 'left', 'back']) {
+        const [rx, ry, rw] = body[k]
+        fillFace(x, [rx, ry, rw, 11], col, { grad: 0.1, noise: 5 })
+        for (let i = 0; i < rw; i++) {
+          px(x, rx + i, ry + 3, WHITE)
+          px(x, rx + i, ry + 5, WHITE)
+          px(x, rx + i, ry + 4, (i % 4 === 1) ? WHITE : (i % 4 === 3 ? green : col))
+          px(x, rx + i, ry + 10, green)
+        }
+      }
+      // снежинка на груди
+      const [cx, cy] = [body.front[0] + 3, body.front[1] + 7]
+      for (const [a, b] of [[0, 0], [1, 0], [0, 1], [1, 1], [-1, -1], [2, -1], [-1, 2], [2, 2]]) px(x, cx + a, cy + b, WHITE)
+      fillFace(x, body.top, col)
+      for (const arm of [p.rarm, p.larm]) {
+        const fa = F(arm)
+        fillFace(x, fa.top, col)
+        for (const k of ['front', 'right', 'left', 'back']) {
+          const [rx, ry, rw] = fa[k]
+          fillFace(x, [rx, ry, rw, 10], col, { grad: 0.1, noise: 5 })
+          for (let i = 0; i < rw; i++) px(x, rx + i, ry + 4, WHITE), px(x, rx + i, ry + 9, green)
+        }
+      }
+      break
+    }
+    case 'knitscarf': {
+      // шарф в полоску: цвет / белый, свисающий конец с бахромой
+      const j = F(p.body, 'ov')
+      for (const k of ['front', 'right', 'left', 'back'])
+        for (let i = 0; i < j[k][2]; i++)
+          for (let r = 0; r < 2; r++) px(x, j[k][0] + i, j[k][1] + r, (i + r) % 4 < 2 ? jitter(col, 8) : FUR(i, r))
+      for (let r = 2; r < 8; r++) for (let i = 5; i < 7; i++) px(x, j.front[0] + i, j.front[1] + r, r % 2 ? FUR(i, r) : jitter(col, 8))
+      px(x, j.front[0] + 5, j.front[1] + 8, shade(WHITE, 0.85))
+      break
+    }
+    case 'earmuffs': {
+      // дужка через макушку и пушистые «меховушки» на ушах
+      const band2 = [200, 40, 52]
+      for (let i = 0; i < 8; i++) px(x, ho.top[0] + i, ho.top[1] + 4, band2)
+      for (const s2 of [ho.right, ho.left]) {
+        for (let j = 0; j < 3; j++) px(x, s2[0] + 4, s2[1] + j, band2)
+        for (let j = 3; j < 7; j++) for (let i = 2; i < 7; i++) if (!((j === 3 || j === 6) && (i === 2 || i === 6))) px(x, s2[0] + i, s2[1] + j, jitter(shade(col, (i + j) % 2 ? 0.92 : 1), 7))
+      }
+      break
+    }
+    case 'mittens':
+      for (const arm of [p.rarm, p.larm]) {
+        band(x, arm, 8, 12, col, 'ov', { grad: 0.12, noise: 5 })
+        band(x, arm, 8, 9, WHITE, 'ov', { grad: 0 })
+        fillFace(x, F(arm, 'ov').bottom, col)
+        const fo = F(arm, 'ov').front
+        px(x, fo[0] + 1, fo[1] + 10, WHITE) // снежинка-узор
+      }
+      break
+    case 'lights': {
+      // гирлянда по диагонали вокруг тела: провод и разноцветные лампочки
+      const j = F(p.body, 'ov')
+      const bulbs = [[255, 59, 79], [255, 207, 90], [62, 224, 143], [76, 195, 255], [255, 122, 217]]
+      let n = 0
+      for (const k of ['front', 'left', 'back', 'right']) {
+        const [rx, ry, rw] = j[k]
+        for (let i = 0; i < rw; i++) {
+          const yy = ry + 1 + Math.round(((n + i) * 9) / 24) % 10
+          px(x, rx + i, yy, col)
+          if ((n + i) % 2 === 0) px(x, rx + i, yy + 1, bulbs[((n + i) / 2) % bulbs.length | 0])
+        }
+        n += rw
+      }
+      break
+    }
   }
 }
 

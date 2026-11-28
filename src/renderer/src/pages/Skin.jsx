@@ -662,7 +662,7 @@ export default function Skin({ toast, onSaved }) {
               </label>
             </div>
             <div className="skin-details">
-              {DETAILS.map((d) => (
+              {DETAILS.filter((d) => !d.ny).map((d) => (
                 <button key={d.id} className={isWorn(d.id) ? 'on' : ''} onClick={() => doDetail(d)} title={isWorn(d.id) ? t("Нажми ещё раз — снять") : t("Надеть")}>
                   <i style={{ background: detailOwn ? color : d.color }} />
                   {d.label}
@@ -671,6 +671,15 @@ export default function Skin({ toast, onSaved }) {
               <button className="ghost" onClick={doClearOverlay}>
                 {t("Снять всё")}
               </button>
+            </div>
+            <span className="label skin-sub">❄ {t("Новогодние")}</span>
+            <div className="skin-details ny">
+              {DETAILS.filter((d) => d.ny).map((d) => (
+                <button key={d.id} className={isWorn(d.id) ? 'on' : ''} onClick={() => doDetail(d)} title={isWorn(d.id) ? t("Нажми ещё раз — снять") : t("Надеть")}>
+                  <i style={{ background: detailOwn ? color : d.color }} />
+                  {d.label}
+                </button>
+              ))}
             </div>
           </div>
 

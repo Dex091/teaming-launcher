@@ -6,6 +6,7 @@ import { t } from '../../shared/i18n/index.js'
  */
 export const THEMES = [
   { id: 'newyear', name: t('Новогоднее'), swatch: ['#071226', '#ff3b4f', '#ffcf5a', '#e8f6ff'] },
+  { id: 'gold', name: t('Чёрное золото'), swatch: ['#050403', '#8a5a12', '#d4a64a', '#f5e6b8'] },
   { id: 'classic', name: t('Классическое'), swatch: ['#000000', '#ff6a3d', '#ff5a7a', '#7b61ff'] }
 ]
 export const DEFAULT_THEME = 'newyear'
@@ -13,7 +14,8 @@ export const DEFAULT_THEME = 'newyear'
 /** Палитра фона из точек: от тёмного к яркому (4 цвета, rgb 0..1). */
 export const DOT_PALETTES = {
   classic: [[0.14, 0.07, 0.5], [0.42, 0.3, 1], [1, 0.3, 0.82], [1, 0.42, 0.1]],
-  newyear: [[0.03, 0.12, 0.34], [0.2, 0.55, 1], [0.78, 0.94, 1], [1, 0.8, 0.35]]
+  newyear: [[0.03, 0.12, 0.34], [0.2, 0.55, 1], [0.78, 0.94, 1], [1, 0.8, 0.35]],
+  gold: [[0.07, 0.045, 0.015], [0.42, 0.27, 0.07], [0.83, 0.63, 0.26], [1, 0.9, 0.66]]
 }
 
 export const themeOf = (id) => (THEMES.some((x) => x.id === id) ? id : DEFAULT_THEME)
