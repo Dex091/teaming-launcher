@@ -538,4 +538,4 @@ input { font: inherit; color: inherit; }
 .lang-btn:hover { background: rgba(255, 255, 255, 0.09); }
 .lang-btn.on { border-color: var(--orange); background: rgba(255, 106, 61, 0.14); }
 /* фарси: окно остаётся как есть, слоган читается справа налево */
-:root[data-rtl='1'] .tagline { direction: rtl; text-align: left; }
+:root[data-rtl='1'] .tagline { direction: rtl; width: fit-content; text-align: right; }

@@ -11,7 +11,7 @@ import { loaderSupport, prepareProfile, instanceDir } from './core/loaders.js'
 import { searchMods, installMod, listMods, removeMod, toggleMod } from './core/mods.js'
 import { packStatus, installPack, packProfile, loadPack } from './core/modpack.js'
 import { initUpdater } from './core/updater.js'
-import { identityFiles, authStatus, setPassword, logout } from './core/identity.js'
+import { identityFiles, ensureIdentity } from './core/identity.js'
 import { ensureServerEntry } from './core/servers.js'
 import { t, setLang, detectLang } from '../shared/i18n/index.js'
 
@@ -125,13 +125,6 @@ async function testLaunch() {
     return origSend(ch, data)
   }
   await new Promise((r) => setTimeout(r, 2000))
-  // TEAMING_TEST_LOGIN=ник:пароль — войти в аккаунт перед запуском
-  if (process.env.TEAMING_TEST_LOGIN) {
-    const [n, ...pw] = process.env.TEAMING_TEST_LOGIN.split(':')
-    const r = await win.webContents.executeJavaScript(`window.teaming.auth.enter(${JSON.stringify(n)}, ${JSON.stringify(pw.join(':'))})`)
-    log.push(`[test] login ${JSON.stringify(r)}
-`)
-  }
   const t0 = Date.now()
   const res = await win.webContents.executeJavaScript(`window.teaming.game.launch(${JSON.stringify(profile)}, ${JSON.stringify(testServer)})`)
   log.push(`[test] launch result ${JSON.stringify(res)} after ${Date.now() - t0}ms\n`)
@@ -186,16 +179,6 @@ async function snapshots(dir) {
   await shot('6-flash')
   await pause(1500)
   // редактор скина: открыть, сгенерировать, надеть детали
-  // окно «Аккаунт» по клику на аватарку: вход и регистрация
-  await js(`document.querySelector('.pb-skin')?.click()`)
-  await pause(900)
-  await shot('6b-account')
-  await js(`[...document.querySelectorAll('.acc-tabs button')].find(b => b.textContent.trim() === ${JSON.stringify(t('Регистрация'))})?.click()`)
-  await pause(500)
-  await shot('6c-account-register')
-  await js(`document.querySelector('.modal-x')?.click()`)
-  await pause(400)
-  await fsp.writeFile(path.join(dir, 'modal-after-x.txt'), String(await js(`[!!document.querySelector('.modal-x'), !!document.querySelector('.modal')].join()`)))
   // редактор скина — теперь отдельная вкладка в меню
   await js(`document.querySelector('.nav[title="${t('Скин')}"]')?.click()`)
   await pause(1800)
@@ -303,40 +286,13 @@ ipcMain.handle('skin:head', async (_e, name) => {
     return null
   }
 })
-/** Ключ входа для игры: по паролю или ключ этого компьютера; плюс прежний ключ — для перепривязки ника. */
-function keyArgs(nick) {
-  const st = authStatus(dirs, nick)
-  if (st.mode !== 'password' || st.needPassword) return []
-  const key = identityFiles(dirs).key
+/** Ключ входа для игры: ключ этого компьютера; плюс прежний ключ — для перепривязки ника. */
+function keyArgs() {
+  // ник привязан к ключу этого компьютера (у тех, кто успел войти по паролю в 0.1.6–0.1.7, — к ключу из пароля, он тоже лежит здесь)
+  const key = identityFiles(dirs).key || ensureIdentity(dirs).file
   const prev = identityFiles(dirs).prev
   return [`-Dteaming.key=${key}`, ...(prev ? [`-Dteaming.prevKey=${prev}`] : [])]
 }
-
-// Вход на сервер: пароль превращается в ключ прямо здесь и нигде не сохраняется
-/** Аккаунт: вошёл ли игрок (ник + пароль) на этом компьютере. */
-async function accountStatus() {
-  const nick = (await loadSettings(dirs)).username
-  const st = authStatus(dirs, nick)
-  return { nick: st.mode === 'password' ? st.nick : '', loggedIn: st.mode === 'password' && !st.needPassword, wasDevice: st.mode !== 'password' && !!identityFiles(dirs).key }
-}
-ipcMain.handle('auth:status', () => accountStatus())
-// Вход и регистрация: ник + пароль превращаются в ключ (одинаковый на любом компьютере). Пароль не сохраняется.
-ipcMain.handle('auth:enter', async (_e, { nick, password }) => {
-  try {
-    nick = String(nick || '').trim()
-    if (!/^[A-Za-z0-9_]{3,16}$/.test(nick)) throw new Error(t("Ник: 3–16 символов — латиница, цифры и _"))
-    setPassword(dirs, nick, password)
-    const cur = await loadSettings(dirs)
-    await saveSettings(dirs, { ...cur, username: nick })
-    return { ok: true, ...(await accountStatus()) }
-  } catch (e) {
-    return { ok: false, error: e.message }
-  }
-})
-ipcMain.handle('auth:logout', async () => {
-  logout(dirs)
-  return accountStatus()
-})
 
 /** Свой скин из редактора — мод Teaming Guard отправит его серверу, а тот разошлёт всем. */
 async function skinArgs() {
@@ -488,11 +444,6 @@ ipcMain.handle('game:launch', async (_e, { profile, server }) => {
   send('game:state', { state: 'preparing' })
   try {
     let prepared
-    // играть — только после входа в аккаунт (ник + пароль)
-    if (!(await accountStatus()).loggedIn) {
-      send('game:state', { state: 'idle' })
-      return { ok: false, needLogin: true, error: t("Войди в аккаунт или зарегистрируйся — нажми на аватарку слева внизу") }
-    }
     if (profile?.pack) {
       await refreshPack()
       if (!pack) throw new Error(t("Не удалось получить модпак — проверь интернет"))
@@ -519,7 +470,7 @@ ipcMain.handle('game:launch', async (_e, { profile, server }) => {
       server,
       onProgress,
       onLog: logLine,
-      extraJvm: [`-Dteaming.launcher=${app.getVersion()}`, ...keyArgs(settings.username), ...(await skinArgs())]
+      extraJvm: [`-Dteaming.launcher=${app.getVersion()}`, ...keyArgs(), ...(await skinArgs())]
     })
     game = child
     send('game:state', { state: 'running', pid: child.pid })

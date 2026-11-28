@@ -153,7 +153,7 @@ function VersionPicker({ versions, installed, latest, selected, loader, support,
   )
 }
 
-export default function PlayBar({ settings, update, versions, installed, latest, selected, support, pack, game, progress, onPlay, onKill, onOptifine, skinVer, account, onAccount }) {
+export default function PlayBar({ settings, update, versions, installed, latest, selected, support, pack, game, progress, onPlay, onKill, onOptifine, skinVer, onSkin }) {
   const preparing = game.state === 'preparing'
   const running = game.state === 'running'
   const [beam, setBeam] = useState(0)
@@ -174,14 +174,21 @@ export default function PlayBar({ settings, update, versions, installed, latest,
   return (
     <div className="playbar">
       <div className="pb-cell pb-player">
-        <button className="pb-skin" onClick={onAccount} title={t("Аккаунт: вход и регистрация")}>
-          <LedHead name={account?.loggedIn ? account.nick : ''} busy={preparing} skinVer={skinVer} />
-          <span className="pb-skin-tag">{account?.loggedIn ? t("Аккаунт") : t("Войти")}</span>
+        <button className="pb-skin" onClick={onSkin} title={t("Скин")}>
+          <LedHead name={settings.username} busy={preparing} skinVer={skinVer} />
+          <span className="pb-skin-tag">{t("Скин")}</span>
         </button>
-        <button className="pb-account" onClick={onAccount}>
+        <div>
           <span className="label">{t("Игрок")}</span>
-          {account?.loggedIn ? <span className="pb-nick">{account.nick}</span> : <span className="pb-nick need">{t("Войти")}</span>}
-        </button>
+          <input
+            className={`pb-nick ${/^[A-Za-z0-9_]{3,16}$/.test(settings.username || '') ? '' : 'need'}`}
+            value={settings.username}
+            placeholder={t("Твой ник")}
+            maxLength={16}
+            spellCheck={false}
+            onChange={(e) => update({ username: e.target.value.replace(/[^A-Za-z0-9_]/g, '') })}
+          />
+        </div>
       </div>
 
       <div className="pb-cell">
