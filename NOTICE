@@ -1,0 +1,11 @@
+Teaming Launcher
+Copyright 2026 Teaming
+
+Код лаунчера, мода Teaming Guard и сопутствующие скрипты распространяются по лицензии Apache 2.0 (файл LICENSE).
+
+Сторонние материалы НЕ подпадают под эту лицензию и принадлежат своим авторам:
+- моды, ресурспаки и шейдеры модпака (лежат в релизе modpack-files) и их конфиги в папке modpack/ —
+  по лицензиям их авторов (страницы модов на Modrinth / CurseForge);
+- Minecraft — товарный знак Mojang Studios / Microsoft. Teaming Launcher — неофициальный лаунчер,
+  он не связан с Mojang и Microsoft и не одобрен ими.
+- шрифты (Inter, JetBrains Mono, Anton, Grenze Gotisch, Playfair Display) — SIL Open Font License 1.1.
