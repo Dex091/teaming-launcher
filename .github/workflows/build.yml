@@ -1,0 +1,47 @@
+# Сборка установщика Teaming Launcher из исходников на серверах GitHub.
+# Запуск: вручную (Actions → «Сборка установщика» → Run workflow) или автоматически при теге v*.
+# Результат — артефакт с установщиком, latest.yml и .blockmap. Публикация релиза пока остаётся ручной.
+name: Сборка установщика
+
+on:
+  workflow_dispatch:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Зависимости
+        run: npm ci
+
+      - name: Сборка установщика
+        # ключ CurseForge берётся из секрета репозитория (Settings → Secrets → Actions → CURSEFORGE_API_KEY);
+        # без него лаунчер собирается, просто вкладка CurseForge будет без доступа
+        env:
+          CURSEFORGE_API_KEY: ${{ secrets.CURSEFORGE_API_KEY }}
+        run: npm run dist
+
+      - name: Контрольные суммы
+        shell: pwsh
+        run: Get-FileHash dist/*.exe -Algorithm SHA256 | ForEach-Object { "$($_.Hash.ToLower())  $(Split-Path $_.Path -Leaf)" } | Tee-Object dist/SHA256SUMS.txt
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: teaming-launcher-${{ github.ref_name }}
+          path: |
+            dist/*.exe
+            dist/*.blockmap
+            dist/latest.yml
+            dist/SHA256SUMS.txt
+          if-no-files-found: error
