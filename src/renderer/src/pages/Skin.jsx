@@ -116,13 +116,15 @@ export default function Skin({ toast, onSaved }) {
   // стартуем с сохранённого скина или со случайного
   useEffect(() => {
     api.skin.get().then(async (s) => {
+      // сохранённый скин — его; если скина ещё нет — случайный, чтобы было с чего начать
       if (s?.png) await loadImage(s.png, s.slim).catch(() => {})
-      if (s?.cape) await loadCape(s.cape).catch(() => {})
       else {
         const r = randomSkin()
         work.getContext('2d').drawImage(r.canvas, 0, 0)
         setSlim(r.slim)
       }
+      // плащ — отдельно от скина
+      if (s?.cape) await loadCape(s.cape).catch(() => {})
       setVersion((v) => v + 1)
     })
   }, [])
