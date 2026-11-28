@@ -7,6 +7,7 @@ import Home from './pages/Home.jsx'
 import Settings from './pages/Settings.jsx'
 import Mods from './pages/Mods.jsx'
 import Skin from './pages/Skin.jsx'
+import AccountModal from './components/AccountModal.jsx'
 import { LOADER_LABEL } from './components/PlayBar.jsx'
 import Console from './pages/Console.jsx'
 
@@ -16,6 +17,13 @@ const MAX_LOG = 4000
 export default function App() {
   const [page, setPage] = useState('home')
   const [skinVer, setSkinVer] = useState(0)
+  // аккаунт: ник + пароль; играть можно только после входа
+  const [account, setAccount] = useState(null)
+  const [accountOpen, setAccountOpen] = useState(false)
+  const refreshAccount = () => api.auth.status().then(setAccount)
+  useEffect(() => {
+    refreshAccount()
+  }, [])
   const [brand, setBrand] = useState(null)
   const [system, setSystem] = useState(null)
   const [settings, setSettings] = useState(null)
@@ -98,15 +106,16 @@ export default function App() {
 
   const launch = async (withServer, override) => {
     if (!selected) return
-    if (!/^[A-Za-z0-9_]{3,16}$/.test(settings.username || '')) {
-      document.querySelector('.pb-nick')?.focus()
-      return showToast('error', 'Сначала введи ник слева внизу: 3–16 символов, латиница, цифры и _')
+    if (!account?.loggedIn) {
+      setAccountOpen(true)
+      return showToast('error', 'Сначала войди в аккаунт или зарегистрируйся')
     }
     // на сервер сообщества — с модпаком, если он помечен как серверный
     const p = override || (withServer && pack?.server ? { pack: true } : profile)
     setLogs((l) => l.concat(`──────── Запуск ${labelOf(p)} ────────`))
     const server = withServer && brand?.server ? { address: brand.server.address, port: brand.server.port } : null
     const res = await api.game.launch(p, server)
+    if (!res.ok && res.needLogin) setAccountOpen(true)
     if (!res.ok && res.error) showToast('error', res.error)
   }
 
@@ -178,9 +187,21 @@ export default function App() {
               onKill={() => api.game.kill()}
               onOptifine={installOptifineAlt}
               skinVer={skinVer}
-              onSkin={() => setPage('skin')}
+              account={account}
+              onAccount={() => setAccountOpen(true)}
             />
           </main>
+          {accountOpen && (
+            <AccountModal
+              account={account}
+              onClose={() => setAccountOpen(false)}
+              onChange={(st, msg) => {
+                setAccount(st)
+                api.settings.get().then(setSettings)
+                if (msg) showToast('ok', msg)
+              }}
+            />
+          )}
           {flash && <LaunchFlash version={labelOf(profile)} username={settings.username} />}
         </>
       )}

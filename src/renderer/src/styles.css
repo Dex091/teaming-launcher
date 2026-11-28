@@ -509,3 +509,22 @@ input { font: inherit; color: inherit; }
 .auth-msg { margin-top: 10px; font-size: 12.5px; }
 .auth-msg.ok { color: #7fe0a8; }
 .auth-msg.error { color: #ff8a7a; }
+
+/* окно «Аккаунт» */
+.modal-back { position: fixed; inset: 0; z-index: 50; display: grid; place-items: center; background: rgba(4, 3, 10, 0.62); backdrop-filter: blur(6px); animation: pageIn 0.35s var(--ease); }
+.modal { position: relative; width: min(420px, calc(100vw - 32px)); padding: 26px 26px 22px; border-radius: var(--r-lg); background: linear-gradient(180deg, rgba(28, 22, 44, 0.96), rgba(14, 11, 24, 0.97)); border: 1px solid rgba(255, 255, 255, 0.1); box-shadow: 0 30px 80px -20px rgba(0, 0, 0, 0.8), 0 0 0 1px rgba(255, 122, 69, 0.08) inset; }
+.modal-x { position: absolute; top: 12px; right: 14px; width: 32px; height: 32px; border-radius: 50%; font-size: 22px; line-height: 1; color: var(--muted); }
+.modal-x:hover { color: #fff; background: rgba(255, 255, 255, 0.08); }
+.acc-tabs { margin-bottom: 16px; }
+.acc-title { font-size: 26px; font-weight: 600; letter-spacing: -0.02em; margin: 4px 0 6px; }
+.acc-text { color: var(--soft); font-size: 13px; line-height: 1.5; margin-bottom: 16px; }
+.acc-form { display: flex; flex-direction: column; gap: 10px; }
+.acc-submit { height: 46px; border-radius: 14px; font-size: 15px; margin-top: 4px; }
+.acc-submit:disabled { opacity: 0.5; filter: saturate(0.4); cursor: default; }
+.acc-err { color: #ff8a7a; font-size: 12.5px; }
+.acc-note { margin-top: 14px; color: var(--muted); font-size: 11.5px; line-height: 1.45; }
+.acc-actions { display: flex; gap: 8px; }
+.pb-account { text-align: left; padding: 0; background: none; cursor: pointer; }
+.pb-account .pb-nick { display: block; font-weight: 600; font-size: 17px; letter-spacing: -0.01em; }
+.pb-account .pb-nick.need { color: var(--peach); border-radius: 8px; }
+.pb-account:hover .pb-nick { color: #fff; }

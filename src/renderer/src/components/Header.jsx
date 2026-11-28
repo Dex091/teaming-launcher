@@ -5,6 +5,7 @@ import { UpdatePill } from './Update.jsx'
 const ITEMS = [
   ['home', 'Главная'],
   ['mods', 'Моды'],
+  ['skin', 'Скин'],
   ['settings', 'Настройки'],
   ['console', 'Консоль']
 ]

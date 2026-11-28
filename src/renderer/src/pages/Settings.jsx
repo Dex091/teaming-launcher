@@ -1,6 +1,5 @@
 import { Folder } from '../icons.jsx'
 import { UpdateRow } from '../components/Update.jsx'
-import AuthCard from '../components/AuthCard.jsx'
 
 function Toggle({ value, onChange, label, hint }) {
   return (
@@ -29,7 +28,6 @@ export default function Settings({ settings: s, update, system, busy }) {
       </div>
 
       <div className="settings-grid">
-        <AuthCard nick={s.username} />
         <section className="card glass">
           <h3>
             <span className="idx">01</span> Производительность

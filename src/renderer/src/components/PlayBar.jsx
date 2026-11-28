@@ -152,7 +152,7 @@ function VersionPicker({ versions, installed, latest, selected, loader, support,
   )
 }
 
-export default function PlayBar({ settings, update, versions, installed, latest, selected, support, pack, game, progress, onPlay, onKill, onOptifine, skinVer, onSkin }) {
+export default function PlayBar({ settings, update, versions, installed, latest, selected, support, pack, game, progress, onPlay, onKill, onOptifine, skinVer, account, onAccount }) {
   const preparing = game.state === 'preparing'
   const running = game.state === 'running'
   const [beam, setBeam] = useState(0)
@@ -173,21 +173,14 @@ export default function PlayBar({ settings, update, versions, installed, latest,
   return (
     <div className="playbar">
       <div className="pb-cell pb-player">
-        <button className="pb-skin" onClick={onSkin} title="Скин: загрузить, сгенерировать, нарисовать">
-          <LedHead name={settings.username} busy={preparing} skinVer={skinVer} />
-          <span className="pb-skin-tag">Скин</span>
+        <button className="pb-skin" onClick={onAccount} title="Аккаунт: вход и регистрация">
+          <LedHead name={account?.loggedIn ? account.nick : ''} busy={preparing} skinVer={skinVer} />
+          <span className="pb-skin-tag">{account?.loggedIn ? 'Аккаунт' : 'Войти'}</span>
         </button>
-        <div>
+        <button className="pb-account" onClick={onAccount}>
           <span className="label">Игрок</span>
-          <input
-            className={`pb-nick ${/^[A-Za-z0-9_]{3,16}$/.test(settings.username || '') ? '' : 'need'}`}
-            value={settings.username}
-            placeholder="Твой ник"
-            maxLength={16}
-            spellCheck={false}
-            onChange={(e) => update({ username: e.target.value.replace(/[^A-Za-z0-9_]/g, '') })}
-          />
-        </div>
+          {account?.loggedIn ? <span className="pb-nick">{account.nick}</span> : <span className="pb-nick need">Войти</span>}
+        </button>
       </div>
 
       <div className="pb-cell">

@@ -18,7 +18,7 @@ contextBridge.exposeInMainWorld('teaming', {
   skinHead: (name) => ipcRenderer.invoke('skin:head', name),
   auth: {
     status: () => ipcRenderer.invoke('auth:status'),
-    setPassword: (password) => ipcRenderer.invoke('auth:setPassword', { password }),
+    enter: (nick, password) => ipcRenderer.invoke('auth:enter', { nick, password }),
     logout: () => ipcRenderer.invoke('auth:logout')
   },
   skin: {

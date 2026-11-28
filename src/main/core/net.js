@@ -5,7 +5,7 @@ import crypto from 'node:crypto'
 import { Readable, Transform } from 'node:stream'
 import { pipeline } from 'node:stream/promises'
 
-export const UA = 'teaming-launcher/0.1.5 (Minecraft community launcher)'
+export const UA = 'teaming-launcher/0.1.6 (Minecraft community launcher)'
 
 export async function fetchJson(url, tries = 3, headers = {}) {
   let err
