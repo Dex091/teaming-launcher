@@ -7,7 +7,7 @@ import { t } from '../../../shared/i18n/index.js'
 const api = window.teaming
 const SCALE = 6 // увеличение плоской развёртки
 const CK = 8 // плащ хранится в HD: 512×256 (8 точек на клетку 64×32) — загруженные HD-плащи не теряют чёткость
-const CAPE_LIMIT = 32000 // столько байт PNG плаща мод передаёт другим игрокам
+const CAPE_LIMIT = 380000 // столько байт PNG плаща мод (Teaming Guard 1.3.1+) передаёт другим игрокам
 
 const TOOLS = [
   ['pencil', t("Кисть"), 'B'],

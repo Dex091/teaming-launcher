@@ -8,7 +8,7 @@ import net.minecraft.resources.Identifier;
 
 /** Сервер → клиент: скин и плащ игрока uuid (пустые — убрать). */
 public record SkinPayload(UUID uuid, boolean slim, byte[] png, byte[] cape) implements CustomPacketPayload {
-	public static final int MAX_PNG = 32 * 1024;
+	public static final int MAX_PNG = 384 * 1024; // HD-плащ 512×256 с фото — до ~300 КБ; скин + плащ укладываются в пакет 1 МБ
 	public static final Type<SkinPayload> TYPE = new Type<>(Identifier.fromNamespaceAndPath("teaming", "skin"));
 	public static final StreamCodec<RegistryFriendlyByteBuf, SkinPayload> CODEC = CustomPacketPayload.codec(SkinPayload::write, SkinPayload::read);
 
