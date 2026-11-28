@@ -139,7 +139,7 @@ TEAMING LAUNCHER — ЧТО СДЕЛАНО И ЧТО ОСТАЛОСЬ
 -------------
 [x] GitHub-репозиторий: https://github.com/Dex091/teaming-launcher
 [x] Адрес сервера: 45.11.18.95:25008 (иконка и цветное описание — в папке server/).
-[ ] Настоящий список модов для пака, сейчас там тестовый набор.
+[x] Настоящий пак: 77 модов, 36 ресурспаков, 2 шейдера и конфиги (Freecam убран).
 [ ] Ссылки на сайт и Discord (brand.config.json → links).
 [ ] Ключ CurseForge, по желанию: без него поиск работает только через Modrinth.
 
@@ -152,10 +152,9 @@ TEAMING LAUNCHER — ЧТО СДЕЛАНО И ЧТО ОСТАЛОСЬ
 
 НА СЕРВЕРЕ (FABRIC 26.3)
 ------------------------
-[ ] Положить в mods/ сервера server/teaming-guard-1.1.0.jar и Fabric API.
-[ ] В server.properties указать online-mode=false.
-[ ] После первого запуска вписать packUrl в config/teaming-guard.json
-    и выполнить /teamingguard reload.
+[x] Сервер переведён на Fabric 26.3: 32 серверных мода + Teaming Guard, новый мир (старый — world-paper-old).
+[x] server.properties: online-mode=false, enforce-secure-profile=false, цветной MOTD, иконка.
+[x] config/teaming-guard.json с packUrl на GitHub — защита берёт список модов оттуда.
 [ ] После каждого обновления пака выполнять /teamingguard reload, иначе
     сервер подхватит новый список только через 10 минут.
 
