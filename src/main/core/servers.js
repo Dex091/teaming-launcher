@@ -108,13 +108,30 @@ export async function ensureServerEntry(gameDir, server) {
   const items = list.v.items
   const same = (c) => String(field(c, 'ip') || '').toLowerCase().replace(/:25565$/, '') === ip.toLowerCase().replace(/:25565$/, '')
   const at = items.findIndex(same)
-  if (at === 0) return false // уже первый — ничего не меняем
-  const entry = at > 0 ? items.splice(at, 1)[0] : [
-    { t: T.STRING, name: 'name', v: server.name || 'Teaming' },
-    { t: T.STRING, name: 'ip', v: ip },
-    { t: T.BYTE, name: 'acceptTextures', v: 1 }
-  ]
-  items.unshift(entry)
+  const name = server.name || 'Teaming'
+  if (at === 0) {
+    // уже первый — но Minecraft мог записать его сам при быстром входе как скрытый «Minecraft Server»
+    const e = items[0]
+    const hidden = e.find((x) => x.name === 'hidden')
+    const nm = e.find((x) => x.name === 'name')
+    const needUnhide = hidden && hidden.v !== 0
+    const needName = !nm || nm.v === 'Minecraft Server'
+    if (!needUnhide && !needName) return false
+    if (needUnhide) hidden.v = 0
+    if (needName) nm ? (nm.v = name) : e.unshift({ t: T.STRING, name: 'name', v: name })
+  } else {
+    const entry = at > 0 ? items.splice(at, 1)[0] : [
+      { t: T.STRING, name: 'name', v: name },
+      { t: T.STRING, name: 'ip', v: ip },
+      { t: T.BYTE, name: 'acceptTextures', v: 1 }
+    ]
+    // скрытую запись (её Minecraft создаёт сам при быстром входе) делаем видимой
+    const hidden = entry.find((x) => x.name === 'hidden')
+    if (hidden) hidden.v = 0
+    const nm = entry.find((x) => x.name === 'name')
+    if (nm && nm.v === 'Minecraft Server') nm.v = name
+    items.unshift(entry)
+  }
   const w = writer()
   w.u8(T.COMPOUND)
   w.str(doc.rootName)
