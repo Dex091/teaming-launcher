@@ -295,5 +295,10 @@ export default {
   "↷ Вернуть": "↷ Redo",
   "──────── Запуск {0} ────────": "──────── Launch {0} ────────",
   "★ Модпак": "★ Modpack",
-  "Твой ник": "Your nickname"
+  "Твой ник": "Your nickname",
+  "Светлее": "Lighter",
+  "Темнее": "Darker",
+  "Шум": "Noise",
+  "Размер кисти": "Brush size",
+  "Картинка вписана в лицевую сторону плаща": "The picture was fitted onto the front of the cape"
 }

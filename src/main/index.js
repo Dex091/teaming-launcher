@@ -70,6 +70,7 @@ function createWindow() {
   else win.loadFile(path.join(__dirname, '../renderer/index.html'))
   if (process.env.TEAMING_SNAP) win.webContents.once('did-finish-load', () => snapshots(process.env.TEAMING_SNAP))
   if (process.env.TEAMING_TEST_LAUNCH) win.webContents.once('did-finish-load', testLaunch)
+  if (process.env.TEAMING_PAINT_TEST) win.webContents.once('did-finish-load', () => paintTest(process.env.TEAMING_PAINT_TEST))
   if (process.env.TEAMING_PERF) win.webContents.once('did-finish-load', perfTest)
   if (process.env.TEAMING_FADE) win.webContents.once('did-finish-load', fadeTest)
 }
@@ -139,6 +140,65 @@ async function testLaunch() {
   await new Promise((r) => setTimeout(r, 1500))
   if (out) await fsp.writeFile(out + '.log', log.join(''))
   app.exit(0)
+}
+
+/**
+ * Отладка: TEAMING_PAINT_TEST=<папка> — настоящей мышью рисует по 3D-модели скина в нескольких точках
+ * и снимает экран: голубые кольца — где была мышь, мазки должны оказаться ровно под ними.
+ */
+async function paintTest(dir) {
+  const pause = (ms) => new Promise((r) => setTimeout(r, ms))
+  const js = (code) => win.webContents.executeJavaScript(code).catch((e) => String(e))
+  await fsp.mkdir(dir, { recursive: true })
+  if (process.env.TEAMING_SNAP_MAX) win.maximize()
+  await pause(5000)
+  await js(`document.querySelector('.nav[title="${t('Скин')}"]')?.click()`)
+  await pause(2500)
+  await js(`window.__debug.skinView(-0.35, 0.05, 74)`)
+  await pause(300)
+  const z = win.webContents.getZoomFactor()
+  const r = JSON.parse(await js(`JSON.stringify((() => { const b = document.querySelector('.skin3d canvas').getBoundingClientRect(); return [b.left, b.top, b.width, b.height] })())`))
+  const pts = (process.env.TEAMING_PAINT_PTS || '0.5,0.36 0.5,0.22 0.42,0.3 0.56,0.48 0.47,0.62 0.6,0.3').split(' ').map((q) => q.split(',').map(Number))
+  const log = [`zoom ${z} canvas ${r.join(',')} dpr ${await js('window.devicePixelRatio')}`]
+  for (const [fx, fy] of pts) {
+    const x = r[0] + r[2] * fx
+    const y = r[1] + r[3] * fy
+    const X = Math.round(x * z)
+    const Y = Math.round(y * z)
+    win.webContents.sendInputEvent({ type: 'mouseMove', x: X, y: Y })
+    await pause(120)
+    log.push(`${fx},${fy} → hit ${await js(`JSON.stringify(window.__debug.lastHit || null)`)}`)
+    win.webContents.sendInputEvent({ type: 'mouseDown', x: X, y: Y, button: 'left', clickCount: 1 })
+    await pause(60)
+    win.webContents.sendInputEvent({ type: 'mouseUp', x: X, y: Y, button: 'left', clickCount: 1 })
+    await pause(120)
+    await js(`(() => { const d = document.createElement('div'); d.style.cssText = 'position:fixed;left:${x - 7}px;top:${y - 7}px;width:14px;height:14px;border:2px solid #00e5ff;border-radius:50%;pointer-events:none;z-index:99999'; document.body.appendChild(d) })()`)
+  }
+  win.webContents.sendInputEvent({ type: 'mouseMove', x: 5, y: 5 })
+  await pause(600)
+  await fsp.writeFile(path.join(dir, 'paint.png'), (await win.webContents.capturePage()).toPNG())
+  const shot = async (name) => fsp.writeFile(path.join(dir, name + '.png'), (await win.webContents.capturePage()).toPNG())
+  // плащ: HD-картинка 512×256 с мелкими деталями и обычная картинка (не 2:1) — вписывается в лицевую сторону
+  const hd = `(() => { const c = document.createElement('canvas'); c.width = 512; c.height = 256; const x = c.getContext('2d');
+    const g = x.createLinearGradient(0, 0, 0, 256); g.addColorStop(0, '#2a1b6b'); g.addColorStop(1, '#ff4da0'); x.fillStyle = g; x.fillRect(0, 0, 512, 256);
+    x.fillStyle = '#fff'; x.font = 'bold 22px sans-serif'; x.fillText('HD', 30, 60); x.fillText('TEAMING', 12, 110);
+    x.strokeStyle = '#ffd23c'; x.lineWidth = 3; x.beginPath(); x.arc(48, 150, 28, 0, 7); x.stroke(); return c.toDataURL() })()`
+  log.push('hd: ' + (await js(`window.__debug.capeLoad(${hd})`)))
+  await js(`document.querySelector('.skin-flat.cape')?.scrollIntoView({ block: 'center' })`)
+  await js(`window.__debug.skinView(Math.PI - 0.35, 0.1, 60)`)
+  await pause(800)
+  log.push('hd png: ' + JSON.stringify(await js(`window.__debug.capePngInfo()`)))
+  await shot('cape-hd')
+  const pic = `(() => { const c = document.createElement('canvas'); c.width = 300; c.height = 420; const x = c.getContext('2d');
+    const g = x.createRadialGradient(150, 160, 10, 150, 200, 260); g.addColorStop(0, '#ffe08a'); g.addColorStop(1, '#1d6f8a'); x.fillStyle = g; x.fillRect(0, 0, 300, 420);
+    x.fillStyle = '#c0392b'; x.beginPath(); x.arc(150, 170, 70, 0, 7); x.fill(); x.fillStyle = '#fff'; x.font = 'bold 40px sans-serif'; x.fillText('PHOTO', 82, 330); return c.toDataURL() })()`
+  log.push('pic: ' + (await js(`window.__debug.capeLoad(${pic})`)))
+  await js(`window.__debug.skinView(Math.PI - 0.35, 0.1, 60)`)
+  await pause(800)
+  log.push('pic png: ' + JSON.stringify(await js(`window.__debug.capePngInfo()`)))
+  await shot('cape-fit')
+  await fsp.writeFile(path.join(dir, 'paint.txt'), log.join('\n'))
+  app.quit()
 }
 
 /** Отладка: TEAMING_SNAP=<папка> — снимает скриншоты страниц и выходит. */

@@ -295,5 +295,10 @@ export default {
   "↷ Вернуть": "↷ Wiederholen",
   "──────── Запуск {0} ────────": "──────── Start {0} ────────",
   "★ Модпак": "★ Modpack",
-  "Твой ник": "Dein Name"
+  "Твой ник": "Dein Name",
+  "Светлее": "Heller",
+  "Темнее": "Dunkler",
+  "Шум": "Rauschen",
+  "Размер кисти": "Pinselgröße",
+  "Картинка вписана в лицевую сторону плаща": "Das Bild wurde auf die Vorderseite des Umhangs eingepasst"
 }

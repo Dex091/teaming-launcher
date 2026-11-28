@@ -69,11 +69,11 @@ function ringTexture() {
  * С инструментом рисования мышь по модели рисует: onStroke(x, y, phase) в пикселях текстуры,
  * а пиксель под курсором подсвечивается цветом кисти.
  */
-export default function SkinViewer({ canvas, capeCanvas = null, cape = false, slim, version, overlay = true, layer = 'base', paint = false, pose = 'stand', color = '#ffffff', eraser = false, onStroke }) {
+export default function SkinViewer({ canvas, capeCanvas = null, cape = false, slim, version, overlay = true, layer = 'base', paint = false, pose = 'stand', color = '#ffffff', eraser = false, size = 1, onStroke }) {
   const host = useRef(null)
   const api = useRef({})
   const props = useRef({})
-  props.current = { overlay, layer, paint, onStroke, pose, color, eraser, cape }
+  props.current = { overlay, layer, paint, onStroke, pose, color, eraser, cape, size }
 
   // сцена — один раз на холст
   useEffect(() => {
@@ -153,20 +153,22 @@ export default function SkinViewer({ canvas, capeCanvas = null, cape = false, sl
       view.dist += (view.tDist - view.dist) * 0.18
       // живая поза: дыхание и лёгкое покачивание рук; ходьба — по кнопке
       const walking = props.current.pose === 'walk'
+      // с кистью модель стоит неподвижно — иначе пиксель уезжает из-под курсора
+      const still = props.current.paint && !walking
       const swing = walking ? Math.sin(t * 5) * 0.65 : 0
-      const sway = walking ? 0 : Math.sin(t * 1.6) * 0.035
+      const sway = walking || still ? 0 : Math.sin(t * 1.6) * 0.035
       for (const m of root.children) {
         const id = m.userData.id
         const s = { rarm: swing + sway, larm: -swing - sway, rleg: -swing, lleg: swing }[id] || 0
         m.rotation.x = s
         if (id === 'rarm') m.rotation.z = -0.06 - sway
         if (id === 'larm') m.rotation.z = 0.06 + sway
-        if (id === 'head') m.rotation.x = walking ? Math.sin(t * 5) * 0.04 : Math.sin(t * 0.8) * 0.03
+        if (id === 'head') m.rotation.x = walking ? Math.sin(t * 5) * 0.04 : still ? 0 : Math.sin(t * 0.8) * 0.03
       }
-      root.position.y = walking ? Math.abs(Math.sin(t * 5)) * 0.6 : Math.sin(t * 1.6) * 0.12
+      root.position.y = walking ? Math.abs(Math.sin(t * 5)) * 0.6 : still ? 0 : Math.sin(t * 1.6) * 0.12
       // плащ отклоняется назад и колышется: сильнее при ходьбе, как в игре
       const capePivot = root.children.find((m) => m.userData.id === 'cape')
-      if (capePivot) capePivot.rotation.x = walking ? 0.42 + Math.sin(t * 5 * 2) * 0.08 : 0.1 + Math.sin(t * 1.3) * 0.025
+      if (capePivot) capePivot.rotation.x = walking ? 0.42 + Math.sin(t * 5 * 2) * 0.08 : still ? 0.1 : 0.1 + Math.sin(t * 1.3) * 0.025
       // чем ближе камера, тем выше точка взгляда — при приближении в кадре лицо, а не пояс
       const ty = 16 + Math.max(0, Math.min(1, (74 - view.dist) / 38)) * 9
       camera.position.set(Math.sin(view.yaw) * Math.cos(view.pitch) * view.dist, ty + Math.sin(view.pitch) * view.dist, Math.cos(view.yaw) * Math.cos(view.pitch) * view.dist)
@@ -186,11 +188,30 @@ export default function SkinViewer({ canvas, capeCanvas = null, cape = false, sl
       ray.setFromCamera(ndc, camera)
       const lay = props.current.layer
       const meshes = []
-      root.traverse((o) => o.isMesh && o.visible && (o.userData.cape ? props.current.cape : (lay === 'overlay' ? o.userData.overlay : o.userData.overlay === false)) && meshes.push(o))
-      const h = ray.intersectObjects(meshes, false)[0]
-      if (!h) return null
+      // «Второй слой» — рисуем только по нему (можно и по прозрачным местам, чтобы добавить пиксели);
+      // «Основной» — рисуем по тому, что видно: непрозрачный пиксель второго слоя, иначе основной под ним
+      root.traverse((o) => o.isMesh && o.visible && (o.userData.cape ? props.current.cape : lay === 'overlay' ? o.userData.overlay : o.userData.overlay !== null) && meshes.push(o))
+      for (const h of ray.intersectObjects(meshes, false)) {
+        const res = resolve(h, lay)
+        if (res) return res
+      }
+      return null
+    }
+    const texCtx = (c) => c && c.getContext('2d', { willReadFrequently: true })
+    const alphaAt = (target, x, y) => {
+      if (target === 'cape') {
+        const c = capeCanvas
+        const k = c ? c.width / 64 : 1
+        return c ? texCtx(c).getImageData(Math.floor((x + 0.5) * k), Math.floor((y + 0.5) * k), 1, 1).data[3] : 0
+      }
+      return texCtx(canvas).getImageData(x, y, 1, 1).data[3]
+    }
+    const resolve = (h, lay) => {
       const ud = h.object.userData
-      const face = ORDER[h.face.materialIndex]
+      // грань — по нормали: у меша с одним материалом three.js всегда отдаёт materialIndex 0,
+      // из-за этого пиксель «прижимался» к левой грани и кисть рисовала не там, где курсор
+      const nn = h.face.normal
+      const face = Math.abs(nn.x) > 0.5 ? (nn.x > 0 ? 'left' : 'right') : Math.abs(nn.y) > 0.5 ? (nn.y > 0 ? 'top' : 'bottom') : nn.z > 0 ? 'front' : 'back'
       const rect = ud.rects[face]
       const tw = ud.tw || SIZE
       const th = ud.th || SIZE
@@ -198,6 +219,8 @@ export default function SkinViewer({ canvas, capeCanvas = null, cape = false, sl
       let y = Math.floor((1 - h.uv.y) * th)
       x = Math.min(rect[0] + rect[2] - 1, Math.max(rect[0], x))
       y = Math.min(rect[1] + rect[3] - 1, Math.max(rect[1], y))
+      // прозрачный пиксель второго слоя не видно — рисуем глубже, по основному
+      if (ud.overlay && lay !== 'overlay' && alphaAt('skin', x, y) === 0) return null
       // центр пикселя в координатах детали
       const p = h.object.worldToLocal(h.point.clone())
       const n = h.face.normal
@@ -214,7 +237,9 @@ export default function SkinViewer({ canvas, capeCanvas = null, cape = false, sl
         center[a] = (Math.min(tex[a] - 1, Math.floor((p[a] + size[a] / 2) / step)) + 0.5) * step - size[a] / 2
       }
       const step = size[axes.find((a) => Math.abs(n[a]) < 0.5)] / tex[axes.find((a) => Math.abs(n[a]) < 0.5)]
-      return { px: [x, y], object: h.object, center, normal: n.clone(), step, target: ud.cape ? 'cape' : 'skin' }
+      const res = { px: [x, y], object: h.object, center, normal: n.clone(), step, target: ud.cape ? 'cape' : 'skin' }
+      if (window.__debug) window.__debug.lastHit = { px: res.px, face, uv: [+h.uv.x.toFixed(4), +h.uv.y.toFixed(4)], ndc: [+ndc.x.toFixed(3), +ndc.y.toFixed(3)] }
+      return res
     }
     // подсветка привязана к детали — едет вместе с анимацией позы
     let hlTarget = null
@@ -232,7 +257,7 @@ export default function SkinViewer({ canvas, capeCanvas = null, cape = false, sl
       }
       hlTarget = hh
       placeHL()
-      hl.scale.setScalar(hh.step)
+      hl.scale.setScalar(hh.step * (props.current.size || 1))
       hlFill.material.color.set(props.current.eraser ? '#ffffff' : props.current.color)
       hlFill.material.opacity = props.current.eraser ? 0.25 : 0.85
       hl.visible = true

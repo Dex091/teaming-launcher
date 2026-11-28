@@ -6,12 +6,17 @@ import { t } from '../../../shared/i18n/index.js'
 
 const api = window.teaming
 const SCALE = 6 // увеличение плоской развёртки
+const CK = 8 // плащ хранится в HD: 512×256 (8 точек на клетку 64×32) — загруженные HD-плащи не теряют чёткость
+const CAPE_LIMIT = 32000 // столько байт PNG плаща мод передаёт другим игрокам
 
 const TOOLS = [
   ['pencil', t("Кисть"), 'B'],
   ['eraser', t("Ластик"), 'E'],
   ['fill', t("Заливка"), 'G'],
   ['picker', t("Пипетка"), 'I'],
+  ['lighten', t("Светлее"), 'L'],
+  ['darken', t("Темнее"), 'D'],
+  ['noise', t("Шум"), 'N'],
   ['rotate', t("Вращать"), 'R']
 ]
 const SWATCHES = ['#14141a', '#3a3a46', '#8a8a99', '#f4f4f8', '#ff6a3d', '#ff4da0', '#6b4dff', '#3c9bff', '#3cbe78', '#ffc93c', '#7a5034', '#f0c3a0', '#c68c64', '#5a3a28', '#e0304f', '#00b4c0']
@@ -37,7 +42,22 @@ function capeRect(px, py) {
 
 export default function Skin({ toast, onSaved }) {
   const work = useMemo(() => blank(), [])
-  const capeWork = useMemo(() => blankCape(), [])
+  const capeWork = useMemo(() => {
+    const c = document.createElement('canvas')
+    c.width = CAPE_W * CK
+    c.height = CAPE_H * CK
+    return c
+  }, [])
+  const capeCtx = () => capeWork.getContext('2d', { willReadFrequently: true })
+  /** Узор 64×32 из генератора → в HD-холст плаща (чёткие пиксели). */
+  const putCape64 = (draw) => {
+    const tmp = blankCape()
+    draw(tmp)
+    const x = capeCtx()
+    x.imageSmoothingEnabled = false
+    x.clearRect(0, 0, capeWork.width, capeWork.height)
+    x.drawImage(tmp, 0, 0, capeWork.width, capeWork.height)
+  }
   const [capeOn, setCapeOn] = useState(false)
   const [color2, setColor2] = useState('#6b4dff')
   const capeFlat = useRef(null)
@@ -46,6 +66,9 @@ export default function Skin({ toast, onSaved }) {
   const [version, setVersion] = useState(0)
   const [slim, setSlim] = useState(false)
   const [tool, setTool] = useState('pencil')
+  const [brush, setBrush] = useState(1)
+  const [flatHover, setFlatHover] = useState(null)
+  const [capeHover, setCapeHover] = useState(null)
   const [color, setColor] = useState('#ff6a3d')
   const [layer, setLayer] = useState('base')
   const [mirror, setMirror] = useState(false)
@@ -67,7 +90,7 @@ export default function Skin({ toast, onSaved }) {
   capeOnRef.current = capeOn
   const grab = () => ({
     skin: work.getContext('2d').getImageData(0, 0, SIZE, SIZE),
-    cape: capeWork.getContext('2d').getImageData(0, 0, CAPE_W, CAPE_H),
+    cape: capeCtx().getImageData(0, 0, capeWork.width, capeWork.height),
     capeOn: capeOnRef.current
   })
   const snapshot = () => {
@@ -81,7 +104,7 @@ export default function Skin({ toast, onSaved }) {
     if (!img) return
     to.push(grab())
     work.getContext('2d').putImageData(img.skin, 0, 0)
-    capeWork.getContext('2d').putImageData(img.cape, 0, 0)
+    capeCtx().putImageData(img.cape, 0, 0)
     setCapeOn(img.capeOn)
     bump()
   }
@@ -99,19 +122,71 @@ export default function Skin({ toast, onSaved }) {
     if (slimFlag !== undefined) setSlim(slimFlag)
   }
 
-  /** Плащ из PNG: 64×32 (обычный), 22×17 (старый формат) или крупнее в пропорции 2:1 (HD). */
+  /**
+   * Плащ из PNG. 64×32, HD (2:1, до 512×256) и старый 22×17 — как есть, в полном качестве.
+   * Любая другая картинка вписывается в лицевую сторону плаща, остальное — её средним цветом.
+   * Возвращает 'cape' или 'fit'.
+   */
   const loadCape = async (src) => {
     const img = new Image()
     img.src = src
     await img.decode()
-    const old = img.width === 22 && img.height === 17
-    if (!old && img.width !== img.height * 2) throw new Error(t("Плащ должен быть 64×32 (или 22×17), а не {0}×{1}", [img.width, img.height]))
-    const x = capeWork.getContext('2d')
-    x.imageSmoothingEnabled = false
-    x.clearRect(0, 0, CAPE_W, CAPE_H)
-    if (old) x.drawImage(img, 0, 0)
-    else x.drawImage(img, 0, 0, CAPE_W, CAPE_H)
+    const W = capeWork.width
+    const H = capeWork.height
+    const x = capeCtx()
+    x.clearRect(0, 0, W, H)
+    x.imageSmoothingQuality = 'high'
+    if (img.width === 22 && img.height === 17) {
+      x.imageSmoothingEnabled = false
+      x.drawImage(img, 0, 0, 22 * CK, 17 * CK)
+    } else if (img.width === img.height * 2 && img.width >= 64) {
+      // мельче холста — увеличиваем без размытия; крупнее — аккуратно уменьшаем
+      x.imageSmoothingEnabled = img.width > W
+      x.drawImage(img, 0, 0, W, H)
+    } else {
+      const one = document.createElement('canvas')
+      one.width = one.height = 1
+      const o = one.getContext('2d', { willReadFrequently: true })
+      o.imageSmoothingQuality = 'high'
+      o.drawImage(img, 0, 0, 1, 1)
+      const [r, g, b] = o.getImageData(0, 0, 1, 1).data
+      const tone = (k) => `rgb(${Math.round(r * k)},${Math.round(g * k)},${Math.round(b * k)})`
+      const f = capeFaces()
+      for (const [name, k] of [['back', 0.55], ['top', 0.8], ['bottom', 0.5], ['left', 0.65], ['right', 0.65]]) {
+        x.fillStyle = tone(k)
+        x.fillRect(f[name][0] * CK, f[name][1] * CK, f[name][2] * CK, f[name][3] * CK)
+      }
+      x.fillStyle = tone(0.8) // элитры
+      x.fillRect(22 * CK, 0, 24 * CK, 22 * CK)
+      // лицевая сторона 10×16 клеток: картинка по центру с обрезкой краёв, без искажения пропорций
+      const [fx, fy, fw, fh] = f.front.map((v) => v * CK)
+      const sc = Math.max(fw / img.width, fh / img.height)
+      const sw = fw / sc
+      const sh = fh / sc
+      x.imageSmoothingEnabled = true
+      x.drawImage(img, (img.width - sw) / 2, (img.height - sh) / 2, sw, sh, fx, fy, fw, fh)
+      setCapeOn(true)
+      return 'fit'
+    }
     setCapeOn(true)
+    return 'cape'
+  }
+
+  /** PNG плаща для игры: самый крупный размер, который мод передаст другим игрокам (≤ 32 КБ). */
+  const capePng = () => {
+    let url = null
+    for (const w of [512, 256, 128, 64]) {
+      const c = document.createElement('canvas')
+      c.width = w
+      c.height = w / 2
+      const x = c.getContext('2d')
+      x.imageSmoothingEnabled = w < capeWork.width
+      x.imageSmoothingQuality = 'high'
+      x.drawImage(capeWork, 0, 0, w, w / 2)
+      url = c.toDataURL('image/png')
+      if (((url.length - 22) * 3) / 4 <= CAPE_LIMIT) return url
+    }
+    return url
   }
 
   // стартуем с сохранённого скина или со случайного
@@ -149,7 +224,8 @@ export default function Skin({ toast, onSaved }) {
         x.strokeStyle = (lay === 'ov') === (layer === 'overlay') ? col : 'rgba(255,255,255,0.06)'
         for (const r of Object.values(faces(p[lay], p.w, p.h, p.d))) x.strokeRect(r[0] * SCALE + 0.5, r[1] * SCALE + 0.5, r[2] * SCALE - 1, r[3] * SCALE - 1)
       }
-  }, [version, slim, layer])
+    if (flatHover && flatValid(flatHover)) hoverBox(x, flatHover, SCALE, faceRect(flatHover[0], flatHover[1], slim))
+  }, [version, slim, layer, flatHover, brush, tool])
 
   // развёртка плаща
   useEffect(() => {
@@ -164,22 +240,81 @@ export default function Skin({ toast, onSaved }) {
         x.fillStyle = (i + j) % 2 ? 'rgba(255,255,255,0.035)' : 'rgba(255,255,255,0.015)'
         x.fillRect(i * 2 * k, j * 2 * k, 2 * k, 2 * k)
       }
+    x.imageSmoothingEnabled = true
     x.drawImage(capeWork, 0, 0, c.width, c.height)
+    x.imageSmoothingEnabled = false
     x.strokeStyle = 'rgba(255,255,255,0.22)'
     for (const r of Object.values(capeFaces())) x.strokeRect(r[0] * k + 0.5, r[1] * k + 0.5, r[2] * k - 1, r[3] * k - 1)
     // область элитр
     x.strokeStyle = 'rgba(255,140,90,0.3)'
     x.strokeRect(22 * k + 0.5, 0.5, 24 * k - 1, 22 * k - 1)
-  }, [version, capeOn])
+    if (capeHover) hoverBox(x, capeHover, k, capeRect(capeHover[0], capeHover[1]))
+  }, [version, capeOn, capeHover, brush, tool])
 
   // ─── инструменты ───
-  const stroke = useRef(null)
-  const setPx = (x, X, Y) => {
-    if (tool === 'eraser') x.clearRect(X, Y, 1, 1)
-    else {
-      x.fillStyle = color
-      x.fillRect(X, Y, 1, 1)
+  // клетки под кистью: квадрат brush×brush вокруг (X, Y), не выходя за грань
+  const brushCells = (X, Y, rect) => {
+    const n = tool === 'fill' || tool === 'picker' ? 1 : brush
+    const out = []
+    const h = (n - 1) >> 1
+    for (let j = -h; j <= h; j++)
+      for (let i = -h; i <= h; i++) {
+        const a = X + i
+        const c = Y + j
+        if (!rect || (a >= rect[0] && c >= rect[1] && a < rect[0] + rect[2] && c < rect[1] + rect[3])) out.push([a, c])
+      }
+    return out
+  }
+  /** Рамка-подсказка: какие клетки закрасит кисть. */
+  const hoverBox = (x, [X, Y], k, rect) => {
+    x.save()
+    x.lineWidth = 1.5
+    for (const [a, c] of brushCells(X, Y, rect)) {
+      x.strokeStyle = 'rgba(0,0,0,0.7)'
+      x.strokeRect(a * k + 0.5, c * k + 0.5, k - 1, k - 1)
+      x.strokeStyle = tool === 'eraser' ? 'rgba(255,255,255,0.9)' : color
+      x.strokeRect(a * k + 2, c * k + 2, k - 4, k - 4)
     }
+    x.restore()
+  }
+  const stroke = useRef(null)
+  // скин — пиксель = клетка; плащ — клетка 64×32 = квадрат CK×CK в HD-холсте
+  const surface = (isCape) => {
+    const k = isCape ? CK : 1
+    const x = isCape ? capeCtx() : work.getContext('2d', { willReadFrequently: true })
+    return {
+      x,
+      k,
+      W: isCape ? CAPE_W : SIZE,
+      H: isCape ? CAPE_H : SIZE,
+      get: (a, c) => x.getImageData(a * k + (k >> 1), c * k + (k >> 1), 1, 1).data,
+      set: (a, c, css) => {
+        if (css === null) x.clearRect(a * k, c * k, k, k)
+        else {
+          x.fillStyle = css
+          x.fillRect(a * k, c * k, k, k)
+        }
+      }
+    }
+  }
+  const clamp255 = (v) => Math.max(0, Math.min(255, Math.round(v)))
+  /** Что кисть делает с клеткой: цвет, ластик, светлее/темнее, шум. */
+  const paintCell = (sf, a, c) => {
+    if (tool === 'eraser') return sf.set(a, c, null)
+    if (tool === 'pencil') return sf.set(a, c, color)
+    const key = a + ',' + c
+    if (stroke.current?.done.has(key)) return // за один мазок клетку меняем один раз
+    stroke.current?.done.add(key)
+    if (tool === 'noise') {
+      const [r, g, b] = parseHex(color)
+      const k = 0.86 + Math.random() * 0.28
+      return sf.set(a, c, `rgb(${clamp255(r * k)},${clamp255(g * k)},${clamp255(b * k)})`)
+    }
+    const d = sf.get(a, c)
+    if (!d[3]) return
+    const to = tool === 'lighten' ? 255 : 0
+    const m = 0.2
+    sf.set(a, c, `rgb(${clamp255(d[0] + (to - d[0]) * m)},${clamp255(d[1] + (to - d[1]) * m)},${clamp255(d[2] + (to - d[2]) * m)})`)
   }
   const apply = (X, Y, phase, target = 'skin') => {
     if (phase === 'end') {
@@ -187,11 +322,10 @@ export default function Skin({ toast, onSaved }) {
       return
     }
     const isCape = target === 'cape'
-    const x = (isCape ? capeWork : work).getContext('2d')
-    const W = isCape ? CAPE_W : SIZE
-    const H = isCape ? CAPE_H : SIZE
+    const sf = surface(isCape)
+    const rectOf = (a, c) => (isCape ? capeRect(a, c) : faceRect(a, c, slim))
     if (tool === 'picker') {
-      const d = x.getImageData(X, Y, 1, 1).data
+      const d = sf.get(X, Y)
       if (d[3] > 0) {
         setColor(toHex(d[0], d[1], d[2]))
         setTool('pencil')
@@ -200,47 +334,47 @@ export default function Skin({ toast, onSaved }) {
     }
     if (phase === 'start') {
       snapshot()
-      stroke.current = { last: null }
-      if (tool !== 'eraser') setRecent((r) => [color, ...r.filter((c) => c !== color)].slice(0, 8))
+      stroke.current = { last: null, done: new Set() }
+      if (tool === 'pencil' || tool === 'fill' || tool === 'noise') setRecent((r) => [color, ...r.filter((c) => c !== color)].slice(0, 8))
     }
     if (tool === 'fill') {
       if (phase !== 'start') return
-      const rect = isCape ? capeRect(X, Y) : faceRect(X, Y, slim)
+      const rect = rectOf(X, Y)
       if (!rect) return
-      const img = x.getImageData(0, 0, W, H)
-      const at = (a, b) => img.data.slice((b * W + a) * 4, (b * W + a) * 4 + 4).join()
-      const target = at(X, Y)
-      const [r, g, b] = parseHex(color)
+      const target0 = sf.get(X, Y).join()
       const seen = new Set()
       const q = [[X, Y]]
+      const cells = []
       while (q.length) {
         const [a, c] = q.pop()
         if (a < rect[0] || c < rect[1] || a >= rect[0] + rect[2] || c >= rect[1] + rect[3]) continue
-        const k = c * W + a
-        if (seen.has(k) || at(a, c) !== target) continue
+        const k = c * sf.W + a
+        if (seen.has(k) || sf.get(a, c).join() !== target0) continue
         seen.add(k)
-        img.data.set([r, g, b, 255], k * 4)
+        cells.push([a, c])
         q.push([a + 1, c], [a - 1, c], [a, c + 1], [a, c - 1])
       }
-      x.putImageData(img, 0, 0)
+      for (const [a, c] of cells) sf.set(a, c, color)
       bump()
       return
     }
-    // кисть/ластик: соединяем точки линией, чтобы быстрые движения не оставляли пропусков
+    // мазок: соединяем точки линией (быстрые движения без пропусков), но только в пределах одной грани
+    const rect = rectOf(X, Y)
     const pts = []
     const last = stroke.current?.last
-    if (last && Math.abs(last[0] - X) + Math.abs(last[1] - Y) < 6) {
+    if (last && last[2] && rect && last[2].join() === rect.join() && Math.abs(last[0] - X) + Math.abs(last[1] - Y) < 10) {
       const n = Math.max(Math.abs(X - last[0]), Math.abs(Y - last[1]))
       for (let i = 1; i <= n; i++) pts.push([Math.round(last[0] + ((X - last[0]) * i) / n), Math.round(last[1] + ((Y - last[1]) * i) / n)])
     } else pts.push([X, Y])
-    for (const [a, c] of pts) {
-      setPx(x, a, c)
-      if (mirror && !isCape) {
-        const m = mirrorPixel(a, c, slim)
-        if (m) setPx(x, m[0], m[1])
+    for (const [a, c] of pts)
+      for (const [u, v] of brushCells(a, c, rect)) {
+        paintCell(sf, u, v)
+        if (mirror && !isCape) {
+          const m = mirrorPixel(u, v, slim)
+          if (m) paintCell(sf, m[0], m[1])
+        }
       }
-    }
-    if (stroke.current) stroke.current.last = [X, Y]
+    if (stroke.current) stroke.current.last = [X, Y, rect ? [...rect] : null]
     bump()
   }
 
@@ -250,7 +384,7 @@ export default function Skin({ toast, onSaved }) {
     const r = flat.current.getBoundingClientRect()
     return [Math.floor(((e.clientX - r.left) / r.width) * SIZE), Math.floor(((e.clientY - r.top) / r.height) * SIZE)]
   }
-  const flatValid = ([X, Y]) => {
+  function flatValid([X, Y]) {
     const rect = faceRect(X, Y, slim)
     if (!rect) return false
     return tool === 'picker' || rect.ov === (layer === 'overlay')
@@ -262,6 +396,8 @@ export default function Skin({ toast, onSaved }) {
       if (e.target.tagName === 'INPUT') return
       if (e.ctrlKey && e.code === 'KeyZ') return e.preventDefault(), e.shiftKey ? redo() : undo()
       if (e.ctrlKey && e.code === 'KeyY') return e.preventDefault(), redo()
+      if (e.code === 'BracketLeft') return setBrush(1)
+      if (e.code === 'BracketRight') return setBrush(3)
       const t = TOOLS.find((q) => 'Key' + q[2] === e.code)
       if (t && !e.ctrlKey) setTool(t[0])
       if (e.code === 'KeyM') setMirror((v) => !v)
@@ -345,21 +481,21 @@ export default function Skin({ toast, onSaved }) {
   }
   const doCape = (design) => {
     snapshot()
-    drawCape(capeWork, design, color, color2)
+    putCape64((c) => drawCape(c, design, color, color2))
     setCapeOn(true)
     bump()
   }
   const doRandomCape = () => {
     snapshot()
-    randomCape(capeWork)
+    putCape64((c) => randomCape(c))
     setCapeOn(true)
     bump()
   }
   const toggleCape = () => {
     snapshot()
     // включаем пустой плащ — сразу рисуем фирменный, чтобы было что видеть
-    const empty = !capeWork.getContext('2d').getImageData(0, 0, CAPE_W, CAPE_H).data.some((v, i) => i % 4 === 3 && v > 0)
-    if (!capeOn && empty) drawCape(capeWork, 'teaming')
+    const empty = !capeCtx().getImageData(0, 0, capeWork.width, capeWork.height).data.some((v, i) => i % 4 === 3 && v > 0)
+    if (!capeOn && empty) putCape64((c) => drawCape(c, 'teaming'))
     setCapeOn((v) => !v)
     bump()
   }
@@ -369,9 +505,9 @@ export default function Skin({ toast, onSaved }) {
     if (!f) return
     snapshot()
     try {
-      await loadCape(URL.createObjectURL(f))
+      const how = await loadCape(URL.createObjectURL(f))
       bump()
-      toast('ok', t("Плащ загружен"))
+      toast('ok', how === 'fit' ? t("Картинка вписана в лицевую сторону плаща") : t("Плащ загружен"))
     } catch (err) {
       hist.current.past.pop()
       toast('error', err.message)
@@ -379,7 +515,7 @@ export default function Skin({ toast, onSaved }) {
   }
   const save = async () => {
     try {
-      await api.skin.save(work.toDataURL('image/png'), slim, capeOn ? capeWork.toDataURL('image/png') : null)
+      await api.skin.save(work.toDataURL('image/png'), slim, capeOn ? capePng() : null)
       setDirty(false)
       onSaved?.()
       toast('ok', t("Скин сохранён"))
@@ -395,6 +531,8 @@ export default function Skin({ toast, onSaved }) {
   }
 
   const paintTool = tool !== 'rotate'
+  // отладка: загрузить плащ из data-URL, выбрать инструмент
+  window.__debug = { ...(window.__debug || {}), capeLoad: (src) => (snapshot(), loadCape(src).then((how) => (bump(), how))), skinTool: setTool, skinBrush: setBrush, capePngInfo: () => { const u = capePng(); const i = new Image(); i.src = u; return i.decode().then(() => [i.width, i.height, Math.round(((u.length - 22) * 3) / 4)]) } }
 
   return (
     <div className="skin-page">
@@ -419,7 +557,7 @@ export default function Skin({ toast, onSaved }) {
       <div className="skin-grid">
         {/* 3D */}
         <section className="skin-stage">
-          <SkinViewer canvas={work} capeCanvas={capeWork} cape={capeOn} slim={slim} version={version} overlay={overlay} layer={layer} paint={paintTool} pose={walk ? 'walk' : 'stand'} color={color} eraser={tool === 'eraser'} onStroke={apply} />
+          <SkinViewer canvas={work} capeCanvas={capeWork} cape={capeOn} slim={slim} version={version} overlay={overlay} layer={layer} paint={paintTool} pose={walk ? 'walk' : 'stand'} color={color} eraser={tool === 'eraser'} size={tool === 'fill' || tool === 'picker' ? 1 : brush} onStroke={apply} />
           <div className="skin-stage-bar">
             <div className="seg">
               <button className={!slim ? 'on' : ''} onClick={() => setSlim(false)}>
@@ -481,6 +619,16 @@ export default function Skin({ toast, onSaved }) {
               <button className={`chip ${mirror ? 'on' : ''}`} onClick={() => setMirror((v) => !v)} title="M">
                 {t("Симметрия")}
               </button>
+            </div>
+            <div className="skin-toolrow">
+              <span className="muted">{t("Размер кисти")}</span>
+              <div className="seg">
+                {[1, 3].map((n) => (
+                  <button key={n} className={brush === n ? 'on' : ''} onClick={() => setBrush(n)} title={n === 1 ? '[' : ']'}>
+                    {n}×{n}
+                  </button>
+                ))}
+              </div>
             </div>
             <div className="skin-undo">
               <button className="btn" onClick={undo}>
@@ -561,8 +709,8 @@ export default function Skin({ toast, onSaved }) {
               <canvas
                 ref={capeFlat}
                 className="skin-flat cape"
-                width={CAPE_W * SCALE}
-                height={CAPE_H * SCALE}
+                width={CAPE_W * CK}
+                height={CAPE_H * CK}
                 onPointerDown={(e) => {
                   const r = e.currentTarget.getBoundingClientRect()
                   const p = [Math.floor(((e.clientX - r.left) / r.width) * CAPE_W), Math.floor(((e.clientY - r.top) / r.height) * CAPE_H)]
@@ -572,11 +720,14 @@ export default function Skin({ toast, onSaved }) {
                   apply(p[0], p[1], 'start', 'cape')
                 }}
                 onPointerMove={(e) => {
-                  if (flatDown.current !== 'cape') return
                   const r = e.currentTarget.getBoundingClientRect()
                   const p = [Math.floor(((e.clientX - r.left) / r.width) * CAPE_W), Math.floor(((e.clientY - r.top) / r.height) * CAPE_H)]
-                  if (capeRect(p[0], p[1])) apply(p[0], p[1], 'move', 'cape')
+                  const ok = !!capeRect(p[0], p[1])
+                  setCapeHover((h) => (ok ? (h && h[0] === p[0] && h[1] === p[1] ? h : p) : null))
+                  if (flatDown.current !== 'cape') return
+                  if (ok) apply(p[0], p[1], 'move', 'cape')
                 }}
+                onPointerLeave={() => setCapeHover(null)}
                 onPointerUp={() => {
                   flatDown.current = false
                   apply(0, 0, 'end', 'cape')
@@ -600,10 +751,12 @@ export default function Skin({ toast, onSaved }) {
                 apply(p[0], p[1], 'start')
               }}
               onPointerMove={(e) => {
-                if (!flatDown.current) return
                 const p = flatPos(e)
+                setFlatHover((h) => (h && h[0] === p[0] && h[1] === p[1] ? h : p))
+                if (!flatDown.current) return
                 if (flatValid(p)) apply(p[0], p[1], 'move')
               }}
+              onPointerLeave={() => setFlatHover(null)}
               onPointerUp={() => {
                 flatDown.current = false
                 apply(0, 0, 'end')
