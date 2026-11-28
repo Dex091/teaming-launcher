@@ -13,7 +13,7 @@ import { packStatus, installPack, packProfile, loadPack } from './core/modpack.j
 import { initUpdater } from './core/updater.js'
 import { identityFiles, authStatus, setPassword, logout } from './core/identity.js'
 import { ensureServerEntry } from './core/servers.js'
-import { t, setLang, detectLang, langInfo } from '../shared/i18n/index.js'
+import { t, setLang, detectLang } from '../shared/i18n/index.js'
 
 let win = null
 let game = null
@@ -479,30 +479,6 @@ ipcMain.handle(
   })
 )
 
-/**
- * Язык игры = язык лаунчера, но только когда игрок сменил язык в лаунчере:
- * если потом выберет другой язык в самой игре — не перебиваем его при каждом запуске.
- */
-async function applyGameLang(gameDir, settings) {
-  const lang = settings.lang
-  if (!lang || settings.gameLang === lang) return
-  // у старых игроков с русским ничего не трогаем — просто запоминаем
-  if (settings.gameLang || lang !== 'ru') {
-    const file = path.join(gameDir, 'options.txt')
-    let text = ''
-    try {
-      text = await fsp.readFile(file, 'utf8')
-    } catch (e) {
-      if (e.code !== 'ENOENT') throw e
-    }
-    const line = `lang:${langInfo(lang).game}`
-    text = /^lang:.*$/m.test(text) ? text.replace(/^lang:.*$/m, line) : text + (text && !text.endsWith('\n') ? '\n' : '') + line + '\n'
-    await fsp.mkdir(gameDir, { recursive: true })
-    await fsp.writeFile(file, text)
-  }
-  await saveSettings(dirs, { ...(await loadSettings(dirs)), gameLang: lang })
-}
-
 // Игра
 ipcMain.handle('game:launch', async (_e, { profile, server }) => {
   if (game) return { ok: false, error: t("Игра уже запущена") }
@@ -534,7 +510,6 @@ ipcMain.handle('game:launch', async (_e, { profile, server }) => {
 
     // наш сервер — первым в «Сетевой игре» (серверы игрока остаются)
     await ensureServerEntry(prepared.gameDir, brand.server).catch((e) => logLine(`[TEAMING] servers.dat: ${e.message}\n`))
-    await applyGameLang(prepared.gameDir, settings).catch((e) => logLine(`[TEAMING] options.txt: ${e.message}\n`))
 
     const child = await launchGame({
       dirs,

@@ -8,12 +8,12 @@ import th from './th.js'
 import de from './de.js'
 
 export const LANGS = [
-  { id: 'ru', name: 'Русский', game: 'ru_ru' },
-  { id: 'en', name: 'English', game: 'en_us' },
-  { id: 'tr', name: 'Türkçe', game: 'tr_tr' },
-  { id: 'fa', name: 'فارسی', game: 'fa_ir', rtl: true },
-  { id: 'th', name: 'ไทย', game: 'th_th' },
-  { id: 'de', name: 'Deutsch', game: 'de_de' }
+  { id: 'ru', name: 'Русский' },
+  { id: 'en', name: 'English' },
+  { id: 'tr', name: 'Türkçe' },
+  { id: 'fa', name: 'فارسی', rtl: true },
+  { id: 'th', name: 'ไทย' },
+  { id: 'de', name: 'Deutsch' }
 ]
 const DICTS = { en, tr, fa, th, de }
 
