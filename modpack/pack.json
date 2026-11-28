@@ -6,7 +6,7 @@
   "minecraft": "26.3",
   "loader": "fabric",
   "server": true,
-  "updated": "2026-11-28T14:04:36.562Z",
+  "updated": "2026-11-28T15:32:47.928Z",
   "files": [
     {
       "path": "config/animatica.properties",
