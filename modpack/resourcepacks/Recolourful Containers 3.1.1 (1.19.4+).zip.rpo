@@ -1,0 +1,25 @@
+{
+    HUD: {
+        hotbar: false,
+        hearts: false,
+        foodBar: false,
+        armourBar: false,
+        airBar: false,
+        experienceBar: true
+    },
+    animations: {
+        anvil: true,
+        cartographyTable: true,
+        dispenser: true,
+        dropper: true,
+        enchantingTable: true,
+        enderChest: true,
+        furnaceFire: true,
+        smithingTable: true,
+        stonecutter: true
+    },
+    customSprites: {
+        villagerButtons: true,
+        beaconButtons: true
+    }
+}

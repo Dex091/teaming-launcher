@@ -1,7 +1,7 @@
 {
   "name": "teaming-launcher",
   "productName": "Teaming Launcher",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Лаунчер сообщества Teaming",
   "main": "./out/main/index.js",
   "scripts": {
@@ -10,7 +10,8 @@
     "start": "electron-vite preview",
     "dist": "electron-vite build && electron-builder --win --publish never --config electron-builder.config.cjs",
     "release": "electron-vite build && electron-builder --win --publish always --config electron-builder.config.cjs",
-    "pack": "node scripts/make-pack.mjs modpack"
+    "pack": "node scripts/make-pack.mjs",
+    "pack:publish": "node scripts/make-pack.mjs --publish"
   },
   "dependencies": {
     "adm-zip": "0.5.16",

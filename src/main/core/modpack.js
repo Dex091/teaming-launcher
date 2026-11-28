@@ -56,6 +56,9 @@ function normalize(manifest, base, fallback) {
   const files = (manifest.files || [])
     .map((f) => ({ ...f, path: String(f.path).replace(/\\/g, '/').replace(/^\/+/, '') }))
     .filter((f) => f.path && !f.path.split('/').includes('..') && f.sha1)
+    // тяжёлые файлы лежат ассетами GitHub-релиза (url); для теста адрес можно подменить через TEAMING_PACK_ASSET_BASE
+    .map((f) => (f.url && process.env.TEAMING_PACK_ASSET_BASE ? { ...f, url: process.env.TEAMING_PACK_ASSET_BASE.replace(/\/+$/, '') + '/' + f.url.split('/').pop() } : f))
+    .filter((f) => !f.url || /^https?:\/\//.test(f.url))
   return {
     id: manifest.id || fallback?.id || 'teaming-pack',
     name: manifest.name || fallback?.name || 'Модпак',
@@ -174,12 +177,14 @@ async function installGithub(dirs, pack, { onProgress, onLog }) {
         const userEdited = !isMod && have && have !== f.sha1 && prevFiles.has(f.path) && prevFiles.get(f.path) !== have
         if (have === f.sha1 || haveOff === f.sha1) {
           // уже на месте (или игрок выключил этот мод — оставляем выключенным)
+        } else if (f.once && have) {
+          // стартовые настройки (options.txt): кладём только при первой установке, дальше они игрока
         } else if (userEdited) {
           onLog(`[TEAMING] Оставил твой изменённый файл: ${f.path}\n`)
         } else {
           step(`Модпак · ${done + 1}/${total} · ${f.title || path.basename(f.path)}`)
           if (haveOff) await fsp.rm(dest + '.disabled', { force: true })
-          await download(`${pack.base}/${encPath(f.path)}`, dest, { sha1: f.sha1 })
+          await download(f.url || `${pack.base}/${encPath(f.path)}`, dest, { sha1: f.sha1 })
         }
       } catch (e) {
         failed.push({ entry: f.path, reason: e.message })

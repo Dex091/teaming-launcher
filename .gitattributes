@@ -2,3 +2,5 @@
 *.png binary
 *.ico binary
 
+# файлы модпака хранятся байт в байт: лаунчер сверяет их SHA1
+modpack/** -text

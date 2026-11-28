@@ -1,19 +1,35 @@
-// Собирает список файлов модпака: node scripts/make-pack.mjs [папка=modpack]
-// Кладёшь моды в modpack/mods (и, если нужно, конфиги в modpack/config), запускаешь `npm run pack`,
-// коммитишь и пушишь в GitHub — лаунчеры игроков сами докачают изменения.
+// Сборка модпака из папки modpack-src/ (как папка игры: mods, config, resourcepacks, shaderpacks, options.txt).
+//
+//   npm run pack            — собрать modpack/pack.json (и скопировать конфиги в modpack/)
+//   npm run pack:publish    — то же + загрузить тяжёлые файлы в GitHub-релиз «modpack-files»
+//
+// Мелкие текстовые файлы (конфиги) лежат прямо в репозитории в modpack/<путь>.
+// Тяжёлые (моды .jar, ресурспаки и шейдеры .zip, картинки) — ассетами релиза modpack-files:
+// GitHub не принимает в репозиторий файлы больше 100 МБ, а сотни мегабайт модов раздули бы историю.
+// Имя ассета = sha1 + расширение, поэтому одинаковые файлы не загружаются дважды.
 import fs from 'node:fs'
 import path from 'node:path'
 import crypto from 'node:crypto'
+import { execFileSync } from 'node:child_process'
 import AdmZip from 'adm-zip'
 
-const dir = path.resolve(process.argv[2] || 'modpack')
-const manifestPath = path.join(dir, 'pack.json')
-const manifest = JSON.parse(fs.readFileSync(manifestPath, 'utf8'))
-const SKIP = new Set(['pack.json', 'README.md', '.gitkeep', '.DS_Store', 'Thumbs.db'])
+const root = path.resolve(import.meta.dirname, '..')
+const SRC = path.join(root, 'modpack-src')
+const OUT = path.join(root, 'modpack')
+const brand = JSON.parse(fs.readFileSync(path.join(root, 'brand.config.json'), 'utf8'))
+const { owner, repo } = brand.github || {}
+const TAG = 'modpack-files'
+const publish = process.argv.includes('--publish')
+
+// файлы, которые пишутся только если их ещё нет: это стартовые настройки игрока, дальше они его
+const ONCE = new Set(['options.txt'])
+const SKIP = /(^|\/)(\.DS_Store|Thumbs\.db|desktop\.ini)$/i
+const isAsset = (rel, size) => /\.(jar|zip|png|jpg|ogg|mp3)$/i.test(rel) || size > 512 * 1024
+
+const meta = JSON.parse(fs.readFileSync(path.join(OUT, 'pack.json'), 'utf8'))
 
 function walk(d, out = []) {
   for (const e of fs.readdirSync(d, { withFileTypes: true })) {
-    if (SKIP.has(e.name) || e.name.startsWith('.')) continue
     const p = path.join(d, e.name)
     if (e.isDirectory()) walk(p, out)
     else out.push(p)
@@ -21,46 +37,78 @@ function walk(d, out = []) {
   return out
 }
 
-/** Название и версия мода из самого .jar (Fabric / Quilt / Forge / NeoForge). */
-function modInfo(file) {
+/** Название и версия мода из самого .jar. */
+function modInfo(buf) {
   try {
-    const zip = new AdmZip(file)
-    const json = (n) => {
-      const e = zip.getEntry(n)
-      return e ? JSON.parse(zip.readAsText(e).replace(/^﻿/, '')) : null
-    }
-    const fabric = json('fabric.mod.json')
-    if (fabric) return { title: fabric.name || fabric.id, version: fabric.version, modId: fabric.id }
-    const quilt = json('quilt.mod.json')?.quilt_loader
-    if (quilt) return { title: quilt.metadata?.name || quilt.id, version: quilt.version, modId: quilt.id }
-    for (const n of ['META-INF/neoforge.mods.toml', 'META-INF/mods.toml']) {
-      const e = zip.getEntry(n)
-      if (!e) continue
-      const t = zip.readAsText(e)
-      const get = (k) => new RegExp(`^\\s*${k}\\s*=\\s*"([^"]*)"`, 'm').exec(t)?.[1]
-      return { title: get('displayName') || get('modId'), version: get('version'), modId: get('modId') }
+    const zip = new AdmZip(buf)
+    const e = zip.getEntry('fabric.mod.json')
+    if (e) {
+      const j = JSON.parse(zip.readAsText(e).replace(/^﻿/, '').replace(/[\u0000-\u001f]+/g, ' '))
+      return { title: j.name || j.id, version: String(j.version || '').includes('${') ? undefined : j.version, env: j.environment || '*' }
     }
   } catch {}
   return {}
 }
 
-const files = walk(dir)
-  .map((abs) => {
-    const rel = path.relative(dir, abs).split(path.sep).join('/')
-    const buf = fs.readFileSync(abs)
-    const f = { path: rel, sha1: crypto.createHash('sha1').update(buf).digest('hex'), size: buf.length }
-    if (/^mods\/[^/]+\.jar$/i.test(rel)) {
-      const info = modInfo(abs)
-      if (info.title) f.title = info.title
-      if (info.version && !String(info.version).includes('${')) f.version = info.version
-    }
-    if (buf.length > 95 * 1024 * 1024) console.warn(`! ${rel} больше 95 МБ — GitHub не примет такой файл`)
-    return f
-  })
-  .sort((a, b) => a.path.localeCompare(b.path))
+if (!fs.existsSync(SRC)) {
+  console.error('Нет папки modpack-src/ — положи туда mods, config, resourcepacks, shaderpacks, options.txt')
+  process.exit(1)
+}
 
-manifest.files = files
-manifest.updated = new Date().toISOString()
-fs.writeFileSync(manifestPath, JSON.stringify(manifest, null, 2) + '\n')
-console.log(`pack.json: ${files.length} файлов (${files.filter((f) => f.path.startsWith('mods/')).length} модов)`)
-for (const f of files) console.log(`  ${f.path}${f.title ? `  — ${f.title} ${f.version || ''}` : ''}`)
+// старые копии конфигов в modpack/ убираем — их место займут текущие
+for (const d of fs.readdirSync(OUT, { withFileTypes: true })) if (d.name !== 'pack.json') fs.rmSync(path.join(OUT, d.name), { recursive: true, force: true })
+
+const files = []
+const assets = []
+for (const abs of walk(SRC)) {
+  const rel = path.relative(SRC, abs).split(path.sep).join('/')
+  if (SKIP.test(rel)) continue
+  const buf = fs.readFileSync(abs)
+  const sha1 = crypto.createHash('sha1').update(buf).digest('hex')
+  const f = { path: rel, sha1, size: buf.length }
+  if (/^mods\/[^/]+\.jar$/i.test(rel)) Object.assign(f, modInfo(buf))
+  if (ONCE.has(rel)) f.once = true
+  if (isAsset(rel, buf.length)) {
+    const name = sha1.slice(0, 20) + path.extname(rel).toLowerCase()
+    f.url = `https://github.com/${owner}/${repo}/releases/download/${TAG}/${name}`
+    assets.push({ name, abs })
+  } else {
+    fs.mkdirSync(path.dirname(path.join(OUT, rel)), { recursive: true })
+    fs.copyFileSync(abs, path.join(OUT, rel))
+  }
+  files.push(f)
+}
+files.sort((a, b) => a.path.localeCompare(b.path))
+delete meta.files
+fs.writeFileSync(path.join(OUT, 'pack.json'), JSON.stringify({ ...meta, updated: new Date().toISOString(), files }, null, 2) + '\n')
+
+const mb = (n) => (n / 1048576).toFixed(1) + ' МБ'
+const total = files.reduce((s, f) => s + f.size, 0)
+console.log(`pack.json: ${files.length} файлов, ${mb(total)} — модов ${files.filter((f) => f.path.startsWith('mods/')).length}, ассетов релиза ${assets.length}`)
+
+if (publish) {
+  // загрузить в релиз то, чего там ещё нет
+  const gh = (...a) => execFileSync('gh', a, { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] })
+  try {
+    gh('release', 'view', TAG, '--repo', `${owner}/${repo}`)
+  } catch {
+    gh('release', 'create', TAG, '--repo', `${owner}/${repo}`, '--prerelease', '--title', 'Файлы модпака', '--notes', 'Моды, ресурспаки и шейдеры для «Нашего модпака». Лаунчер качает их сам — вручную скачивать не нужно.')
+  }
+  const have = new Set(JSON.parse(gh('release', 'view', TAG, '--repo', `${owner}/${repo}`, '--json', 'assets')).assets.map((a) => a.name))
+  const todo = [...new Map(assets.filter((a) => !have.has(a.name)).map((a) => [a.name, a])).values()]
+  console.log(`в релизе уже ${have.size}, загружаю ${todo.length}`)
+  const tmp = fs.mkdtempSync(path.join(root, 'out', 'pack-upload-'))
+  try {
+    for (let i = 0; i < todo.length; i += 10) {
+      const batch = todo.slice(i, i + 10).map((a) => {
+        const p = path.join(tmp, a.name)
+        fs.copyFileSync(a.abs, p)
+        return p
+      })
+      gh('release', 'upload', TAG, '--repo', `${owner}/${repo}`, ...batch)
+      console.log(`  загружено ${Math.min(i + 10, todo.length)}/${todo.length}`)
+    }
+  } finally {
+    fs.rmSync(tmp, { recursive: true, force: true })
+  }
+}
