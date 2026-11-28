@@ -493,3 +493,19 @@ input { font: inherit; color: inherit; }
 .skin-color-mini { position: relative; width: 26px; height: 26px; border-radius: 8px; cursor: pointer; box-shadow: inset 0 0 0 2px rgba(255, 255, 255, 0.25); }
 .skin-color-mini input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
 .skin-flat.cape { aspect-ratio: 2 / 1; }
+
+/* вход на сервер по паролю */
+.auth-card { grid-column: 1 / -1; }
+.auth-state { display: flex; gap: 12px; align-items: flex-start; margin: 4px 0 12px; }
+.auth-dot { width: 10px; height: 10px; border-radius: 50%; margin-top: 5px; flex-shrink: 0; background: #8a8a99; box-shadow: 0 0 0 4px rgba(138, 138, 153, 0.15); }
+.auth-dot.ok { background: #3cbe78; box-shadow: 0 0 0 4px rgba(60, 190, 120, 0.18); }
+.auth-dot.warn { background: #ff9a3d; box-shadow: 0 0 0 4px rgba(255, 154, 61, 0.2); }
+.auth-form { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; align-items: center; }
+.auth-form .input[readonly] { opacity: 0.6; }
+.auth-form .auth-actions, .auth-form .row-hint { grid-column: 1 / -1; }
+.auth-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+.btn.primary { background: var(--grad-warm); color: #fff; }
+.btn.primary:disabled { opacity: 0.45; filter: saturate(0.4); }
+.auth-msg { margin-top: 10px; font-size: 12.5px; }
+.auth-msg.ok { color: #7fe0a8; }
+.auth-msg.error { color: #ff8a7a; }

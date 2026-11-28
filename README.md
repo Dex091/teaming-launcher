@@ -76,7 +76,7 @@ modpack/
 
 ## Защита сервера (Teaming Guard)
 
-Мод `teaming-guard` (исходники — `guard-mod/`, готовый jar — `server/teaming-guard-1.2.1.jar`) стоит
+Мод `teaming-guard` (исходники — `guard-mod/`, готовый jar — `server/teaming-guard-1.3.0.jar`) стоит
 и в модпаке, и на сервере. При входе сервер спрашивает клиента и **не пускает**, если:
 
 - у игрока нет нашего мода или вход не подписан ключом Teaming Launcher → «Вход только через Teaming Launcher»;
@@ -92,7 +92,7 @@ modpack/
 
 **Установка на сервер (Fabric 26.3):**
 
-1. Положи в `mods/` сервера `server/teaming-guard-1.2.1.jar` и Fabric API.
+1. Положи в `mods/` сервера `server/teaming-guard-1.3.0.jar` и Fabric API.
 2. В `server.properties`: `online-mode=false`.
 3. Запусти сервер один раз — появится `config/teaming-guard.json`. Впиши адрес `pack.json`:
    ```json

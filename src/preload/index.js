@@ -16,6 +16,11 @@ contextBridge.exposeInMainWorld('teaming', {
   },
   brand: () => ipcRenderer.invoke('brand:get'),
   skinHead: (name) => ipcRenderer.invoke('skin:head', name),
+  auth: {
+    status: () => ipcRenderer.invoke('auth:status'),
+    setPassword: (password) => ipcRenderer.invoke('auth:setPassword', { password }),
+    logout: () => ipcRenderer.invoke('auth:logout')
+  },
   skin: {
     get: () => ipcRenderer.invoke('skin:get'),
     save: (png, slim, cape) => ipcRenderer.invoke('skin:save', { png, slim, cape }),

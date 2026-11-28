@@ -11,7 +11,7 @@ import { loaderSupport, prepareProfile, instanceDir } from './core/loaders.js'
 import { searchMods, installMod, listMods, removeMod, toggleMod } from './core/mods.js'
 import { packStatus, installPack, packProfile, loadPack } from './core/modpack.js'
 import { initUpdater } from './core/updater.js'
-import { ensureIdentity } from './core/identity.js'
+import { ensureIdentity, identityFiles, authStatus, setPassword, logout } from './core/identity.js'
 import { ensureServerEntry } from './core/servers.js'
 
 let win = null
@@ -262,6 +262,32 @@ ipcMain.handle('skin:head', async (_e, name) => {
     return null
   }
 })
+/** Ключ входа для игры: по паролю или ключ этого компьютера; плюс прежний ключ — для перепривязки ника. */
+function keyArgs(nick) {
+  const st = authStatus(dirs, nick)
+  if (st.mode === 'password' && st.needPassword) return []
+  const key = st.mode === 'password' ? identityFiles(dirs).key : ensureIdentity(dirs).file
+  const prev = identityFiles(dirs).prev
+  return [`-Dteaming.key=${key}`, ...(prev ? [`-Dteaming.prevKey=${prev}`] : [])]
+}
+
+// Вход на сервер: пароль превращается в ключ прямо здесь и нигде не сохраняется
+ipcMain.handle('auth:status', async () => authStatus(dirs, (await loadSettings(dirs)).username))
+ipcMain.handle('auth:setPassword', async (_e, { password }) => {
+  try {
+    const nick = (await loadSettings(dirs)).username
+    if (!/^[A-Za-z0-9_]{3,16}$/.test(nick || '')) throw new Error('Сначала введи ник слева внизу')
+    setPassword(dirs, nick, password)
+    return { ok: true, ...authStatus(dirs, nick) }
+  } catch (e) {
+    return { ok: false, error: e.message }
+  }
+})
+ipcMain.handle('auth:logout', async () => {
+  logout(dirs)
+  return authStatus(dirs, (await loadSettings(dirs)).username)
+})
+
 /** Свой скин из редактора — мод Teaming Guard отправит его серверу, а тот разошлёт всем. */
 async function skinArgs() {
   const png = path.join(dirs.root, 'skins', 'skin.png')
@@ -403,6 +429,12 @@ ipcMain.handle('game:launch', async (_e, { profile, server }) => {
   send('game:state', { state: 'preparing' })
   try {
     let prepared
+    if (profile?.pack || server) {
+      // вход по паролю включён, а ключа для этого ника на компьютере нет — без пароля сервер не пустит
+      const st = authStatus(dirs, settings.username)
+      if (st.mode === 'password' && st.needPassword)
+        throw new Error(`Для ника ${settings.username} нужен пароль: Настройки → «Вход на сервер»`)
+    }
     if (profile?.pack) {
       await refreshPack()
       if (!pack) throw new Error('Не удалось получить модпак — проверь интернет')
@@ -429,7 +461,7 @@ ipcMain.handle('game:launch', async (_e, { profile, server }) => {
       server,
       onProgress,
       onLog: logLine,
-      extraJvm: [`-Dteaming.launcher=${app.getVersion()}`, `-Dteaming.key=${ensureIdentity(dirs).file}`, ...(await skinArgs())]
+      extraJvm: [`-Dteaming.launcher=${app.getVersion()}`, ...keyArgs(settings.username), ...(await skinArgs())]
     })
     game = child
     send('game:state', { state: 'running', pid: child.pid })

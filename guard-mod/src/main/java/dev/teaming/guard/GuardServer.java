@@ -84,6 +84,7 @@ public final class GuardServer implements DedicatedServerModInitializer {
 		String msgNoLauncher = "Вход на сервер Teaming — только через Teaming Launcher.\nСкачай его и выбери «Наш модпак».";
 		String msgBadKey = "Не удалось проверить вход. Перезапусти игру из Teaming Launcher.";
 		String msgNameTaken = "Ник «%s» уже привязан к другому игроку.\nЕсли это твой ник — напиши администрации.";
+		String msgNameTakenPassword = "Ник «%s» уже занят.\nЕсли это твой ник — введи пароль в лаунчере:\nНастройки → «Вход на сервер».";
 		String msgExtraMods = "На сервере можно играть только со сборкой Teaming.\nЛишние моды: %s\nЗапусти игру из лаунчера — он уберёт их сам.";
 	}
 
@@ -206,6 +207,13 @@ public final class GuardServer implements DedicatedServerModInitializer {
 				if (validImage(png, 0, 0)) capePng = png;
 			}
 			Skin skin = skinPng.length > 0 || capePng.length > 0 ? new Skin(slim, skinPng, capePng) : null;
+			// подтверждение смены ключа: подпись прежним ключом (игрок включил вход по паролю)
+			byte[] prevPub = new byte[0];
+			byte[] prevSig = new byte[0];
+			if (protocol >= 4 && buf.readBoolean()) {
+				prevPub = buf.readByteArray(512);
+				prevSig = buf.readByteArray(512);
+			}
 
 			if (cfg.requireLauncher && (protocol < Guard.MIN_PROTOCOL || protocol > Guard.PROTOCOL || launcher.isEmpty() || pub.length == 0)) {
 				LOG.info("{}: вход не из лаунчера (protocol={}, launcher='{}')", name, protocol, launcher);
@@ -228,8 +236,21 @@ public final class GuardServer implements DedicatedServerModInitializer {
 						savePlayers();
 						LOG.info("{}: ник привязан к ключу лаунчера", name);
 					} else if (!pubB64.equals(bound.getAsJsonObject().get("key").getAsString())) {
-						LOG.info("{}: ник привязан к другому ключу — не пускаю", name);
-						return String.format(cfg.msgNameTaken, name);
+						String boundKey = bound.getAsJsonObject().get("key").getAsString();
+						boolean confirmed = prevPub.length > 0 && boundKey.equals(Base64.getEncoder().encodeToString(prevPub))
+								&& verify(prevPub, prevSig, Guard.rebindPayload(protocol, nonce, name, pub));
+						if (!confirmed) {
+							LOG.info("{}: ник привязан к другому ключу — не пускаю", name);
+							return String.format(protocol >= 4 ? cfg.msgNameTakenPassword : cfg.msgNameTaken, name);
+						}
+						// прежний владелец ника сам подтвердил переезд на новый ключ — перепривязываем
+						JsonObject o = new JsonObject();
+						o.addProperty("key", pubB64);
+						o.addProperty("bound", Instant.now().toString());
+						o.addProperty("previous", boundKey);
+						players.add(key, o);
+						savePlayers();
+						LOG.info("{}: ник перепривязан к новому ключу (подтверждено прежним ключом)", name);
 					}
 				}
 			}

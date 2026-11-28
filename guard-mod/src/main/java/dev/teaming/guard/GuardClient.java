@@ -67,6 +67,13 @@ public final class GuardClient implements ClientModInitializer {
 			byte[] cape = readFile("teaming.cape");
 			out.writeBoolean(cape != null);
 			if (cape != null) out.writeByteArray(cape);
+			// прежний ключ этого компьютера (-Dteaming.prevKey): подтверждает серверу, что ник переезжает на новый ключ (пароль)
+			byte[][] prev = readKey("teaming.prevKey");
+			if (prev != null && key != null && !java.util.Arrays.equals(prev[1], key[1])) {
+				out.writeBoolean(true);
+				out.writeByteArray(prev[1]);
+				out.writeByteArray(sign(prev[0], Guard.rebindPayload(Guard.PROTOCOL, nonce, name, key[1])));
+			} else out.writeBoolean(false);
 			return CompletableFuture.completedFuture(out);
 		});
 	}
@@ -88,7 +95,11 @@ public final class GuardClient implements ClientModInitializer {
 
 	/** [приватный PKCS8, публичный X509] из файла, путь к которому передал лаунчер (-Dteaming.key). */
 	private static byte[][] readKey() {
-		String p = System.getProperty("teaming.key");
+		return readKey("teaming.key");
+	}
+
+	private static byte[][] readKey(String prop) {
+		String p = System.getProperty(prop);
 		if (p == null || p.isBlank()) return null;
 		try {
 			List<String> lines = Files.readAllLines(Path.of(p));
