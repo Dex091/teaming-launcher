@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import Odometer from '../fx/Odometer.jsx'
 import { Motd } from '../motd.jsx'
 import { Refresh } from '../icons.jsx'
@@ -38,7 +38,18 @@ export default function ServerPanel({ server, busy, onPlay }) {
     return () => clearInterval(t)
   }, [server.address, server.port])
 
+  const [showList, setShowList] = useState(false)
+  const wrap = useRef(null)
+  useEffect(() => {
+    if (!showList) return
+    const close = (e) => !wrap.current?.contains(e.target) && setShowList(false)
+    document.addEventListener('mousedown', close)
+    return () => document.removeEventListener('mousedown', close)
+  }, [showList])
+
   const online = st?.ok
+  // сервер отдаёт до 12 случайных игроков; ники с § — это не игроки, а текст
+  const sample = (st?.players?.sample || []).filter((p) => p.name && !p.name.includes('§'))
   const fill = online && st.players.max ? Math.min(1, st.players.online / st.players.max) : 0
 
   return (
@@ -60,8 +71,23 @@ export default function ServerPanel({ server, busy, onPlay }) {
         <span className={`srv-led ${online ? 'on' : st ? 'off' : ''}`} />
       </div>
 
-      <div className="srv-count">
-        <Odometer value={online ? st.players.online : null} />
+      <div className="srv-count-wrap" ref={wrap}>
+        <button className="srv-count" onClick={() => setShowList((v) => !v)} disabled={!online} title={t("Кто на сервере")}>
+          <Odometer value={online ? st.players.online : null} />
+        </button>
+        {showList && online && (
+          <div className="srv-players">
+            {sample.map((p) => (
+              <div key={p.id || p.name} className="srv-player">
+                <img src={`https://mc-heads.net/avatar/${encodeURIComponent(p.name)}/16`} alt="" />
+                {p.name}
+              </div>
+            ))}
+            {!st.players.online && <div className="muted">{t("Сейчас никого нет")}</div>}
+            {st.players.online > 0 && !sample.length && <div className="muted">{t("Сервер не показывает список")}</div>}
+            {sample.length > 0 && st.players.online > sample.length && <div className="muted">{t("и ещё {0}", [st.players.online - sample.length])}</div>}
+          </div>
+        )}
       </div>
       <div className="srv-count-label">
         <span>{t("игроков онлайн")}</span>

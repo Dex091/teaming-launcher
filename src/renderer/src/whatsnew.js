@@ -10,6 +10,11 @@ import { getLang } from '../../shared/i18n/index.js'
  */
 export const WHATS_NEW = [
   {
+    v: '0.1.19',
+    date: '2026-11-30',
+    items: [{ icon: '👥', ru: 'Нажмите на число игроков онлайн — откроется список тех, кто сейчас на сервере.', en: 'Click the online player count to see who is on the server right now.' }]
+  },
+  {
     v: '0.1.18',
     date: '2026-11-30',
     items: [

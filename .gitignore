@@ -18,3 +18,4 @@ RELEASE-NEXT.md
 
 # личные настройки Claude Code (плагины) — не в репозиторий
 .claude/settings.local.json
+graphify-out/
