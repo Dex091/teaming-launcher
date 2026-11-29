@@ -25,3 +25,5 @@ dependencies {
 	testRuntimeOnly "org.junit.platform:junit-platform-launcher"
 }
 test { useJUnitPlatform() }
+
+tasks.named('runServer') { standardInput = System.in } // для проверки командами из консоли

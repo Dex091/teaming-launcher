@@ -121,6 +121,12 @@ public final class GuardServer implements DedicatedServerModInitializer {
 					c.getSource().sendSuccess(() -> Component.literal("Teaming Guard: настройки перечитаны, разрешено файлов: " + allowed.size() + " (" + allowedFrom + ")"), true);
 					return 1;
 				}))
+				.then(Commands.literal("orecheck").executes(c -> {
+					var src = c.getSource();
+					int[] r = OreHider.check(src.getLevel(), net.minecraft.core.BlockPos.containing(src.getPosition()));
+					src.sendSuccess(() -> Component.literal("Анти-X-ray " + (OreHider.enabled ? "включён" : "выключен") + ": чанков " + r[0] + ", руды в мире " + r[1] + ", уходит игрокам " + r[2]), false);
+					return 1;
+				}))
 				.then(Commands.literal("unbind").then(Commands.argument("name", StringArgumentType.word()).executes(c -> {
 					String name = StringArgumentType.getString(c, "name").toLowerCase(Locale.ROOT);
 					boolean had;
@@ -329,6 +335,7 @@ public final class GuardServer implements DedicatedServerModInitializer {
 		try {
 			Files.createDirectories(dir);
 			if (Files.exists(configFile)) config = GSON.fromJson(Files.readString(configFile), Config.class);
+			OreHider.enabled = config.anticheat.hideOres;
 			Files.writeString(configFile, GSON.toJson(config)); // дописывает новые поля со значениями по умолчанию
 		} catch (Exception e) {
 			LOG.error("Не читается {}: {}", configFile, e.toString());

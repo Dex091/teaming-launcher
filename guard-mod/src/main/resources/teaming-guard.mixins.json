@@ -3,5 +3,6 @@
   "package": "dev.teaming.guard.mixin",
   "compatibilityLevel": "JAVA_21",
   "client": ["PlayerInfoMixin", "ScissorClampMixin"],
+  "server": ["ChunkPacketMixin", "BlockUpdateMixin"],
   "injectors": { "defaultRequire": 1 }
 }
