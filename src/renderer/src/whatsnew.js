@@ -6,9 +6,10 @@ import { getLang } from '../../shared/i18n/index.js'
  * Как добавить версию: новая запись — В НАЧАЛО списка.
  *  • крупное обновление: { v, date, items: [{ icon, ru, en }, …] } — пункты коротко, по-человечески;
  *  • мелкое (правки, ошибки): { v, date, minor: true } — покажется одной строкой «Исправили ошибки и улучшили работу».
- * Текст: ru и en обязательно; для других языков можно добавить tr / fa / th / de, иначе покажется en.
+ * Текст: только ru и en — на остальных языках интерфейса окно показывается на английском.
  */
 export const WHATS_NEW = [
+  { v: '0.1.17', date: '2026-11-29', minor: true },
   {
     v: '0.1.16',
     date: '2026-11-29',
@@ -86,5 +87,5 @@ export function newSince(seen, current) {
   return WHATS_NEW.filter((e) => cmpVer(e.v, seen) > 0 && cmpVer(e.v, current) <= 0)
 }
 
-/** Текст пункта на языке лаунчера (нет перевода — английский, потом русский). */
-export const itemText = (it) => it[getLang()] || it.en || it.ru
+/** Текст пункта: русский — для русского интерфейса, для всех остальных — английский. */
+export const itemText = (it) => (getLang() === 'ru' ? it.ru : it.en) || it.ru
