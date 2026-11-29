@@ -641,3 +641,6 @@ input { font: inherit; color: inherit; }
 :root[data-theme='gold'] .tg-word { filter: drop-shadow(0 0 18px rgba(217, 170, 79, 0.35)); }
 /* северное сияние — над фоном из точек, под снегом и панелями */
 .aurora { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none; filter: blur(7px) saturate(120%); opacity: 0.75; mix-blend-mode: screen; }
+
+/* новогодняя сцена: звери над нижней панелью и Дед Мороз в небе — над содержимым, под панелью и меню */
+.winter { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 3; pointer-events: none; }

@@ -70,6 +70,7 @@ function createWindow() {
   else win.loadFile(path.join(__dirname, '../renderer/index.html'))
   if (process.env.TEAMING_SNAP) win.webContents.once('did-finish-load', () => snapshots(process.env.TEAMING_SNAP))
   if (process.env.TEAMING_TEST_LAUNCH) win.webContents.once('did-finish-load', testLaunch)
+  if (process.env.TEAMING_WINTER_TEST) win.webContents.once('did-finish-load', () => winterTest(process.env.TEAMING_WINTER_TEST))
   if (process.env.TEAMING_PAINT_TEST) win.webContents.once('did-finish-load', () => paintTest(process.env.TEAMING_PAINT_TEST))
   if (process.env.TEAMING_PERF) win.webContents.once('did-finish-load', perfTest)
   if (process.env.TEAMING_FADE) win.webContents.once('did-finish-load', fadeTest)
@@ -156,6 +157,30 @@ async function testLaunch() {
   await new Promise((r) => setTimeout(r, 1500))
   if (out) await fsp.writeFile(out + '.log', log.join(''))
   app.exit(0)
+}
+
+/**
+ * Отладка: TEAMING_WINTER_TEST=<папка> — кадры новогодней сцены в заданные моменты.
+ * TEAMING_WINTER_SHOTS="bottom:rabbit:0.5,1.2,3 sky:sleigh:2,5" — какие сценки и секунды снять.
+ */
+async function winterTest(dir) {
+  const pause = (ms) => new Promise((r) => setTimeout(r, ms))
+  const js = (code) => win.webContents.executeJavaScript(code).catch((e) => String(e))
+  await fsp.mkdir(dir, { recursive: true })
+  await pause(5000)
+  const log = []
+  for (const spec of (process.env.TEAMING_WINTER_SHOTS || 'bottom:rabbit:0.3,1,2.2,3.4,4.4,5.8,6.4').split(' ')) {
+    const [kind, name, times] = spec.split(':')
+    for (const tt of times.split(',')) {
+      const r = await js(`window.__debug.winter.seek(${JSON.stringify(kind)}, ${JSON.stringify(name)}, ${tt})`)
+      await pause(150)
+      const img = (await win.webContents.capturePage()).crop({ x: 0, y: 0, width: 1280, height: 760 })
+      await fsp.writeFile(path.join(dir, `${name}-${tt}.png`), img.toPNG())
+      log.push(`${name} ${tt}: actors ${r}`)
+    }
+  }
+  await fsp.writeFile(path.join(dir, 'winter.txt'), log.join('\n'))
+  app.quit()
 }
 
 /**

@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import DotField from './fx/DotField.jsx'
 import Snow from './fx/Snow.jsx'
 import Aurora from './fx/Aurora.jsx'
+import WinterScene from './fx/WinterScene.jsx'
 import Garland from './fx/Garland.jsx'
 import { applyTheme, savedTheme } from './theme.js'
 import { setFxPaused } from './fx/frameGate.js'
@@ -156,6 +157,7 @@ export default function App() {
       {theme === 'newyear' && <Aurora />}
       {theme === 'newyear' && <Snow />}
       {theme === 'newyear' && settings && brand && <Garland />}
+      {theme === 'newyear' && settings && brand && <WinterScene active={page === 'home'} />}
       {!settings || !brand ? (
         <div className="boot label">{t("teaming / загрузка")}</div>
       ) : (
