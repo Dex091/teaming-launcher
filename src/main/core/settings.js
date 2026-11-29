@@ -7,7 +7,8 @@ const totalMb = Math.floor(os.totalmem() / 1024 / 1024)
 export const DEFAULTS = {
   username: '', // ник игрок вводит сам при первом запуске
   version: null,
-  ramMax: Math.min(4096, Math.max(2048, Math.floor(totalMb / 4 / 512) * 512)),
+  // сборке с 200 модами и шейдерами 4 ГБ мало: при 16 ГБ и больше — 6 ГБ
+  ramMax: totalMb >= 15000 ? 6144 : Math.min(4096, Math.max(2048, Math.floor(totalMb / 4 / 512) * 512)),
   ramMin: 1024,
   width: 1280,
   height: 720,
@@ -33,9 +34,11 @@ export async function loadSettings(dirs) {
   }
   const s = { ...DEFAULTS, ...saved }
   // один раз переключаем уже установленные лаунчеры на нашу сборку — дальше игрок выбирает сам
-  if (!saved.packDefault) {
-    s.loader = 'pack'
-    s.packDefault = true
+  // и один раз поднимаем память с прежних 4 ГБ по умолчанию (своё значение игрока не трогаем)
+  if (!saved.packDefault || !saved.ramBumped) {
+    if (!saved.packDefault) s.loader = 'pack'
+    if (!saved.ramBumped && saved.ramMax === 4096) s.ramMax = DEFAULTS.ramMax
+    s.packDefault = s.ramBumped = true
     await fsp.writeFile(file(dirs), JSON.stringify(s, null, 2)).catch(() => {})
   }
   return s
@@ -43,7 +46,7 @@ export async function loadSettings(dirs) {
 
 export async function saveSettings(dirs, s) {
   await fsp.mkdir(dirs.root, { recursive: true })
-  const clean = { ...DEFAULTS, packDefault: true, ...s }
+  const clean = { ...DEFAULTS, packDefault: true, ramBumped: true, ...s }
   await fsp.writeFile(file(dirs), JSON.stringify(clean, null, 2))
   return clean
 }

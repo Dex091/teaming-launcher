@@ -318,5 +318,11 @@ export default {
   "Что нового": "Yenilikler",
   "Версия {0}": "Sürüm {0}",
   "Исправили ошибки и улучшили работу": "Hata düzeltmeleri ve iyileştirmeler",
-  "Понятно": "Anladım"
+  "Понятно": "Anladım",
+  "Игре не хватило памяти — прибавь «Оперативную память» в настройках": "Oyunun belleği yetmedi — Ayarlar’da “Bellek (RAM)” değerini artır",
+  "Вылет Java или драйвера видеокарты — попробуй обновить драйвер видеокарты": "Java veya ekran kartı sürücüsü çöktü — ekran kartı sürücünü güncellemeyi dene",
+  "Игра вылетела: {0}": "Oyun çöktü: {0}",
+  "Открыть отчёт": "Raporu aç",
+  "Скопировать отчёт": "Raporu kopyala",
+  "Отчёт скопирован — отправь его админу": "Rapor kopyalandı — bir yöneticiye gönder"
 }

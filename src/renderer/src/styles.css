@@ -661,3 +661,4 @@ input { font: inherit; color: inherit; }
 .wn-ico { flex-shrink: 0; width: 22px; text-align: center; }
 .wn-minor { background: transparent; }
 .wn-ok { margin-top: 16px; height: 46px; }
+.toast-actions { display: flex; gap: 8px; margin-top: 10px; }

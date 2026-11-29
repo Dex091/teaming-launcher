@@ -318,5 +318,11 @@ export default {
   "Что нового": "What’s new",
   "Версия {0}": "Version {0}",
   "Исправили ошибки и улучшили работу": "Bug fixes and improvements",
-  "Понятно": "Got it"
+  "Понятно": "Got it",
+  "Игре не хватило памяти — прибавь «Оперативную память» в настройках": "The game ran out of memory — raise “Memory (RAM)” in Settings",
+  "Вылет Java или драйвера видеокарты — попробуй обновить драйвер видеокарты": "Java or graphics driver crash — try updating your graphics driver",
+  "Игра вылетела: {0}": "The game crashed: {0}",
+  "Открыть отчёт": "Open report",
+  "Скопировать отчёт": "Copy report",
+  "Отчёт скопирован — отправь его админу": "Report copied — send it to an admin"
 }

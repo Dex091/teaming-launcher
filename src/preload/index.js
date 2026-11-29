@@ -30,6 +30,7 @@ contextBridge.exposeInMainWorld('teaming', {
   loaders: () => ipcRenderer.invoke('loaders:support'),
   ping: (address, port) => ipcRenderer.invoke('server:ping', { address, port }),
   openFolder: (sub) => ipcRenderer.invoke('open:folder', sub),
+  crash: { open: () => ipcRenderer.invoke('crash:open'), copy: () => ipcRenderer.invoke('crash:copy') },
   openInstance: (profile, sub) => ipcRenderer.invoke('open:instance', { profile, sub }),
   openLink: (url) => ipcRenderer.invoke('open:link', url),
   mods: {

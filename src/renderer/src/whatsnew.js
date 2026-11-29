@@ -9,6 +9,14 @@ import { getLang } from '../../shared/i18n/index.js'
  * Текст: только ru и en — на остальных языках интерфейса окно показывается на английском.
  */
 export const WHATS_NEW = [
+  {
+    v: '0.1.18',
+    date: '2026-11-30',
+    items: [
+      { icon: '🧯', ru: 'Если игра вылетела, лаунчер сам находит отчёт и коротко объясняет причину. Отчёт можно открыть или скопировать одной кнопкой — и отправить админу.', en: 'If the game crashes, the launcher finds the crash report and explains the cause in short. Open or copy the report with one button and send it to an admin.' },
+      { icon: '🧠', ru: 'Сборке по умолчанию выделяется 6 ГБ памяти на компьютерах с 16 ГБ и больше — меньше вылетов посреди игры.', en: 'The modpack now gets 6 GB of memory by default on computers with 16 GB or more — fewer crashes mid-game.' }
+    ]
+  },
   { v: '0.1.17', date: '2026-11-29', minor: true },
   {
     v: '0.1.16',

@@ -41,11 +41,21 @@ export default function App() {
   const saveTimer = useRef(null)
   const prevState = useRef('idle')
 
-  const showToast = (kind, text) => {
+  const showToast = (kind, text, actions, ms = 6000) => {
     const id = Date.now()
-    setToast({ kind, text, id })
-    setTimeout(() => setToast((t) => (t?.id === id ? null : t)), 6000)
+    setToast({ kind, text, id, actions })
+    setTimeout(() => setToast((t) => (t?.id === id ? null : t)), ms)
   }
+  const CRASH = {
+    memory: () => t("Игре не хватило памяти — прибавь «Оперативную память» в настройках"),
+    native: () => t("Вылет Java или драйвера видеокарты — попробуй обновить драйвер видеокарты"),
+    crash: (c) => t("Игра вылетела: {0}", [c.cause || '?'])
+  }
+  const crashToast = (c) =>
+    showToast('error', CRASH[c.kind](c), [
+      [t("Открыть отчёт"), () => api.crash.open()],
+      [t("Скопировать отчёт"), () => api.crash.copy().then((ok) => ok && showToast('ok', t("Отчёт скопирован — отправь его админу")))]
+    ], 20000)
 
   const fireFlash = () => {
     setFlash(true)
@@ -76,6 +86,7 @@ export default function App() {
         prevState.current = s.state
         if (s.state !== 'preparing') setProgress(null)
         if (s.error) showToast('error', s.error)
+        else if (s.state === 'idle' && s.crash) crashToast(s.crash)
         else if (s.state === 'idle' && s.code && s.code !== 0) showToast('error', t("Игра завершилась с кодом {0} — смотри консоль", [s.code]))
         if (s.state === 'idle') api.versions().then(setVersions)
       }),
@@ -238,6 +249,15 @@ export default function App() {
       {toast && (
         <div className={`toast ${toast.kind}`} key={toast.id} onClick={() => setToast(null)}>
           {toast.text}
+          {toast.actions && (
+            <span className="toast-actions">
+              {toast.actions.map(([label, fn]) => (
+                <button key={label} className="btn" onClick={(e) => (e.stopPropagation(), fn())}>
+                  {label}
+                </button>
+              ))}
+            </span>
+          )}
         </div>
       )}
     </div>

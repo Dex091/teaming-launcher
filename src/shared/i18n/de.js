@@ -318,5 +318,11 @@ export default {
   "Что нового": "Was ist neu",
   "Версия {0}": "Version {0}",
   "Исправили ошибки и улучшили работу": "Fehlerbehebungen und Verbesserungen",
-  "Понятно": "Verstanden"
+  "Понятно": "Verstanden",
+  "Игре не хватило памяти — прибавь «Оперативную память» в настройках": "Dem Spiel ging der Speicher aus — erhöhe „Arbeitsspeicher“ in den Einstellungen",
+  "Вылет Java или драйвера видеокарты — попробуй обновить драйвер видеокарты": "Absturz von Java oder Grafiktreiber — aktualisiere den Grafiktreiber",
+  "Игра вылетела: {0}": "Das Spiel ist abgestürzt: {0}",
+  "Открыть отчёт": "Bericht öffnen",
+  "Скопировать отчёт": "Bericht kopieren",
+  "Отчёт скопирован — отправь его админу": "Bericht kopiert — schick ihn einem Admin"
 }

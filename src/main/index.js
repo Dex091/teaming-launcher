@@ -1,4 +1,4 @@
-import { app, BrowserWindow, ipcMain, shell } from 'electron'
+import { app, BrowserWindow, ipcMain, shell, clipboard } from 'electron'
 import path from 'node:path'
 import fsp from 'node:fs/promises'
 import brand from '../../brand.config.json'
@@ -13,6 +13,7 @@ import { packStatus, installPack, packProfile, loadPack } from './core/modpack.j
 import { initUpdater } from './core/updater.js'
 import { identityFiles, ensureIdentity } from './core/identity.js'
 import { ensureServerEntry } from './core/servers.js'
+import { findCrash } from './core/crash.js'
 import { t, setLang, detectLang } from '../shared/i18n/index.js'
 
 let win = null
@@ -491,6 +492,14 @@ async function openDir(p) {
 }
 ipcMain.handle('open:folder', (_e, sub) => openDir(path.join(dirs.game, sub || '')))
 ipcMain.handle('open:instance', (_e, { profile, sub }) => openDir(path.join(instanceDir(dirs, resolveProfile(profile)), sub || '')))
+// отчёт о последнем вылете: открыть или скопировать (только тот файл, что нашёл сам лаунчер)
+let lastCrash = null
+ipcMain.handle('crash:open', () => lastCrash && shell.openPath(lastCrash))
+ipcMain.handle('crash:copy', async () => {
+  if (!lastCrash) return false
+  clipboard.writeText(await fsp.readFile(lastCrash, 'utf8'))
+  return true
+})
 ipcMain.handle('open:link', (_e, url) => {
   if (/^https?:\/\//.test(url)) return shell.openExternal(url)
 })
@@ -573,6 +582,7 @@ ipcMain.handle('game:launch', async (_e, { profile, server }) => {
     // наш сервер — первым в «Сетевой игре» (серверы игрока остаются)
     await ensureServerEntry(prepared.gameDir, brand.server).catch((e) => logLine(`[TEAMING] servers.dat: ${e.message}\n`))
 
+    const startedAt = Date.now()
     const child = await launchGame({
       dirs,
       settings,
@@ -586,10 +596,13 @@ ipcMain.handle('game:launch', async (_e, { profile, server }) => {
     game = child
     send('game:state', { state: 'running', pid: child.pid })
     if (settings.hideOnLaunch && !process.env.TEAMING_TEST_LAUNCH) setTimeout(() => game && win?.hide(), 4000)
-    child.on('exit', (code) => {
+    child.on('exit', async (code) => {
       game = null
       win?.show()
-      send('game:state', { state: 'idle', code })
+      // вылет — находим отчёт и коротко объясняем причину
+      const crash = code ? await findCrash(prepared.gameDir, startedAt).catch(() => null) : null
+      if (crash) lastCrash = crash.file
+      send('game:state', { state: 'idle', code, crash })
     })
     child.on('error', (err) => {
       game = null
