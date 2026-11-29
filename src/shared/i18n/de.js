@@ -314,5 +314,9 @@ export default {
   "Варежки": "Fäustlinge",
   "Гирлянда": "Lichterkette",
   "Новогодние": "Neujahr",
-  "Чёрное золото": "Schwarzgold"
+  "Чёрное золото": "Schwarzgold",
+  "Что нового": "Was ist neu",
+  "Версия {0}": "Version {0}",
+  "Исправили ошибки и улучшили работу": "Fehlerbehebungen und Verbesserungen",
+  "Понятно": "Verstanden"
 }

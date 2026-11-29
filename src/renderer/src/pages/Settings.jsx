@@ -19,7 +19,7 @@ function Toggle({ value, onChange, label, hint }) {
 
 const gb = (mb) => (mb / 1024).toFixed(mb % 1024 ? 1 : 0)
 
-export default function Settings({ settings: s, update, system, busy }) {
+export default function Settings({ settings: s, update, system, busy, onWhatsNew }) {
   const maxRam = Math.max(2048, Math.floor((system?.totalMb || 8192) * 0.75 / 512) * 512)
   const ramPct = ((s.ramMax - 1024) / (maxRam - 1024)) * 100
 
@@ -107,6 +107,12 @@ export default function Settings({ settings: s, update, system, busy }) {
             </div>
           </div>
           <UpdateRow busy={busy} />
+          <div className="row">
+            <div className="row-label">{t('Что нового')}</div>
+            <button className="btn" onClick={onWhatsNew}>
+              {t('Открыть')}
+            </button>
+          </div>
           <Toggle
             label={t("Прятать лаунчер во время игры")}
             hint={t("Вернётся сам, когда закроешь Minecraft")}

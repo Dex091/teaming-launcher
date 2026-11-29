@@ -314,5 +314,9 @@ export default {
   "Варежки": "Eldiven (tek parmak)",
   "Гирлянда": "Işık zinciri",
   "Новогодние": "Yılbaşı",
-  "Чёрное золото": "Siyah altın"
+  "Чёрное золото": "Siyah altın",
+  "Что нового": "Yenilikler",
+  "Версия {0}": "Sürüm {0}",
+  "Исправили ошибки и улучшили работу": "Hata düzeltmeleri ve iyileştirmeler",
+  "Понятно": "Anladım"
 }

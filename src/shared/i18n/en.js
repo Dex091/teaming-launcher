@@ -314,5 +314,9 @@ export default {
   "Варежки": "Mittens",
   "Гирлянда": "String lights",
   "Новогодние": "New Year",
-  "Чёрное золото": "Black gold"
+  "Чёрное золото": "Black gold",
+  "Что нового": "What’s new",
+  "Версия {0}": "Version {0}",
+  "Исправили ошибки и улучшили работу": "Bug fixes and improvements",
+  "Понятно": "Got it"
 }

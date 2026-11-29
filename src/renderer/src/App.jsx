@@ -6,6 +6,8 @@ import WinterScene from './fx/WinterScene.jsx'
 import Garland from './fx/Garland.jsx'
 import { applyTheme, savedTheme } from './theme.js'
 import { setFxPaused } from './fx/frameGate.js'
+import WhatsNew from './components/WhatsNew.jsx'
+import { newSince } from './whatsnew.js'
 import Header from './components/Header.jsx'
 import PlayBar from './components/PlayBar.jsx'
 import LaunchFlash from './components/LaunchFlash.jsx'
@@ -32,6 +34,9 @@ export default function App() {
   const [progress, setProgress] = useState(null)
   const [logs, setLogs] = useState([])
   const [toast, setToast] = useState(null)
+  // «Что нового»: один раз после обновления — всё, что вышло с последней увиденной версии
+  const [wn, setWn] = useState(null)
+  const wnChecked = useRef(false)
   const [flash, setFlash] = useState(false)
   const saveTimer = useRef(null)
   const prevState = useRef('idle')
@@ -114,6 +119,26 @@ export default function App() {
   useEffect(() => {
     setFxPaused(game.state === 'running')
   }, [game.state])
+  useEffect(() => {
+    if (!settings || wnChecked.current) return
+    wnChecked.current = true
+    api.update.state().then((st) => {
+      const cur = st?.version
+      if (!cur) return
+      let seen = settings.whatsNewSeen
+      // окна ещё не было: у тех, кто уже играл, покажем последние крупные новинки; у новых игроков — ничего
+      if (!seen) seen = settings.username ? '0.1.13' : cur
+      const entries = newSince(seen, cur)
+      if (entries.length) setWn({ entries, current: cur })
+      else if (settings.whatsNewSeen !== cur) update({ whatsNewSeen: cur })
+    })
+    window.__debug = { ...(window.__debug || {}), whatsNew: (since = '0') => api.update.state().then((st) => setWn({ entries: newSince(since, st.version), current: st.version })) }
+  }, [settings])
+  const openWhatsNew = () => api.update.state().then((st) => setWn({ entries: newSince('0', st.version), current: st.version }))
+  const closeWhatsNew = () => {
+    update({ whatsNewSeen: wn.current })
+    setWn(null)
+  }
   const pack = brand?.modpack || null
   const loader = settings?.loader === 'pack' && !pack ? 'vanilla' : settings?.loader || 'vanilla'
   const profile = loader === 'pack' ? { pack: true } : { mc: selected, loader }
@@ -185,7 +210,7 @@ export default function App() {
                 />
               )}
               {page === 'skin' && <Skin toast={showToast} onSaved={() => setSkinVer((v) => v + 1)} />}
-              {page === 'settings' && <Settings settings={settings} update={update} system={system} busy={busy} />}
+              {page === 'settings' && <Settings settings={settings} update={update} system={system} busy={busy} onWhatsNew={openWhatsNew} />}
               {page === 'console' && <Console logs={logs} clear={() => setLogs([])} running={game.state === 'running'} />}
             </div>
             <PlayBar
@@ -206,6 +231,7 @@ export default function App() {
               onSkin={() => setPage('skin')}
             />
           </main>
+          {wn && <WhatsNew entries={wn.entries} current={wn.current} onClose={closeWhatsNew} />}
           {flash && <LaunchFlash version={labelOf(profile)} username={settings.username} />}
         </>
       )}

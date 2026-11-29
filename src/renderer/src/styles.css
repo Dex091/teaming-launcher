@@ -644,3 +644,20 @@ input { font: inherit; color: inherit; }
 
 /* новогодняя сцена: звери над нижней панелью и Дед Мороз в небе — над содержимым, под панелью и меню */
 .winter { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 3; pointer-events: none; }
+
+/* ─────────── «Что нового» ─────────── */
+.modal.wn { width: min(560px, calc(100vw - 32px)); max-height: min(640px, calc(100vh - 80px)); display: flex; flex-direction: column; padding: 26px 26px 20px; }
+.wn-head { display: flex; align-items: center; gap: 12px; margin-bottom: 14px; }
+.wn-head h2 { font-size: 24px; font-weight: 600; letter-spacing: -0.02em; }
+.wn-badge { padding: 4px 10px; border-radius: 999px; background: var(--grad-warm); color: #fff; font: 700 12px var(--mono); }
+:root[data-theme='gold'] .wn-badge { color: #1d1406; }
+.wn-list { overflow-y: auto; margin: 0 -6px; padding: 0 6px; display: flex; flex-direction: column; gap: 14px; }
+.wn-ver { padding: 14px 16px; border-radius: 14px; background: rgba(255, 255, 255, 0.04); border: 1px solid var(--line); }
+.wn-ver-head { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 8px; }
+.wn-ver-head b { font-weight: 600; color: var(--peach); }
+.wn-ver-head span { color: var(--muted); font-size: 12px; }
+.wn-ver ul { list-style: none; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.wn-ver li { display: flex; gap: 10px; line-height: 1.45; color: var(--soft); }
+.wn-ico { flex-shrink: 0; width: 22px; text-align: center; }
+.wn-minor { background: transparent; }
+.wn-ok { margin-top: 16px; height: 46px; }

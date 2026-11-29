@@ -1,0 +1,90 @@
+import { getLang } from '../../shared/i18n/index.js'
+
+/*
+ * «Что нового» — показывается один раз после обновления лаунчера.
+ *
+ * Как добавить версию: новая запись — В НАЧАЛО списка.
+ *  • крупное обновление: { v, date, items: [{ icon, ru, en }, …] } — пункты коротко, по-человечески;
+ *  • мелкое (правки, ошибки): { v, date, minor: true } — покажется одной строкой «Исправили ошибки и улучшили работу».
+ * Текст: ru и en обязательно; для других языков можно добавить tr / fa / th / de, иначе покажется en.
+ */
+export const WHATS_NEW = [
+  {
+    v: '0.1.16',
+    date: '2026-11-29',
+    items: [{ icon: '📰', ru: 'Окно «Что нового»: после обновления видно, что изменилось. Открыть его можно и в настройках.', en: 'A “What’s new” window: after an update you see what changed. You can also open it in Settings.' }]
+  },
+  {
+    v: '0.1.15',
+    date: '2026-11-29',
+    items: [
+      { icon: '🦊', ru: 'Новогодняя сцена на главной: над нижней панелью гуляют звери — кролики, песец, медведица с медвежатами, снежный и железный големы, олени.', en: 'A New Year scene on the home page: animals walk above the bottom panel — rabbits, an arctic fox, a polar bear with cubs, snow and iron golems, reindeer.' },
+      { icon: '🛷', ru: 'По небу пролетает Дед Мороз на санях — четыре маршрута, включая мёртвую петлю. А ещё сова на карточке сервера и фейерверки.', en: 'Ded Moroz flies across the sky on his sleigh — four routes, including a loop. Plus an owl on the server card and fireworks.' }
+    ]
+  },
+  {
+    v: '0.1.14',
+    date: '2026-11-29',
+    items: [{ icon: '⚡', ru: 'Лаунчер стал заметно легче: анимации не чаще 60 кадров/с, в игре и в свёрнутом окне — стоят.', en: 'The launcher is much lighter: animations run at up to 60 fps and stop while you play or when the window is minimized.' }]
+  },
+  {
+    v: '0.1.13',
+    date: '2026-11-29',
+    items: [{ icon: '🌌', ru: 'Северное сияние в новогоднем оформлении.', en: 'Northern lights in the New Year theme.' }]
+  },
+  { v: '0.1.12', date: '2026-11-29', minor: true },
+  {
+    v: '0.1.11',
+    date: '2026-11-29',
+    items: [
+      { icon: '🎄', ru: 'Оформления: новогоднее (снег, гирлянда, отсчёт до Нового года), «Чёрное золото» и классическое — Настройки → Оформление.', en: 'Themes: New Year (snow, string lights, New Year countdown), Black gold and Classic — Settings → Theme.' },
+      { icon: '🎅', ru: 'Новогодние детали для скина: колпак Деда Мороза, свитер, шарф, варежки, гирлянда и другие.', en: 'New Year skin details: Santa hat, holiday sweater, scarf, mittens, string lights and more.' }
+    ]
+  },
+  {
+    v: '0.1.10',
+    date: '2026-11-29',
+    items: [{ icon: '🧣', ru: 'Плащ виден в игре в полном HD (до 512×256).', en: 'Capes now show in full HD in game (up to 512×256).' }]
+  },
+  {
+    v: '0.1.9',
+    date: '2026-11-29',
+    items: [
+      { icon: '🖌️', ru: 'Редактор скина: кисть в 3D рисует ровно под курсором; новые инструменты — светлее, темнее, шум, кисть 3×3.', en: 'Skin editor: the 3D brush paints exactly under the cursor; new tools — lighter, darker, noise, 3×3 brush.' },
+      { icon: '🖼️', ru: 'Плащ можно загрузить из любой картинки — она впишется в лицевую сторону.', en: 'Any picture can be loaded as a cape — it is fitted onto the front.' }
+    ]
+  },
+  {
+    v: '0.1.8',
+    date: '2026-11-29',
+    items: [{ icon: '🔑', ru: 'Вход по паролю временно убран: ник снова привязан к компьютеру, ник вводится слева внизу.', en: 'Password login is temporarily removed: your nickname is bound to this computer again, enter it in the bottom left.' }]
+  },
+  { v: '0.1.7', date: '2026-11-28', minor: true },
+  {
+    v: '0.1.6',
+    date: '2026-11-28',
+    items: [
+      { icon: '🌍', ru: 'Языки: English, Türkçe, فارسی, ไทย, Deutsch — Настройки → Язык.', en: 'Languages: English, Türkçe, فارسی, ไทย, Deutsch — Settings → Language.' },
+      { icon: '🧍', ru: 'Скин — отдельная вкладка в меню.', en: 'Skin is now a separate tab.' }
+    ]
+  }
+]
+
+/** Сравнение версий «0.1.10» > «0.1.9». */
+export function cmpVer(a, b) {
+  const pa = String(a || '0').split('.').map(Number)
+  const pb = String(b || '0').split('.').map(Number)
+  for (let i = 0; i < Math.max(pa.length, pb.length); i++) {
+    const d = (pa[i] || 0) - (pb[i] || 0)
+    if (d) return d
+  }
+  return 0
+}
+
+/** Записи новее seen и не новее current (самые свежие — первыми). */
+export function newSince(seen, current) {
+  return WHATS_NEW.filter((e) => cmpVer(e.v, seen) > 0 && cmpVer(e.v, current) <= 0)
+}
+
+/** Текст пункта на языке лаунчера (нет перевода — английский, потом русский). */
+export const itemText = (it) => it[getLang()] || it.en || it.ru
