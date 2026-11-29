@@ -9,6 +9,7 @@ import { getLang } from '../../shared/i18n/index.js'
  * Текст: только ru и en — на остальных языках интерфейса окно показывается на английском.
  */
 export const WHATS_NEW = [
+  { v: '0.1.20', date: '2026-11-30', minor: true },
   {
     v: '0.1.19',
     date: '2026-11-30',

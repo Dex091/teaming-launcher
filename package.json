@@ -1,7 +1,7 @@
 {
   "name": "teaming-launcher",
   "productName": "Teaming Launcher",
-  "version": "0.1.19",
+  "version": "0.1.20",
   "description": "Лаунчер сообщества Teaming",
   "main": "./out/main/index.js",
   "scripts": {

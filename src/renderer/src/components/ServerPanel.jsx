@@ -1,7 +1,7 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useState } from 'react'
 import Odometer from '../fx/Odometer.jsx'
 import { Motd } from '../motd.jsx'
-import { Refresh } from '../icons.jsx'
+import { Chevron, Refresh } from '../icons.jsx'
 import fallbackIcon from '../assets/server-icon.png'
 import { t } from '../../../shared/i18n/index.js'
 
@@ -39,28 +39,45 @@ export default function ServerPanel({ server, busy, onPlay }) {
   }, [server.address, server.port])
 
   const [showList, setShowList] = useState(false)
-  const wrap = useRef(null)
-  useEffect(() => {
-    if (!showList) return
-    const close = (e) => !wrap.current?.contains(e.target) && setShowList(false)
-    document.addEventListener('mousedown', close)
-    return () => document.removeEventListener('mousedown', close)
-  }, [showList])
 
   const online = st?.ok
   // сервер отдаёт до 12 случайных игроков; ники с § — это не игроки, а текст
   const sample = (st?.players?.sample || []).filter((p) => p.name && !p.name.includes('§'))
   const fill = online && st.players.max ? Math.min(1, st.players.online / st.players.max) : 0
+  const list = showList && online
 
   return (
     <aside className={`server ${online ? 'on' : st ? 'off' : ''}`}>
       <div className="label row-between">
-        <span>{t("Сервер")}</span>
+        {list ? (
+          <button className="srv-back" onClick={() => setShowList(false)}>
+            <Chevron size={14} style={{ transform: 'rotate(-90deg)' }} /> {t("Назад")}
+          </button>
+        ) : (
+          <span>{t("Сервер")}</span>
+        )}
         <button className="icon-btn" onClick={refresh} title={t("Обновить")}>
           <Refresh size={14} className={loading ? 'spin' : ''} />
         </button>
       </div>
 
+      {/* список ложится поверх обычного вида, чтобы карточка не меняла размер */}
+      <div className="srv-body">
+      {list && (
+        <div className="srv-players">
+          <div className="srv-name">{t("Кто на сервере")} · {st.players.online}</div>
+          {sample.map((p) => (
+            <div key={p.id || p.name} className="srv-player">
+              <img src={`https://mc-heads.net/avatar/${encodeURIComponent(p.name)}/24`} alt="" />
+              {p.name}
+            </div>
+          ))}
+          {!st.players.online && <div className="muted">{t("Сейчас никого нет")}</div>}
+          {st.players.online > 0 && !sample.length && <div className="muted">{t("Сервер не показывает список")}</div>}
+          {sample.length > 0 && st.players.online > sample.length && <div className="muted">{t("и ещё {0}", [st.players.online - sample.length])}</div>}
+        </div>
+      )}
+      <div className="srv-main" style={list ? { visibility: 'hidden' } : undefined}>
       <div className="srv-head">
         {/* у сервера нет своей иконки — показываем логотип Teaming */}
         <img className="srv-icon" src={st?.favicon || fallbackIcon} alt="" />
@@ -71,24 +88,9 @@ export default function ServerPanel({ server, busy, onPlay }) {
         <span className={`srv-led ${online ? 'on' : st ? 'off' : ''}`} />
       </div>
 
-      <div className="srv-count-wrap" ref={wrap}>
-        <button className="srv-count" onClick={() => setShowList((v) => !v)} disabled={!online} title={t("Кто на сервере")}>
-          <Odometer value={online ? st.players.online : null} />
-        </button>
-        {showList && online && (
-          <div className="srv-players">
-            {sample.map((p) => (
-              <div key={p.id || p.name} className="srv-player">
-                <img src={`https://mc-heads.net/avatar/${encodeURIComponent(p.name)}/16`} alt="" />
-                {p.name}
-              </div>
-            ))}
-            {!st.players.online && <div className="muted">{t("Сейчас никого нет")}</div>}
-            {st.players.online > 0 && !sample.length && <div className="muted">{t("Сервер не показывает список")}</div>}
-            {sample.length > 0 && st.players.online > sample.length && <div className="muted">{t("и ещё {0}", [st.players.online - sample.length])}</div>}
-          </div>
-        )}
-      </div>
+      <button className="srv-count" onClick={() => setShowList(true)} disabled={!online} title={t("Кто на сервере")}>
+        <Odometer value={online ? st.players.online : null} />
+      </button>
       <div className="srv-count-label">
         <span>{t("игроков онлайн")}</span>
         <span>{t("из")}{' '}{online ? st.players.max.toLocaleString('ru-RU') : '—'}</span>
@@ -112,6 +114,8 @@ export default function ServerPanel({ server, busy, onPlay }) {
           <span className="label">{t("Версия")}</span>
           <span className="srv-stat">{online ? st.version?.name?.replace(/§./g, '').slice(0, 22) : '—'}</span>
         </div>
+      </div>
+      </div>
       </div>
 
       <button className="srv-join" onClick={onPlay} disabled={busy}>

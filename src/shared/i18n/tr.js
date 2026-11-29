@@ -279,6 +279,7 @@ export default {
   "Сейчас никого нет": "Şu an kimse yok",
   "Сервер не показывает список": "Sunucu oyuncu listesini gizliyor",
   "и ещё {0}": "ve {0} kişi daha",
+  "Назад": "Geri",
   "игроков онлайн": "oyuncu çevrimiçi",
   "из": "/",
   "из пака": "paketten",

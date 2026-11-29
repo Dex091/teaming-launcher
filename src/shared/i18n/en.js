@@ -279,6 +279,7 @@ export default {
   "Сейчас никого нет": "Nobody is online right now",
   "Сервер не показывает список": "The server hides the player list",
   "и ещё {0}": "and {0} more",
+  "Назад": "Back",
   "игроков онлайн": "players online",
   "из": "of",
   "из пака": "from the pack",
