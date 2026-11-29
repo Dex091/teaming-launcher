@@ -8,7 +8,7 @@ import net.minecraft.resources.Identifier;
 /** Общее для клиента и сервера: канал и формат подписи. */
 public final class Guard {
 	public static final Identifier CHANNEL = Identifier.fromNamespaceAndPath("teaming", "guard");
-	public static final int PROTOCOL = 4; // 2: + скин игрока; 3: + плащ; 4: + подтверждение смены ключа (вход по паролю)
+	public static final int PROTOCOL = 5; // 2: + скин игрока; 3: + плащ; 4: + подтверждение смены ключа (вход по паролю); 5: + находки античита
 	public static final int MIN_PROTOCOL = 2; // старые клиенты (2) ещё пускаем, пока у всех не обновится пак
 
 	private Guard() {}

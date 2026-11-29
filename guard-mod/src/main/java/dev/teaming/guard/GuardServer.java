@@ -86,7 +86,10 @@ public final class GuardServer implements DedicatedServerModInitializer {
 		String msgNameTaken = "Ник «%s» уже привязан к другому игроку.\nЕсли это твой ник — напиши администрации.";
 		String msgNameTakenPassword = "Ник «%s» уже занят.\nЕсли это твой ник — введи пароль в лаунчере:\nНастройки → «Вход на сервер».";
 		String msgExtraMods = "На сервере можно играть только со сборкой Teaming.\nЛишние моды: %s\nЗапусти игру из лаунчера — он уберёт их сам.";
+		AntiCheat.Settings anticheat = new AntiCheat.Settings();
 	}
+
+	private final AntiCheat antiCheat = new AntiCheat(() -> config.anticheat);
 
 	@Override
 	public void onInitializeServer() {
@@ -103,10 +106,11 @@ public final class GuardServer implements DedicatedServerModInitializer {
 			sender.sendPacket(Guard.CHANNEL, buf);
 		});
 		registerSkins();
+		antiCheat.register();
 		ServerLoginConnectionEvents.DISCONNECT.register((handler, server) -> nonces.remove(handler));
 		ServerLoginNetworking.registerGlobalReceiver(Guard.CHANNEL, (server, handler, understood, buf, sync, sender) -> {
 			byte[] nonce = nonces.remove(handler);
-			String reason = check(handler, understood, buf, nonce);
+			String reason = check(server, handler, understood, buf, nonce);
 			if (reason != null) handler.disconnect(Component.literal(reason));
 		});
 
@@ -175,7 +179,7 @@ public final class GuardServer implements DedicatedServerModInitializer {
 	}
 
 	/** null — пускаем, иначе текст причины отказа. */
-	private String check(ServerLoginPacketListenerImpl handler, boolean understood, FriendlyByteBuf buf, byte[] nonce) {
+	private String check(net.minecraft.server.MinecraftServer server, ServerLoginPacketListenerImpl handler, boolean understood, FriendlyByteBuf buf, byte[] nonce) {
 		Config cfg = config;
 		// getUserName() отдаёт «Ник (/адрес)» — берём только ник (пробелов в нике не бывает)
 		String name = handler.getUserName();
@@ -214,6 +218,8 @@ public final class GuardServer implements DedicatedServerModInitializer {
 				prevPub = buf.readByteArray(512);
 				prevSig = buf.readByteArray(512);
 			}
+			List<String> found = new ArrayList<>();
+			if (protocol >= 5) for (int i = 0, k = buf.readVarInt(); i < Math.min(k, 64); i++) found.add(buf.readUtf(256));
 
 			if (cfg.requireLauncher && (protocol < Guard.MIN_PROTOCOL || protocol > Guard.PROTOCOL || launcher.isEmpty() || pub.length == 0)) {
 				LOG.info("{}: вход не из лаунчера (protocol={}, launcher='{}')", name, protocol, launcher);
@@ -268,6 +274,8 @@ public final class GuardServer implements DedicatedServerModInitializer {
 					}
 				}
 			}
+			String cheat = clientFindings(server, name, found);
+			if (cheat != null) return cheat;
 			LOG.info("{}: проверка пройдена (лаунчер {}, модов {}{})", name, launcher, jars.size(), skin == null ? "" : skin.cape().length > 0 ? (skin.png().length > 0 ? ", свой скин и плащ" : ", свой плащ") : ", свой скин");
 			if (skin != null) pendingSkins.put(name.toLowerCase(Locale.ROOT), skin);
 			else pendingSkins.remove(name.toLowerCase(Locale.ROOT));
@@ -276,6 +284,31 @@ public final class GuardServer implements DedicatedServerModInitializer {
 			LOG.info("{}: битый ответ Teaming Guard: {}", name, e.toString());
 			return cfg.msgBadKey;
 		}
+	}
+
+	/** Находки клиентской разведки античита. null — пускаем. */
+	private String clientFindings(net.minecraft.server.MinecraftServer server, String name, List<String> found) {
+		AntiCheat.Settings c = config.anticheat;
+		Set<String> ok = allowed;
+		List<String> inject = new ArrayList<>();
+		List<String> xray = new ArrayList<>();
+		for (String f : found) {
+			if (f.startsWith("inject:")) inject.add(f.substring(7));
+			else if (f.startsWith("xray:")) xray.add(f.substring(5));
+			else if (f.startsWith("shader:") && !ok.isEmpty()) { // шейдеры из паков сборки законны — узнаём их по SHA1 из pack.json
+				int bar = f.lastIndexOf('|');
+				if (bar > 7 && !ok.contains(f.substring(bar + 1))) xray.add("шейдеры в чужом паке " + f.substring(7, bar));
+			}
+		}
+		if (!inject.isEmpty() && AntiCheat.on(c.clientInject)) {
+			antiCheat.report(server, name, "inject", String.join(", ", inject));
+			if ("kick".equals(c.clientInject)) return String.format(c.msgInject, inject.get(0));
+		}
+		if (!xray.isEmpty() && AntiCheat.on(c.clientXray)) {
+			antiCheat.report(server, name, "xray-pack", String.join(", ", xray));
+			if ("kick".equals(c.clientXray)) return String.format(c.msgXray, xray.get(0));
+		}
+		return null;
 	}
 
 	private static boolean verify(byte[] pub, byte[] sig, byte[] data) {
@@ -378,13 +411,14 @@ public final class GuardServer implements DedicatedServerModInitializer {
 				JsonArray files = JsonParser.parseString(json).getAsJsonObject().getAsJsonArray("files");
 				for (JsonElement f : files) {
 					JsonObject o = f.getAsJsonObject();
-					if (o.get("path").getAsString().toLowerCase(Locale.ROOT).endsWith(".jar")) set.add(o.get("sha1").getAsString().toLowerCase(Locale.ROOT));
+					String path = o.get("path").getAsString().toLowerCase(Locale.ROOT);
+					if (path.endsWith(".jar") || path.startsWith("resourcepacks/") && path.endsWith(".zip")) set.add(o.get("sha1").getAsString().toLowerCase(Locale.ROOT));
 				}
 			} catch (Exception e) {
 				LOG.error("pack.json битый: {}", e.toString());
 			}
 		}
-		if (!set.equals(allowed)) LOG.info("Teaming Guard: разрешено jar-файлов {} ({})", set.size(), from == null ? "только allowedSha1" : from);
+		if (!set.equals(allowed)) LOG.info("Teaming Guard: разрешено файлов (jar и ресурспаки) {} ({})", set.size(), from == null ? "только allowedSha1" : from);
 		allowed = Set.copyOf(set);
 		allowedFrom = from == null ? "только allowedSha1" : from;
 	}
