@@ -82,8 +82,21 @@ export default function LedHead({ name, size = 52, busy, skinVer }) {
     const x = c.getContext('2d')
     const cell = (size * dpr) / N
     let raf = 0
+    let drawn = false
+    let lastBusy = 0
+    let wasBusy = false
     const frame = (now) => {
+      raf = requestAnimationFrame(frame)
       const s = st.current
+      // рисуем только когда что-то меняется: смена лица (≈1 с) или мерцание во время загрузки (15 кадров/с)
+      const animating = s.to && now - s.start < 1200
+      const busy = busyRef.current
+      const busyEnded = wasBusy && !busy // после загрузки — один кадр без мерцания
+      wasBusy = busy
+      if (drawn && !animating && !busy && !busyEnded) return
+      if (busy && !animating && now - lastBusy < 66) return
+      lastBusy = now
+      drawn = true
       x.clearRect(0, 0, c.width, c.height)
       for (let i = 0; i < N * N; i++) {
         let scale = 1
@@ -106,7 +119,6 @@ export default function LedHead({ name, size = 52, busy, skinVer }) {
         x.arc(cx, cy, cell * 0.42 * scale, 0, Math.PI * 2)
         x.fill()
       }
-      raf = requestAnimationFrame(frame)
     }
     raf = requestAnimationFrame(frame)
     return () => cancelAnimationFrame(raf)

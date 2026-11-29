@@ -581,8 +581,8 @@ input { font: inherit; color: inherit; }
 
 /* гирлянда под верхним меню */
 .garland { position: fixed; left: 0; top: 50px; z-index: 6; pointer-events: none; overflow: visible; }
-.garland .bulb { filter: drop-shadow(0 0 5px var(--c)) drop-shadow(0 0 10px var(--c)); animation: twinkle 2.6s ease-in-out infinite; }
-@keyframes twinkle { 0%, 100% { opacity: 1; } 45% { opacity: 0.35; filter: none; } 60% { opacity: 1; } }
+.garland .bulb { animation: twinkle 2.6s ease-in-out infinite; will-change: opacity; }
+@keyframes twinkle { 0%, 100% { opacity: 1; } 45% { opacity: 0.35; } 60% { opacity: 1; } }
 
 /* снежные шапки на панелях */
 :root[data-theme='newyear'] :is(.card, .server, .pack:not(.tag), .skin-stage, .playbar)::after {

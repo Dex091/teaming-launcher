@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react'
+import { frameGate } from './frameGate.js'
 
 // Концентрические кольца-портал как прогресс + маленький геометрический глиф этапа в центре.
 const GLYPHS = {
@@ -79,7 +80,12 @@ export default function LoaderOrb({ pct, stage, size = 56 }) {
     let raf = 0
     let shown = 0
     const t0 = performance.now()
+    const gate = frameGate('загрузка')
     const frame = (now) => {
+      raf = requestAnimationFrame(frame)
+      if (gate(now)) gate.run(() => draw(now))
+    }
+    const draw = (now) => {
       const t = (now - t0) / 1000
       const { pct, stage } = live.current
       shown += ((pct ?? 0) - shown) * 0.12
@@ -108,7 +114,6 @@ export default function LoaderOrb({ pct, stage, size = 56 }) {
         x.shadowBlur = 0
       })
       ;(GLYPHS[STAGE[stage]] || GLYPHS.meta)(x, size * 0.2, t)
-      raf = requestAnimationFrame(frame)
     }
     raf = requestAnimationFrame(frame)
     return () => cancelAnimationFrame(raf)

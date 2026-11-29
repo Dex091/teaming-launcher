@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react'
 import { NOISE } from './gl.js'
 import { DOT_PALETTES, currentTheme } from '../theme.js'
+import { frameGate } from './frameGate.js'
 
 // Сколько облаков может жить одновременно: берём с запасом, след гаснет сам, а не обрезается
 const WANT_SPLATS = 256
@@ -230,8 +231,12 @@ export default function DotField({ boost = 0 }) {
     const data = new Float32Array(cap * 4)
     let frames = 0
     let fpsT = performance.now()
-    const frame = () => {
+    const gate = frameGate('фон')
+    const frame = (t) => {
       raf = requestAnimationFrame(frame)
+      if (gate(t)) gate.run(draw)
+    }
+    const draw = () => {
       const now = performance.now()
       applyMove()
       const dpr = Math.min(window.devicePixelRatio || 1, 1.5)

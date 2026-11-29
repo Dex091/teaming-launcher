@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react'
+import { frameGate } from './frameGate.js'
 
 /*
  * Северное сияние в верхней части окна: несколько полупрозрачных «занавесей»,
@@ -29,14 +30,33 @@ export default function Aurora() {
       c.width = w
       c.height = h
     }
+    const gate = frameGate('сияние', 30) // медленное движение — 30 кадров/с хватает
     const frame = (now) => {
       raf = requestAnimationFrame(frame)
-      if (document.hidden) return
+      if (gate(now)) gate.run(() => draw(now))
+    }
+    // для каждой занавеси — готовая вертикальная полоса-градиент (снизу яркая кромка, кверху тает);
+    // в кадре её только растягиваем по нужной высоте — без сотен новых градиентов на кадр
+    const strips = RIBBONS.map((r) => {
+      const s = document.createElement('canvas')
+      s.width = 1
+      s.height = 128
+      const g = s.getContext('2d')
+      const gr = g.createLinearGradient(0, 128, 0, 0)
+      gr.addColorStop(0, `rgba(${r.bottom.join(',')},0)`)
+      gr.addColorStop(0.06, `rgba(${r.bottom.join(',')},1)`)
+      gr.addColorStop(0.35, `rgba(${r.bottom.join(',')},0.55)`)
+      gr.addColorStop(1, `rgba(${r.top.join(',')},0)`)
+      g.fillStyle = gr
+      g.fillRect(0, 0, 1, 128)
+      return s
+    })
+    const draw = (now) => {
       const t = ((now - t0) / 1000) * (reduce ? 0.2 : 1)
       x.clearRect(0, 0, w, h)
       x.globalCompositeOperation = 'lighter'
-      const step = 2
-      for (const r of RIBBONS) {
+      const step = 3
+      RIBBONS.forEach((r, ri) => {
         for (let px = 0; px < w; px += step) {
           const u = px / w
           // кромка: две волны разной длины — занавесь изгибается
@@ -48,15 +68,11 @@ export default function Aurora() {
           const a = r.glow * fold * pulse
           if (a < 0.02) continue
           const top = edge - h * r.height * (0.7 + 0.5 * fold)
-          const g = x.createLinearGradient(0, edge + h * 0.015, 0, top)
-          g.addColorStop(0, `rgba(${r.bottom.join(',')},0)`)
-          g.addColorStop(0.06, `rgba(${r.bottom.join(',')},${a})`)
-          g.addColorStop(0.35, `rgba(${r.bottom.join(',')},${a * 0.55})`)
-          g.addColorStop(1, `rgba(${r.top.join(',')},0)`)
-          x.fillStyle = g
-          x.fillRect(px, top, step, edge + h * 0.015 - top)
+          x.globalAlpha = a
+          x.drawImage(strips[ri], 0, 0, 1, 128, px, top, step, edge + h * 0.015 - top)
         }
-      }
+      })
+      x.globalAlpha = 1
       x.globalCompositeOperation = 'source-over'
     }
     resize()

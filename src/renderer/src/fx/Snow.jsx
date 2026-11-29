@@ -1,15 +1,40 @@
 import { useEffect, useRef } from 'react'
+import { frameGate } from './frameGate.js'
 
 /*
  * Падающий снег поверх фона, под стеклянными панелями (сквозь них он виден размыто).
  * Снежинки разной величины: крупные ближе — падают быстрее и чуть светятся.
  * Мышь поднимает лёгкий ветер. В свёрнутом окне не рисует.
  */
+/** Картинка снежинки: мягкое пятно с ореолом (крупные) или чёткая точка (мелкие). Рисуется один раз. */
+function sprite(glow) {
+  const c = document.createElement('canvas')
+  c.width = c.height = 32
+  const x = c.getContext('2d')
+  const g = x.createRadialGradient(16, 16, 0, 16, 16, 16)
+  if (glow) {
+    g.addColorStop(0, 'rgba(255,255,255,1)')
+    g.addColorStop(0.2, 'rgba(255,255,255,1)')
+    g.addColorStop(0.45, 'rgba(225,240,255,0.55)')
+    g.addColorStop(1, 'rgba(200,230,255,0)')
+  } else {
+    g.addColorStop(0, 'rgba(242,248,255,1)')
+    g.addColorStop(0.8, 'rgba(242,248,255,1)')
+    g.addColorStop(1, 'rgba(242,248,255,0)')
+  }
+  x.fillStyle = g
+  x.fillRect(0, 0, 32, 32)
+  return c
+}
+let GLOW, DOT
+
 export default function Snow() {
   const ref = useRef(null)
   useEffect(() => {
     const c = ref.current
     const x = c.getContext('2d')
+    GLOW ||= sprite(true)
+    DOT ||= sprite(false)
     const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
     let w = 0
     let h = 0
@@ -49,12 +74,16 @@ export default function Snow() {
       if (lastMouse) windTarget = Math.max(-60, Math.min(60, windTarget + (e.clientX - lastMouse) * 0.4))
       lastMouse = e.clientX
     }
+    const gate = frameGate('снег')
     const frame = (now) => {
       raf = requestAnimationFrame(frame)
-      if (document.hidden) {
-        last = now
+      if (!gate(now)) {
+        if (document.hidden) last = now
         return
       }
+      gate.run(() => draw(now))
+    }
+    const draw = (now) => {
       const dt = Math.min(0.05, (now - last) / 1000)
       last = now
       windTarget *= 0.96
@@ -68,22 +97,9 @@ export default function Snow() {
         if (f.x < -10) f.x += w + 20
         if (f.x > w + 10) f.x -= w + 20
         x.globalAlpha = f.a
-        if (f.r > 2.2) {
-          // крупные — с мягким ореолом
-          const g = x.createRadialGradient(f.x, f.y, 0, f.x, f.y, f.r * 2.4)
-          g.addColorStop(0, 'rgba(255,255,255,1)')
-          g.addColorStop(0.45, 'rgba(225,240,255,0.55)')
-          g.addColorStop(1, 'rgba(200,230,255,0)')
-          x.fillStyle = g
-          x.beginPath()
-          x.arc(f.x, f.y, f.r * 2.4, 0, Math.PI * 2)
-          x.fill()
-        } else {
-          x.fillStyle = '#f2f8ff'
-          x.beginPath()
-          x.arc(f.x, f.y, f.r, 0, Math.PI * 2)
-          x.fill()
-        }
+        // готовые картинки снежинок вместо градиента на каждую в каждом кадре
+        const sz = f.r > 2.2 ? f.r * 4.8 : f.r * 2
+        x.drawImage(f.r > 2.2 ? GLOW : DOT, f.x - sz / 2, f.y - sz / 2, sz, sz)
       }
       x.globalAlpha = 1
     }

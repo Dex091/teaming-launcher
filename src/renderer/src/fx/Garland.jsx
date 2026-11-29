@@ -35,11 +35,23 @@ export default function Garland() {
   }
   return (
     <svg className="garland" width={w} height={top + sag + 22} viewBox={`0 0 ${w} ${top + sag + 22}`} aria-hidden="true">
+      <defs>
+        {COLORS.map((c, i) => (
+          <radialGradient key={c} id={`glow${i}`}>
+            <stop offset="0" stopColor={c} stopOpacity="0.85" />
+            <stop offset="1" stopColor={c} stopOpacity="0" />
+          </radialGradient>
+        ))}
+      </defs>
       <path d={d} fill="none" stroke="rgba(20,40,30,0.9)" strokeWidth="1.6" />
       {bulbs.map((b, i) => (
         <g key={i} transform={`translate(${b.x.toFixed(1)} ${b.y.toFixed(1)})`}>
           <rect x="-1.6" y="0" width="3.2" height="3" rx="0.6" fill="#2b3a33" />
-          <ellipse className="bulb" cx="0" cy="7" rx="3.2" ry="4.6" fill={b.c} style={{ '--c': b.c, animationDelay: `${b.delay}s` }} />
+          {/* свечение — круг с градиентом, мерцает только прозрачностью (без фильтров — дёшево) */}
+          <g className="bulb" style={{ animationDelay: `${b.delay}s` }}>
+            <circle cx="0" cy="7" r="11" fill={`url(#glow${COLORS.indexOf(b.c)})`} />
+            <ellipse cx="0" cy="7" rx="3.2" ry="4.6" fill={b.c} />
+          </g>
         </g>
       ))}
     </svg>

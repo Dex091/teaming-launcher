@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react'
 import * as THREE from 'three'
 import { SIZE, parts, faces } from './uv.js'
+import { frameGate } from '../fx/frameGate.js'
 
 // порядок граней BoxGeometry: +x, -x, +y, -y, +z, -z.
 // Персонаж смотрит на +z, поэтому его «правая» сторона — это -x.
@@ -137,9 +138,10 @@ export default function SkinViewer({ canvas, capeCanvas = null, cape = false, sl
 
     const t0 = performance.now()
     let dragging = false
-    const frame = () => {
+    const gate = frameGate('3d-скин')
+    const frame = (now) => {
       raf = requestAnimationFrame(frame)
-      draw()
+      if (gate(now)) gate.run(draw)
     }
     const draw = () => {
       const t = (performance.now() - t0) / 1000

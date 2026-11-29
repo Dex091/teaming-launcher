@@ -91,21 +91,37 @@ async function fadeTest() {
 
 /** Отладка: TEAMING_PERF=<файл> — 6 секунд быстро «водит мышью» и пишет FPS фона. */
 async function perfTest() {
+  // нагрузка на процессор по процессам (окно, видео, главный) в разных оформлениях и вкладках, плюс свёрнутое окно
   const out = process.env.TEAMING_PERF
-  await new Promise((r) => setTimeout(r, 4000))
-  const idle = await win.webContents.executeJavaScript(`new Promise(r => setTimeout(() => r(window.__debug?.fps), 1500))`)
-  const stress = await win.webContents.executeJavaScript(`new Promise(r => {
-    const t0 = performance.now(); const fpsList = []
-    const id = setInterval(() => {
-      const t = (performance.now() - t0) / 1000
-      const x = innerWidth / 2 + Math.cos(t * 9) * innerWidth * 0.42
-      const y = innerHeight / 2 + Math.sin(t * 13) * innerHeight * 0.38
-      window.dispatchEvent(new MouseEvent('mousemove', { clientX: x, clientY: y }))
-      if (t > 6) { clearInterval(id); r({ fps: window.__debug?.fps, samples: fpsList }) }
-    }, 4)
-    const s = setInterval(() => { fpsList.push(window.__debug?.fps + " fps, облаков " + window.__debug?.clouds); if (performance.now() - t0 > 6000) clearInterval(s) }, 1000)
-  })`)
-  await fsp.writeFile(out, JSON.stringify({ idle, stress }, null, 2))
+  const pause = (ms) => new Promise((r) => setTimeout(r, ms))
+  const js = (code) => win.webContents.executeJavaScript(code).catch((e) => String(e))
+  const cpu = async (ms = 4000) => {
+    app.getAppMetrics()
+    const fps0 = await js('window.__debug?.frames || 0')
+    await pause(ms)
+    const m = app.getAppMetrics()
+    const by = {}
+    for (const p of m) by[p.type] = +((by[p.type] || 0) + p.cpu.percentCPUUsage).toFixed(1)
+    by.total = +m.reduce((a, p) => a + p.cpu.percentCPUUsage, 0).toFixed(1)
+    by.fx = JSON.parse(await js('JSON.stringify(Object.fromEntries(Object.entries(window.__debug?.fx || {}).map(([k, v]) => [k, v.fps + " к/с, " + v.msPerSec + " мс/с"])))'))
+    return by
+  }
+  await pause(6000)
+  const res = {}
+  for (const theme of (process.env.TEAMING_PERF_THEMES || 'newyear,gold,classic').split(',')) {
+    await js(`window.__debug.setTheme(${JSON.stringify(theme)})`)
+    for (const page of ['Главная', 'Скин', 'Настройки']) {
+      await js(`document.querySelector('.nav[title="${t(page)}"]')?.click()`)
+      await pause(1500)
+      res[`${theme} / ${page}`] = await cpu()
+    }
+  }
+  await js(`document.querySelector('.nav[title="${t('Главная')}"]')?.click()`)
+  win.minimize()
+  await pause(1500)
+  res['свёрнуто'] = await cpu()
+  win.restore()
+  await fsp.writeFile(out, JSON.stringify(res, null, 1))
   app.exit(0)
 }
 

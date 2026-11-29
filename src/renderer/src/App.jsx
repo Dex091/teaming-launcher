@@ -4,6 +4,7 @@ import Snow from './fx/Snow.jsx'
 import Aurora from './fx/Aurora.jsx'
 import Garland from './fx/Garland.jsx'
 import { applyTheme, savedTheme } from './theme.js'
+import { setFxPaused } from './fx/frameGate.js'
 import Header from './components/Header.jsx'
 import PlayBar from './components/PlayBar.jsx'
 import LaunchFlash from './components/LaunchFlash.jsx'
@@ -59,7 +60,7 @@ export default function App() {
     })
     api.versions().then(setVersions)
     api.loaders().then(setSupport)
-    window.__debug = { ...(window.__debug || {}), flash: fireFlash, loader: (l) => update({ loader: l }) }
+    window.__debug = { ...(window.__debug || {}), flash: fireFlash, loader: (l) => update({ loader: l }), setTheme: (th) => setSettings((x) => ({ ...x, theme: th })) }
 
     const offs = [
       api.game.onProgress(setProgress),
@@ -109,6 +110,9 @@ export default function App() {
   useEffect(() => {
     applyTheme(theme)
   }, [theme])
+  useEffect(() => {
+    setFxPaused(game.state === 'running')
+  }, [game.state])
   const pack = brand?.modpack || null
   const loader = settings?.loader === 'pack' && !pack ? 'vanilla' : settings?.loader || 'vanilla'
   const profile = loader === 'pack' ? { pack: true } : { mc: selected, loader }
