@@ -76,8 +76,12 @@ public final class GuardClient implements ClientModInitializer {
 			} else out.writeBoolean(false);
 			// античит (протокол 5): следы инжекта здесь, ресурспаки — в потоке клиента
 			List<String> flags = ClientScan.inject();
-			return CompletableFuture.supplyAsync(() -> ClientScan.xray(client), client).exceptionally(e -> List.of()).thenApply(xray -> {
+			return CompletableFuture.supplyAsync(() -> ClientScan.xray(client), client).exceptionally(e -> {
+				LOG.warn("Teaming Guard: проверка ресурспаков не удалась", e);
+				return List.of();
+			}).thenApply(xray -> {
 				flags.addAll(xray);
+				LOG.info("Teaming Guard: находки античита: {}", flags);
 				out.writeVarInt(flags.size());
 				for (String f : flags) out.writeUtf(f.length() > 256 ? f.substring(0, 256) : f);
 				return out;

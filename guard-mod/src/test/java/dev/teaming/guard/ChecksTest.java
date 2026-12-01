@@ -88,4 +88,28 @@ class ChecksTest {
 		assertTrue(Checks.partialCube(p.apply("{\"elements\":[{\"from\":[0,0,0],\"to\":[16,16,0.5]},{\"from\":[0,0,15.5],\"to\":[16,16,16]}]}")));
 		assertFalse(Checks.partialCube(p.apply("{\"elements\":[{\"from\":[0,0,0],\"to\":[16,16,16]}]}")));
 	}
+
+	/** Настоящий Xray Ultimate (если лежит в build/xray-test.zip): камень по цепочке parent — каркас. */
+	@Test
+	void xrayUltimateZip() throws Exception {
+		var f = java.nio.file.Path.of("build/xray-test.zip");
+		org.junit.jupiter.api.Assumptions.assumeTrue(java.nio.file.Files.exists(f));
+		try (var zip = new java.util.zip.ZipFile(f.toFile())) {
+			java.util.function.Function<String, com.google.gson.JsonObject> read = path -> {
+				var e = zip.getEntry(path);
+				if (e == null) return null;
+				try (var in = new java.io.InputStreamReader(zip.getInputStream(e), java.nio.charset.StandardCharsets.UTF_8)) {
+					return com.google.gson.JsonParser.parseReader(in).getAsJsonObject();
+				} catch (java.io.IOException x) {
+					return null;
+				}
+			};
+			java.util.function.Function<String, com.google.gson.JsonObject> model = id -> {
+				String[] p = id.contains(":") ? id.split(":", 2) : new String[] { "minecraft", id };
+				return read.apply("assets/" + p[0] + "/models/" + p[1] + ".json");
+			};
+			assertTrue(Checks.partialModel(read.apply("assets/minecraft/blockstates/stone.json"), model));
+			assertTrue(Checks.partialModel(read.apply("assets/minecraft/blockstates/deepslate.json"), model));
+		}
+	}
 }

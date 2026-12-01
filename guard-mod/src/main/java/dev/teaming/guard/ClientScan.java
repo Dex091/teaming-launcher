@@ -73,19 +73,19 @@ final class ClientScan {
 			try {
 				var bs = rm.getResource(Identifier.withDefaultNamespace("blockstates/" + b + ".json"));
 				if (bs.isEmpty() || "vanilla".equals(bs.get().sourcePackId())) continue;
-				String model = Checks.firstModel(read(bs.get()));
-				for (int depth = 0; model != null && depth < 8; depth++) {
+				boolean partial = Checks.partialModel(read(bs.get()), model -> {
 					Identifier id = Identifier.parse(model);
 					var m = rm.getResource(Identifier.fromNamespaceAndPath(id.getNamespace(), "models/" + id.getPath() + ".json"));
-					if (m.isEmpty()) break;
-					var json = read(m.get());
-					if (json.has("elements")) {
-						if (Checks.partialCube(json)) out.add("xray:модель " + b + " в " + bs.get().sourcePackId());
-						break;
+					try {
+						return m.isEmpty() ? null : read(m.get());
+					} catch (java.io.IOException e) {
+						return null;
 					}
-					model = json.has("parent") ? json.get("parent").getAsString() : null;
-				}
-			} catch (Throwable ignored) {}
+				});
+				if (partial) out.add("xray:модель " + b + " в " + bs.get().sourcePackId());
+			} catch (Throwable e) {
+				org.slf4j.LoggerFactory.getLogger("teaming-guard").warn("Teaming Guard: проверка модели {} не удалась", b, e);
+			}
 		}
 		// шейдеры ресурспака умеют показывать руду сквозь камень; паки из сборки сервер узнает по SHA1 и пропустит
 		Set<String> packs = new java.util.TreeSet<>();

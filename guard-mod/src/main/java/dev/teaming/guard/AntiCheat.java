@@ -41,6 +41,7 @@ final class AntiCheat {
 		String _readme = "Действие для каждой проверки: off — выключена, log — пишет в лог сервера и операторам в чат, kick — ещё и выгоняет. "
 				+ "Движение и бой выгоняют после flagsToKick нарушений за минуту, остальное — сразу.";
 		boolean hideOres = true; // руда, закрытая со всех сторон, уходит игрокам как камень (X-ray видит пустоту)
+		boolean fakeOres = true; // ещё и закрытая порода ниже y=64 уходит случайной рудой (как engine-mode 2 в Paper): X-ray видит кашу
 		String clientInject = "log"; // javaagent, моды в обход папки mods, известные чит-клиенты в процессе
 		String clientXray = "log"; // прозрачные текстуры камня и чужие шейдеры в ресурспаках
 		String fly = "log";

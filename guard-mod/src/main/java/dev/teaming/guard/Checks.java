@@ -20,6 +20,18 @@ public final class Checks {
 		return null;
 	}
 
+	/** Блок по blockstate нарисован не целым кубом: идём по parent до первой модели с elements. model: "ns:path" → JSON или null. */
+	public static boolean partialModel(com.google.gson.JsonObject blockstate, java.util.function.Function<String, com.google.gson.JsonObject> model) {
+		String id = firstModel(blockstate);
+		for (int depth = 0; id != null && depth < 8; depth++) {
+			var json = model.apply(id);
+			if (json == null) return false;
+			if (json.has("elements")) return partialCube(json);
+			id = json.has("parent") ? json.get("parent").getAsString() : null;
+		}
+		return false;
+	}
+
 	/** У модели есть элемент меньше целого куба 0..16 — так X-ray паки делают камень «каркасом». */
 	public static boolean partialCube(com.google.gson.JsonObject model) {
 		for (var el : model.getAsJsonArray("elements")) {
