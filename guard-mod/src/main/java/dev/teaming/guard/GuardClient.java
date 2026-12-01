@@ -74,7 +74,14 @@ public final class GuardClient implements ClientModInitializer {
 				out.writeByteArray(prev[1]);
 				out.writeByteArray(sign(prev[0], Guard.rebindPayload(Guard.PROTOCOL, nonce, name, key[1])));
 			} else out.writeBoolean(false);
-			return CompletableFuture.completedFuture(out);
+			// античит (протокол 5): следы инжекта здесь, ресурспаки — в потоке клиента
+			List<String> flags = ClientScan.inject();
+			return CompletableFuture.supplyAsync(() -> ClientScan.xray(client), client).exceptionally(e -> List.of()).thenApply(xray -> {
+				flags.addAll(xray);
+				out.writeVarInt(flags.size());
+				for (String f : flags) out.writeUtf(f.length() > 256 ? f.substring(0, 256) : f);
+				return out;
+			});
 		});
 	}
 
