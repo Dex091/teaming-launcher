@@ -9,6 +9,15 @@ import { getLang } from '../../shared/i18n/index.js'
  * Текст: только ru и en — на остальных языках интерфейса окно показывается на английском.
  */
 export const WHATS_NEW = [
+  {
+    v: '0.1.24',
+    date: '2026-12-01',
+    items: [
+      { icon: '🧩', ru: 'Каталог Modrinth и CurseForge: моды, ресурспаки, шейдеры, модпаки и датапаки — с поиском, фильтрами и страницей проекта.', en: 'Modrinth and CurseForge catalog: mods, resource packs, shaders, modpacks and datapacks — with search, filters and project pages.' },
+      { icon: '📦', ru: 'Менеджер установленного: включить, выключить, удалить и обновить всё одной кнопкой.', en: 'Installed content manager: enable, disable, remove and update everything with one button.' },
+      { icon: '🗂️', ru: 'Сборки со своими настройками и временем игры в каждой. Добавлены NeoForge и Quilt.', en: 'Profiles with their own settings and playtime. NeoForge and Quilt are now supported.' }
+    ]
+  },
   { v: '0.1.23', date: '2026-12-01', minor: true },
   { v: '0.1.22', date: '2026-12-01', minor: true },
   {

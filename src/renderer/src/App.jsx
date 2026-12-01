@@ -14,6 +14,7 @@ import LaunchFlash from './components/LaunchFlash.jsx'
 import Home from './pages/Home.jsx'
 import Settings from './pages/Settings.jsx'
 import Mods from './pages/Mods.jsx'
+import Versions from './pages/Versions.jsx'
 import Skin from './pages/Skin.jsx'
 import { LOADER_LABEL } from './components/PlayBar.jsx'
 import Console from './pages/Console.jsx'
@@ -30,6 +31,9 @@ export default function App() {
   const [settings, setSettings] = useState(null)
   const [versions, setVersions] = useState(null)
   const [support, setSupport] = useState(null)
+  const [insts, setInsts] = useState(null)
+  const [openInst, setOpenInst] = useState(null) // открытая страница версии на вкладке «Версии»
+  const [catalogPreset, setCatalogPreset] = useState(null)
   const [game, setGame] = useState({ state: 'idle' })
   const [progress, setProgress] = useState(null)
   const [logs, setLogs] = useState([])
@@ -76,6 +80,7 @@ export default function App() {
     })
     api.versions().then(setVersions)
     api.loaders().then(setSupport)
+    reloadInsts()
     window.__debug = { ...(window.__debug || {}), flash: fireFlash, loader: (l) => update({ loader: l }), setTheme: (th) => setSettings((x) => ({ ...x, theme: th })) }
 
     const offs = [
@@ -89,6 +94,7 @@ export default function App() {
         else if (s.state === 'idle' && s.crash) crashToast(s.crash)
         else if (s.state === 'idle' && s.code && s.code !== 0) showToast('error', t("Игра завершилась с кодом {0} — смотри консоль", [s.code]))
         if (s.state === 'idle') api.versions().then(setVersions)
+        if (s.state === 'idle') reloadInsts() // время игры
       }),
       api.game.onLog((chunk) =>
         setLogs((prev) => {
@@ -99,6 +105,8 @@ export default function App() {
     ]
     return () => offs.forEach((f) => f())
   }, [])
+
+  const reloadInsts = () => api.inst.list().then((r) => r.ok && setInsts(r.list))
 
   const update = (patch) => {
     setSettings((s) => {
@@ -151,9 +159,25 @@ export default function App() {
     setWn(null)
   }
   const pack = brand?.modpack || null
-  const loader = settings?.loader === 'pack' && !pack ? 'vanilla' : settings?.loader || 'vanilla'
-  const profile = loader === 'pack' ? { pack: true } : { mc: selected, loader }
-  const labelOf = (p) => (p.pack ? `${pack?.name} · ${pack?.minecraft}` : `${p.mc} · ${LOADER_LABEL[p.loader]}`)
+  // своя сборка (из «Сборок» или модпака из каталога); пропала — возвращаемся к ванили
+  const instMeta = settings?.loader === 'inst' ? insts?.find((i) => i.key === settings.instance && i.kind === 'custom') : null
+  const loader =
+    (settings?.loader === 'pack' && !pack) || (settings?.loader === 'inst' && (!settings.instance || (insts && !instMeta))) ? 'vanilla' : settings?.loader || 'vanilla'
+  const profile = loader === 'pack' ? { pack: true } : loader === 'inst' ? { inst: settings.instance } : { mc: selected, loader }
+  const ctx =
+    loader === 'pack' ? { mc: pack?.minecraft, loader: pack?.loader, pack: true } : loader === 'inst' ? { mc: instMeta?.mc, loader: instMeta?.loader || 'vanilla' } : { mc: selected, loader }
+  const selectedKey = loader === 'pack' ? pack?.id || 'teaming-pack' : loader === 'inst' ? settings.instance : `${selected}-${loader}`
+  const labelOf = (p) => {
+    if (p.pack) return `${pack?.name} · ${pack?.minecraft}`
+    if (p.inst) {
+      const i = insts?.find((x) => x.key === p.inst)
+      return i ? `${i.name} · ${i.mc}` : p.inst
+    }
+    return `${p.mc} · ${LOADER_LABEL[p.loader]}`
+  }
+  const selectInst = (i) =>
+    i.kind === 'pack' ? update({ loader: 'pack' }) : i.kind === 'custom' ? update({ loader: 'inst', instance: i.key }) : update({ loader: i.loader, version: i.mc })
+  const releases = visibleVersions.filter((v) => v.type === 'release').map((v) => v.id)
 
   const launch = async (withServer, override) => {
     if (!selected) return
@@ -198,7 +222,7 @@ export default function App() {
         <div className="boot label">{t("teaming / загрузка")}</div>
       ) : (
         <>
-          <Header page={page} setPage={setPage} running={game.state === 'running'} busy={busy} />
+          <Header page={page} setPage={(p) => (setCatalogPreset(null), setPage(p))} running={game.state === 'running'} busy={busy} />
           <main className="content">
             <div className="page" key={page}>
               {page === 'home' && (
@@ -209,15 +233,48 @@ export default function App() {
                   onPlayServer={() => launch(true)}
                 />
               )}
+              {page === 'versions' && (
+                <Versions
+                  insts={insts}
+                  reload={reloadInsts}
+                  selectedKey={selectedKey}
+                  openKey={openInst}
+                  setOpenKey={setOpenInst}
+                  settings={settings}
+                  system={system}
+                  releases={releases}
+                  support={support}
+                  busy={busy}
+                  onSelect={selectInst}
+                  onPlay={(p) => launch(false, p)}
+                  onCatalog={(i, preset) => {
+                    // каталог ставит в выбранную сборку — выбираем открытую версию и переходим
+                    selectInst(i)
+                    setCatalogPreset({ ...preset })
+                    setPage('mods')
+                  }}
+                  toast={showToast}
+                />
+              )}
               {page === 'mods' && (
                 <Mods
                   brand={brand}
                   profile={profile}
                   profileLabel={labelOf(profile)}
+                  ctx={ctx}
                   busy={busy}
                   onPlayPack={() => launch(false, { pack: true })}
-                  onSwitchLoader={switchLoader}
                   toast={showToast}
+                  releases={releases}
+                  preset={catalogPreset}
+                  insts={insts}
+                  selectedKey={selectedKey}
+                  onModpack={async (key) => {
+                    await reloadInsts()
+                    selectInst({ key, kind: 'custom' })
+                    setOpenInst(key)
+                    setPage('versions')
+                  }}
                 />
               )}
               {page === 'skin' && <Skin toast={showToast} onSaved={() => setSkinVer((v) => v + 1)} />}
@@ -233,6 +290,7 @@ export default function App() {
               selected={selected}
               support={support}
               pack={pack}
+              inst={loader === 'inst' ? instMeta : null}
               game={game}
               progress={progress}
               onPlay={() => launch(false)}

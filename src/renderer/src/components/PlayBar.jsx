@@ -15,26 +15,26 @@ const STAGE_LABEL = {
   mods: t("Моды")
 }
 const TYPE_LABEL = { release: t("релиз"), snapshot: t("снапшот"), old_beta: t("бета"), old_alpha: t("альфа") }
-export const LOADER_LABEL = { vanilla: t("Ванилла"), fabric: 'Fabric', forge: 'Forge' }
+export const LOADER_LABEL = { vanilla: t("Ванилла"), fabric: 'Fabric', forge: 'Forge', neoforge: 'NeoForge', quilt: 'Quilt' }
 
 const fmtMb = (n) => (n ? (n / 1024 ** 2).toFixed(n > 1024 ** 3 ? 0 : 1) : '0')
 
-function VersionPicker({ versions, installed, latest, selected, loader, support, pack, onPick, onLoader, onOptifine }) {
+function VersionPicker({ versions, installed, latest, selected, loader, support, pack, inst, onPick, onLoader, onOptifine }) {
   const [open, setOpen] = useState(false)
-  const [tab, setTab] = useState(loader)
+  const tabOf = (l) => (l === 'inst' ? 'vanilla' : l)
+  const [tab, setTab] = useState(tabOf(loader))
   const [q, setQ] = useState('')
   const ref = useRef(null)
 
   useEffect(() => {
     if (!open) return
-    setTab(loader)
+    setTab(tabOf(loader))
     const close = (e) => !ref.current?.contains(e.target) && setOpen(false)
     window.addEventListener('mousedown', close)
     return () => window.removeEventListener('mousedown', close)
   }, [open])
 
-  const forTab = (t) =>
-    t === 'fabric' ? versions.filter((v) => support?.fabric.includes(v.id)) : t === 'forge' ? versions.filter((v) => support?.forge.includes(v.id)) : versions
+  const forTab = (t) => (t === 'vanilla' ? versions : versions.filter((v) => support?.[t]?.includes(v.id)))
 
   const list = useMemo(
     () => forTab(tab).filter((v) => v.id.toLowerCase().includes(q.toLowerCase())).slice(0, 300),
@@ -49,10 +49,13 @@ function VersionPicker({ versions, installed, latest, selected, loader, support,
   }
 
   const isPack = loader === 'pack'
+  const isInst = loader === 'inst' && inst
   const tabs = [
     ['vanilla', t("Ванилла")],
     ['fabric', 'Fabric'],
     ['forge', 'Forge'],
+    ['neoforge', 'NeoForge'],
+    ['quilt', 'Quilt'],
     ['optifine', 'OptiFine'],
     ...(pack ? [['pack', t("★ Модпак")]] : [])
   ]
@@ -60,12 +63,14 @@ function VersionPicker({ versions, installed, latest, selected, loader, support,
   return (
     <div className="vpick" ref={ref}>
       <button className={`vpick-btn ${open ? 'open' : ''}`} onClick={() => setOpen((o) => !o)}>
-        <span className="label">{isPack ? t("Сборка") : t("Версия")}</span>
+        <span className="label">{isPack || isInst ? t("Сборка") : t("Версия")}</span>
         <span className="vpick-value">
-          {isPack ? pack?.name : selected || '—'}
+          {isPack ? pack?.name : isInst ? inst.name : selected || '—'}
           <span className="vpick-tag">
             {isPack
               ? `${pack?.minecraft} · ${LOADER_LABEL[pack?.loader]}`
+              : isInst
+                ? `${inst.mc} · ${LOADER_LABEL[inst.loader]}`
               : loader !== 'vanilla'
                 ? LOADER_LABEL[loader]
                 : selected === latest?.release
@@ -129,7 +134,7 @@ function VersionPicker({ versions, installed, latest, selected, loader, support,
             </div>
           )}
 
-          {['vanilla', 'fabric', 'forge'].includes(tab) && (
+          {['vanilla', 'fabric', 'forge', 'neoforge', 'quilt'].includes(tab) && (
             <>
               <div className="vpick-search">
                 <Search size={15} />
@@ -153,11 +158,12 @@ function VersionPicker({ versions, installed, latest, selected, loader, support,
   )
 }
 
-export default function PlayBar({ settings, update, versions, installed, latest, selected, support, pack, game, progress, onPlay, onKill, onOptifine, skinVer, onSkin }) {
+export default function PlayBar({ settings, update, versions, installed, latest, selected, support, pack, inst, game, progress, onPlay, onKill, onOptifine, skinVer, onSkin }) {
   const preparing = game.state === 'preparing'
   const running = game.state === 'running'
   const [beam, setBeam] = useState(0)
-  const loader = settings.loader || 'vanilla'
+  const loader = settings.loader === 'inst' && !inst ? 'vanilla' : settings.loader || 'vanilla'
+  const coreLoader = loader === 'inst' ? inst.loader : loader
 
   let pct = null
   if (progress?.totalBytes) pct = Math.min(1, progress.bytes / progress.totalBytes)
@@ -169,7 +175,7 @@ export default function PlayBar({ settings, update, versions, installed, latest,
   }
 
   const ready =
-    loader === 'pack' ? t("Модпак скачается при запуске, если нужно") : loader !== 'vanilla' ? t("{0} поставится сам", [LOADER_LABEL[loader]]) : installed.includes(selected) ? t("Готово к запуску") : t("Скачается при первом запуске")
+    loader === 'pack' ? t("Модпак скачается при запуске, если нужно") : coreLoader !== 'vanilla' ? t("{0} поставится сам", [LOADER_LABEL[coreLoader]]) : installed.includes(loader === 'inst' ? inst.mc : selected) ? t("Готово к запуску") : t("Скачается при первом запуске")
 
   return (
     <div className="playbar">
@@ -200,6 +206,7 @@ export default function PlayBar({ settings, update, versions, installed, latest,
           loader={loader}
           support={support}
           pack={pack}
+          inst={inst}
           onPick={(id) => update({ version: id })}
           onLoader={(l) => update({ loader: l })}
           onOptifine={onOptifine}

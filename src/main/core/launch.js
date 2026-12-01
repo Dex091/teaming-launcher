@@ -87,7 +87,7 @@ export async function launchGame({ dirs, settings, versionId, gameDir: gd, serve
   if (server && !quickPlay) game.push('--server', server.address, '--port', String(server.port || 25565))
 
   const args = [...jvm.map((a) => fill(a, vars)), v.mainClass, ...game.map((a) => fill(a, vars))]
-  onLog(`[TEAMING] Java: ${java}\n[TEAMING] Версия: ${v.id} · ${v.mainClass}\n`)
+  onLog(`[TEAMING] Java: ${java}\n[TEAMING] Версия: ${v.id} · ${v.mainClass} · RAM ${settings.ramMax || 4096} MB\n`)
 
   const child = spawn(java, args, { cwd: gameDir, windowsHide: true })
   child.stdout.setEncoding('utf8')

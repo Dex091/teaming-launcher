@@ -5,6 +5,7 @@ import { t } from '../../../shared/i18n/index.js'
 
 const ITEMS = [
   ['home', t("Главная")],
+  ['versions', t("Версии")],
   ['mods', t("Моды")],
   ['skin', t("Скин")],
   ['settings', t("Настройки")],

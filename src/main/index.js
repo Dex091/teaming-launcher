@@ -8,7 +8,8 @@ import { launchGame } from './core/launch.js'
 import { pingServer } from './core/serverPing.js'
 import { loadSettings, saveSettings, totalMb } from './core/settings.js'
 import { loaderSupport, prepareProfile, instanceDir } from './core/loaders.js'
-import { searchMods, installMod, listMods, removeMod, toggleMod } from './core/mods.js'
+import { searchMods, installMod, listContent, removeContent, toggleContent, getCategories, getProject, getVersions, checkUpdates } from './core/mods.js'
+import { instancesMeta, instanceKey, validKey, applyOverrides, addPlaytime, listInstances, createInstance, deleteInstance, patchInstance, importModpack, listWorlds, OVERRIDABLE } from './core/instances.js'
 import { packStatus, installPack, packProfile, loadPack } from './core/modpack.js'
 import { initUpdater } from './core/updater.js'
 import { identityFiles, ensureIdentity } from './core/identity.js'
@@ -131,12 +132,12 @@ async function perfTest() {
   app.exit(0)
 }
 
-/** Отладка: TEAMING_TEST_LAUNCH=<версия>[:fabric|:forge] или "pack" — запускает игру и выходит. */
+/** Отладка: TEAMING_TEST_LAUNCH=<версия>[:fabric|:forge], "pack" или "inst:<ключ сборки>" — запускает игру и выходит. */
 async function testLaunch() {
   const spec = process.env.TEAMING_TEST_LAUNCH
   const out = process.env.TEAMING_TEST_OUT
   const [mc, loader] = spec.split(':')
-  const profile = spec === 'pack' ? { pack: true } : { mc, loader: loader || 'vanilla' }
+  const profile = spec === 'pack' ? { pack: true } : mc === 'inst' ? { inst: loader } : { mc, loader: loader || 'vanilla' }
   // TEAMING_TEST_SERVER=host:port — сразу зайти на сервер и подождать, пустит ли
   const [tsHost, tsPort] = (process.env.TEAMING_TEST_SERVER || '').split(':')
   const testServer = tsHost ? { address: tsHost, port: Number(tsPort) || 25565 } : null
@@ -263,19 +264,58 @@ async function snapshots(dir) {
   if (process.env.TEAMING_SNAP_MAX) win.maximize() // посмотреть, как выглядит во весь экран
   await pause(6000)
   const prevLoader = (await loadSettings(dirs)).loader || 'vanilla'
+  // «Версии»: сетка, страница версии, миры, настройки — текстом, плюс один снимок
+  {
+    const text = async (name) => fsp.writeFile(path.join(dir, name + '.txt'), String(await js(`document.querySelector('.mods-panel')?.innerText`)))
+    await js(`document.querySelector('.nav[title="${t('Версии')}"]')?.click()`)
+    await pause(2500)
+    await text('versions-grid')
+    await shot('versions-grid')
+    await js(`document.querySelector('.inst-card')?.click()`)
+    await pause(2500)
+    await text('versions-content')
+    await js(`document.querySelectorAll('.mods-panel .cat-top .tabs button')[1]?.click()`)
+    await pause(1500)
+    await text('versions-worlds')
+    await js(`document.querySelectorAll('.mods-panel .cat-top .tabs button')[2]?.click()`)
+    await pause(1200)
+    await text('versions-settings')
+    await shot('versions-settings')
+    // каталог: список «Куда ставить» и смена сборки без смены выбранной для «Играть»
+    await js(`document.querySelector('.nav[title="${t('Моды')}"]')?.click()`)
+    await pause(3000)
+    const sel = `[...document.querySelectorAll('.cat-filters select')].map(s => s.title + ': ' + s.options[s.selectedIndex]?.text + ' [' + [...s.options].map(o => o.text).join(' | ') + ']').join('\\n') + '\\n' + document.querySelector('.cat-target')?.innerText`
+    const before = await js(sel)
+    await js(`(() => { const s = document.querySelector('.cat-filters select[title="${t('Куда ставить')}"]'); const o = [...s.options].find(o => /Fabric/.test(o.text) && !o.selected); s.value = o.value; s.dispatchEvent(new Event('change', { bubbles: true })) })()`)
+    await pause(3000)
+    const after = await js(sel)
+    const bar = await js(`document.querySelector('.vpick-btn')?.innerText`)
+    await fsp.writeFile(path.join(dir, 'catalog-target.txt'), [before, '--- после смены', after, '--- нижняя панель', bar].join('\n'))
+  }
   for (const [i, title] of ['Главная', 'Моды', 'Настройки', 'Консоль'].entries()) {
     await js(`document.querySelector('.nav[title="${t(title)}"]')?.click()`)
     await pause(title === 'Моды' ? 2500 : 1200)
     await shot(`${i}-${title}`)
     if (title === 'Моды') {
       await js(`window.__debug.loader('fabric')`)
-      await pause(800)
-      await js(`[...document.querySelectorAll('.mods-head .tabs button')].find(b => b.textContent === 'Modrinth')?.click()`)
       await pause(4000)
-      await shot(`${i}-Моды-modrinth`)
-      await js(`[...document.querySelectorAll('.mods-head .tabs button')].find(b => b.textContent.startsWith(${JSON.stringify(t('Установленные{0}', ['']))}))?.click()`)
-      await pause(1500)
+      await shot(`${i}-Моды-catalog`)
+      await js(`document.querySelector('.card-mod')?.click()`)
+      await pause(3500)
+      await shot(`${i}-Моды-project`)
+      await js(`[...document.querySelectorAll('.proj-tabs button')].at(-1)?.click()`)
+      await pause(2500)
+      await shot(`${i}-Моды-versions`)
+      const tab = (n) => js(`document.querySelectorAll('.mods-head .tabs button')[${n}]?.click()`)
+      await tab(1)
+      await pause(2000)
       await shot(`${i}-Моды-installed`)
+      await tab(2)
+      await pause(1500)
+      await js(`document.querySelector('.inst .btn')?.click()`)
+      await pause(800)
+      await shot(`${i}-Моды-instances`)
+      await fsp.writeFile(path.join(dir, 'mods-instances.txt'), String(await js(`document.querySelector('.mods-panel')?.innerText`)))
       await js(`window.__debug.loader(${JSON.stringify(prevLoader)})`)
     }
   }
@@ -374,6 +414,11 @@ function resolveProfile(p) {
   if (p?.pack) {
     if (!pack) throw new Error(t("Модпак не настроен в brand.config.json"))
     return packProfile(pack)
+  }
+  if (p?.inst) {
+    const m = validKey(p.inst) && instancesMeta(dirs)[p.inst]
+    if (!m?.custom) throw new Error(t("Сборка не найдена"))
+    return { mc: m.mc, loader: m.loader || 'vanilla', inst: p.inst }
   }
   return { mc: p.mc, loader: p.loader || 'vanilla' }
 }
@@ -516,26 +561,95 @@ const wrap = (fn) => async (_e, arg) => {
     return { ok: false, error: e.message, code: e.code, url: e.url }
   }
 }
+const TYPES_OK = ['mod', 'resourcepack', 'shader', 'datapack', 'modpack']
+const typeArg = (type) => (TYPES_OK.includes(type) ? type : 'mod')
+const gameDirOf = (profile) => instanceDir(dirs, resolveProfile(profile))
 ipcMain.handle(
   'mods:search',
-  wrap(async ({ source, query, profile, offset }) => {
-    const p = resolveProfile(profile)
-    return searchMods({ source, query, mc: p.mc, loader: p.loader, offset, cfKey })
+  wrap(async ({ source, type, query, profile, mc, loader, categories, sort, offset }) => {
+    // фильтры каталога; если не заданы — версия и загрузчик выбранной сборки
+    const p = profile ? resolveProfile(profile) : {}
+    return searchMods({
+      source,
+      type: typeArg(type),
+      query,
+      mc: mc === undefined ? p.mc : mc,
+      loader: loader === undefined ? p.loader : loader,
+      categories: Array.isArray(categories) ? categories.slice(0, 10).map(String) : [],
+      sort,
+      offset,
+      cfKey
+    })
   })
+)
+ipcMain.handle('mods:categories', wrap(async ({ source, type }) => ({ list: await getCategories({ source, type: typeArg(type), cfKey }) })))
+ipcMain.handle('mods:project', wrap(async ({ source, id }) => ({ project: await getProject({ source, id: String(id), cfKey }) })))
+ipcMain.handle(
+  'mods:versions',
+  wrap(async ({ source, id, type, mc, loader }) => ({ versions: await getVersions({ source, id: String(id), type: typeArg(type), mc, loader, cfKey }) }))
 )
 ipcMain.handle(
   'mods:install',
-  wrap(async ({ source, id, profile }) => {
+  wrap(async ({ source, id, version, type, profile, mc, loader, world }) => {
+    type = typeArg(type)
+    const onLog = (w) => logLine(`[TEAMING] ${w}
+`)
+    if (type === 'modpack') {
+      const r = await importModpack(dirs, { source, id: String(id), version }, { mc, loader, cfKey, onProgress: (x) => send('mods:progress', x), onLog: logLine }).finally(() =>
+        send('mods:progress', null)
+      )
+      return { instance: r.key, name: r.name, failed: r.failed }
+    }
     const p = resolveProfile(profile)
-    if (p.loader === 'vanilla') throw new Error(t("Моды работают только с Fabric или Forge"))
-    if (p.pack) throw new Error(t("В модпак нельзя добавлять свои моды — сервер не пустит. Поставь их в отдельную сборку Fabric/Forge"))
-    const installed = await installMod({ source, id }, { mc: p.mc, loader: p.loader, gameDir: instanceDir(dirs, p), cfKey, onWarn: (w) => logLine(`[TEAMING] ${w}\n`) })
+    if (type === 'mod' && p.loader === 'vanilla') throw new Error(t("Моды работают только с Fabric или Forge"))
+    if (type === 'mod' && p.pack) throw new Error(t("В модпак нельзя добавлять свои моды — сервер не пустит. Поставь их в отдельную сборку Fabric/Forge"))
+    const installed = await installMod({ source, id: String(id), version }, { mc: p.mc, loader: p.loader, gameDir: instanceDir(dirs, p), cfKey, type, world, onWarn: onLog })
     return { installed }
   })
 )
-ipcMain.handle('mods:list', wrap(async ({ profile }) => ({ mods: await listMods(instanceDir(dirs, resolveProfile(profile))) })))
-ipcMain.handle('mods:remove', wrap(async ({ profile, file }) => removeMod(instanceDir(dirs, resolveProfile(profile)), file)))
-ipcMain.handle('mods:toggle', wrap(async ({ profile, file, enabled }) => toggleMod(instanceDir(dirs, resolveProfile(profile)), file, enabled)))
+ipcMain.handle('mods:list', wrap(async ({ profile, type, world }) => ({ mods: await listContent(gameDirOf(profile), typeArg(type), world) })))
+ipcMain.handle(
+  'mods:remove',
+  wrap(async ({ profile, file, type, world }) => {
+    const p = resolveProfile(profile)
+    if (p.pack && typeArg(type) === 'mod') throw new Error(t("Моды нашего модпака менять нельзя — сервер не пустит"))
+    return removeContent(instanceDir(dirs, p), file, typeArg(type), world)
+  })
+)
+ipcMain.handle(
+  'mods:toggle',
+  wrap(async ({ profile, file, enabled, type, world }) => {
+    const p = resolveProfile(profile)
+    if (p.pack && typeArg(type) === 'mod') throw new Error(t("Моды нашего модпака менять нельзя — сервер не пустит"))
+    return toggleContent(instanceDir(dirs, p), file, enabled, typeArg(type), world)
+  })
+)
+ipcMain.handle(
+  'mods:updates',
+  wrap(async ({ profile, type, world }) => {
+    const p = resolveProfile(profile)
+    return { updates: await checkUpdates(instanceDir(dirs, p), typeArg(type), { mc: p.mc, loader: p.loader, cfKey, world }) }
+  })
+)
+
+// Сборки: свои настройки, время игры, свои сборки
+ipcMain.handle('inst:list', wrap(async () => ({ list: await listInstances(dirs, pack) })))
+ipcMain.handle('inst:create', wrap(async ({ name, mc, loader }) => ({ key: await createInstance(dirs, { name, mc, loader }) })))
+ipcMain.handle(
+  'inst:update',
+  wrap(async ({ key, name, mc, loader, settings }) => {
+    if (!validKey(key)) throw new Error(t("Сборка не найдена"))
+    const cur = instancesMeta(dirs)[key] || {}
+    // mc/loader берём из интерфейса только для записей без них (автосборки); у своих сборок они не меняются
+    const patch = { mc: cur.mc || mc, loader: cur.loader || loader }
+    if (settings === null) patch.settings = null
+    else if (settings) patch.settings = Object.fromEntries(OVERRIDABLE.filter((k) => k in settings).map((k) => [k, settings[k]]))
+    if (name !== undefined && cur.custom) patch.name = String(name).trim().slice(0, 60) || cur.name
+    return { meta: await patchInstance(dirs, key, patch) }
+  })
+)
+ipcMain.handle('inst:worlds', wrap(async ({ profile }) => ({ worlds: await listWorlds(gameDirOf(profile)) })))
+ipcMain.handle('inst:delete', wrap(async ({ key }) => deleteInstance(dirs, key)))
 
 // Модпак
 ipcMain.handle('pack:status', async () => {
@@ -586,10 +700,13 @@ ipcMain.handle('game:launch', async (_e, { profile, server }) => {
     // наш сервер — первым в «Сетевой игре» (серверы игрока остаются)
     await ensureServerEntry(prepared.gameDir, brand.server).catch((e) => logLine(`[TEAMING] servers.dat: ${e.message}\n`))
 
+    const rp = resolveProfile(profile)
+    const instKey = instanceKey(rp)
     const startedAt = Date.now()
     const child = await launchGame({
       dirs,
-      settings,
+      // свои настройки сборки (память, разрешение, Java) поверх общих
+      settings: applyOverrides(settings, instancesMeta(dirs)[instKey]),
       versionId: prepared.versionId,
       gameDir: prepared.gameDir,
       server,
@@ -599,12 +716,13 @@ ipcMain.handle('game:launch', async (_e, { profile, server }) => {
     })
     game = child
     send('game:state', { state: 'running', pid: child.pid })
-    const { mc, loader } = resolveProfile(profile)
+    const { mc, loader } = rp
     const core = { fabric: 'Fabric', forge: 'Forge', neoforge: 'NeoForge', quilt: 'Quilt' }[loader]
     setPresence({ details: server ? t("На сервере {0}", [brand.server.name]) : t("В игре"), state: `Minecraft ${mc}${core ? ' · ' + core : ''}`, timestamps: { start: Date.now() } })
     if (settings.hideOnLaunch && !process.env.TEAMING_TEST_LAUNCH) setTimeout(() => game && win?.hide(), 4000)
     child.on('exit', async (code) => {
       game = null
+      await addPlaytime(dirs, instKey, Date.now() - startedAt, { mc, loader }).catch(() => {})
       win?.show()
       idlePresence()
       // вылет — находим отчёт и коротко объясняем причину

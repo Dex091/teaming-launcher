@@ -29,6 +29,20 @@ export async function fetchJson(url, tries = 3, headers = {}) {
   throw err
 }
 
+export async function postJson(url, body, headers = {}) {
+  const res = await fetch(url, {
+    method: 'POST',
+    headers: { 'User-Agent': UA, 'Content-Type': 'application/json', Accept: 'application/json', ...headers },
+    body: JSON.stringify(body)
+  })
+  if (!res.ok) {
+    const e = new Error(`HTTP ${res.status} — ${url}`)
+    e.status = res.status
+    throw e
+  }
+  return res.json()
+}
+
 export function wait(ms) {
   return new Promise((r) => setTimeout(r, ms))
 }

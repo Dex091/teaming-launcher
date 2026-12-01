@@ -38,7 +38,19 @@ contextBridge.exposeInMainWorld('teaming', {
     install: call('mods:install'),
     list: call('mods:list'),
     remove: call('mods:remove'),
-    toggle: call('mods:toggle')
+    toggle: call('mods:toggle'),
+    categories: call('mods:categories'),
+    project: call('mods:project'),
+    versions: call('mods:versions'),
+    updates: call('mods:updates'),
+    onProgress: on('mods:progress')
+  },
+  inst: {
+    list: call('inst:list'),
+    create: call('inst:create'),
+    update: call('inst:update'),
+    remove: call('inst:delete'),
+    worlds: call('inst:worlds')
   },
   pack: {
     status: () => ipcRenderer.invoke('pack:status'),
