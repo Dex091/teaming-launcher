@@ -73,7 +73,7 @@ class ChecksTest {
 		var gson = new com.google.gson.Gson();
 		GuardServer.Config old = gson.fromJson("{\"packUrl\":\"x\"}", GuardServer.Config.class);
 		assertEquals("log", old.anticheat.fly);
-		assertEquals("kick", old.anticheat.clientInject);
+		assertEquals("log", old.anticheat.clientInject);
 		GuardServer.Config part = gson.fromJson("{\"anticheat\":{\"fly\":\"kick\"}}", GuardServer.Config.class);
 		assertEquals("kick", part.anticheat.fly);
 		assertEquals(8, part.anticheat.flagsToKick);
