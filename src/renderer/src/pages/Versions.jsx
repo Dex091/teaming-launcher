@@ -213,6 +213,7 @@ function InstancePage({ inst, selected, busy, settings, system, toast, onBack, o
   const [tab, setTab] = useState('content')
   const [confirm, setConfirm] = useState(false)
   const ctx = { mc: inst.mc, loader: inst.loader, pack: inst.kind === 'pack' }
+  const vanilla = inst.kind !== 'custom' && inst.loader === 'vanilla'
   const remove = async () => {
     if (!confirm) return setConfirm(true)
     const r = await api.inst.remove({ key: inst.key })
@@ -250,15 +251,21 @@ function InstancePage({ inst, selected, busy, settings, system, toast, onBack, o
             <button className="icon-btn" title={t("Папка")} onClick={() => api.openInstance(inst.profile, '')}>
               <Folder size={15} />
             </button>
-            {inst.kind === 'custom' && (
-              <button className={`icon-btn ${confirm ? 'danger' : ''}`} title={confirm ? t("Точно удалить? Миры в ней тоже удалятся") : t("Удалить")} onClick={remove}>
-                <X size={15} />
+            {inst.kind !== 'pack' && (
+              <button className={`btn del-btn ${confirm ? 'on' : ''}`} onClick={remove} onMouseLeave={() => setConfirm(false)}>
+                <X size={14} /> {confirm ? t("Точно удалить?") : t("Удалить")}
               </button>
             )}
           </div>
         </div>
       </div>
-      {confirm && <div className="cat-target warn">{t("Нажми ещё раз, чтобы удалить сборку вместе с мирами")}</div>}
+      {confirm && (
+        <div className="cat-target warn">
+          {vanilla
+            ? t("Нажми ещё раз — удалятся файлы версии {0}. Миры останутся: у ванильных версий они общие", [inst.mc])
+            : t("Нажми ещё раз, чтобы удалить сборку вместе с мирами")}
+        </div>
+      )}
       <div className="cat-top">
         <div className="tabs">
           {[

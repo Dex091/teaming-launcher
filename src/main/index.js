@@ -649,7 +649,13 @@ ipcMain.handle(
   })
 )
 ipcMain.handle('inst:worlds', wrap(async ({ profile }) => ({ worlds: await listWorlds(gameDirOf(profile)) })))
-ipcMain.handle('inst:delete', wrap(async ({ key }) => deleteInstance(dirs, key)))
+ipcMain.handle(
+  'inst:delete',
+  wrap(async ({ key }) => {
+    if (game || packBusy) throw new Error(t("Сначала закрой игру — потом удаляй сборку"))
+    return deleteInstance(dirs, key, pack && packProfile(pack).pack)
+  })
+)
 
 // Модпак
 ipcMain.handle('pack:status', async () => {

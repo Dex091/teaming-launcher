@@ -10,6 +10,14 @@ import { getLang } from '../../shared/i18n/index.js'
  */
 export const WHATS_NEW = [
   {
+    v: '0.1.25',
+    date: '2026-12-01',
+    items: [
+      { icon: '🗑️', ru: 'Любую сборку, кроме нашего модпака, теперь можно удалить в «Версиях».', en: 'Any profile except our modpack can now be deleted in Versions.' },
+      { icon: '🌍', ru: 'Лаунчер теперь только на русском и английском.', en: 'The launcher is now available in Russian and English only.' }
+    ]
+  },
+  {
     v: '0.1.24',
     date: '2026-12-01',
     items: [

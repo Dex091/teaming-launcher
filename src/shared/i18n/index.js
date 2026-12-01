@@ -2,20 +2,12 @@
 // Нет перевода — показывается русский текст, поэтому новая фраза никогда не «ломает» экран.
 // {0}, {1}… — подстановки: t('Модпак · {0}/{1}', [done, total]).
 import en from './en.js'
-import tr from './tr.js'
-import fa from './fa.js'
-import th from './th.js'
-import de from './de.js'
 
 export const LANGS = [
   { id: 'ru', name: 'Русский' },
-  { id: 'en', name: 'English' },
-  { id: 'tr', name: 'Türkçe' },
-  { id: 'fa', name: 'فارسی', rtl: true },
-  { id: 'th', name: 'ไทย' },
-  { id: 'de', name: 'Deutsch' }
+  { id: 'en', name: 'English' }
 ]
-const DICTS = { en, tr, fa, th, de }
+const DICTS = { en }
 
 /** Язык по системе: если он из наших — он, иначе английский (русский — для русской системы). */
 export function detectLang(locale = globalThis.navigator?.language) {

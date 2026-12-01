@@ -329,7 +329,6 @@ export default {
   "Неверное имя файла": "Invalid file name",
   "Выбери версию игры": "Choose a game version",
   "Загрузчик {0} пока не поддерживается лаунчером": "The launcher doesn't support the {0} loader yet",
-  "Удалить можно только свою сборку": "Only your own profiles can be deleted",
   "Небезопасный путь в модпаке: {0}": "Unsafe path in the modpack: {0}",
   "Ищу модпак…": "Looking up the modpack…",
   "Скачиваю {0}": "Downloading {0}",
@@ -395,7 +394,6 @@ export default {
   "свои настройки": "custom settings",
   "{0} модов": "{0} mods",
   "последний запуск {0}": "last played {0}",
-  "Точно удалить? Миры в ней тоже удалятся": "Delete for sure? Its worlds will be deleted too",
   "Выбрана": "Selected",
   "Выбрать": "Select",
   "Нажми ещё раз, чтобы удалить сборку вместе с мирами": "Click again to delete the profile along with its worlds",
@@ -427,5 +425,9 @@ export default {
   "{0} не поддерживает {1}": "{0} doesn't support {1}",
   "Скачиваю установщик {0} {1}": "Downloading the {0} {1} installer",
   "Устанавливаю {0} {1} — это может занять минуту": "Installing {0} {1} — this may take a minute",
-  "{0} не установился — подробности в консоли": "{0} failed to install — see the console for details"
+  "{0} не установился — подробности в консоли": "{0} failed to install — see the console for details",
+  "Наш модпак удалить нельзя — он нужен для сервера": "Our modpack can't be deleted — the server needs it",
+  "Сначала закрой игру — потом удаляй сборку": "Close the game first, then delete the profile",
+  "Точно удалить?": "Delete for sure?",
+  "Нажми ещё раз — удалятся файлы версии {0}. Миры останутся: у ванильных версий они общие": "Click again to delete the {0} game files. Worlds stay — vanilla versions share them"
 }

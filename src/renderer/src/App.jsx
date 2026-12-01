@@ -18,7 +18,7 @@ import Versions from './pages/Versions.jsx'
 import Skin from './pages/Skin.jsx'
 import { LOADER_LABEL } from './components/PlayBar.jsx'
 import Console from './pages/Console.jsx'
-import { t, getLang, setLang } from '../../shared/i18n/index.js'
+import { t, getLang, setLang, LANGS } from '../../shared/i18n/index.js'
 
 const api = window.teaming
 const MAX_LOG = 4000
@@ -71,11 +71,13 @@ export default function App() {
     api.system().then(setSystem)
     api.settings.get().then((s) => {
       // язык хранится в настройках (переживает переустановку) и дублируется в localStorage — чтобы окно сразу открывалось на нём
-      if (s.lang && s.lang !== getLang()) {
+      // язык, которого больше нет в лаунчере, заменяем на системный (ru или en)
+      const known = LANGS.some((l) => l.id === s.lang)
+      if (known && s.lang !== getLang()) {
         setLang(s.lang)
         return location.reload()
       }
-      if (!s.lang) api.settings.set({ ...s, lang: getLang() })
+      if (!known) api.settings.set({ ...s, lang: getLang() })
       setSettings(s)
     })
     api.versions().then(setVersions)

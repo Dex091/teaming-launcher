@@ -77,7 +77,7 @@ export async function listInstances(dirs, pack) {
     folders = (await fsp.readdir(path.join(dirs.root, 'instances'), { withFileTypes: true })).filter((d) => d.isDirectory()).map((d) => d.name)
   } catch {}
   for (const f of folders) {
-    const m = /^(.+)-(fabric|forge)$/.exec(f)
+    const m = /^(.+)-(fabric|forge|neoforge|quilt)$/.exec(f)
     if (!out.has(f) && !all[f]?.custom && m) add(f, { mc: m[1], loader: m[2], kind: 'auto', profile: { mc: m[1], loader: m[2] } })
   }
   for (const [key, m] of Object.entries(all)) {
@@ -107,12 +107,21 @@ export async function createInstance(dirs, { name, mc, loader, ...rest }) {
   return key
 }
 
-/** Удаляет свою сборку вместе с папкой (миры внутри тоже). Автоматические и модпак не трогаем. */
-export async function deleteInstance(dirs, key) {
+/**
+ * Удаляет сборку. Своя и автоматическая — вместе с папкой (миры внутри тоже).
+ * Ванильная: у неё общая папка игры с мирами — удаляем только файлы версии из versions/.
+ * Наш модпак (packKey) не удаляется: без него не пустит сервер.
+ */
+export async function deleteInstance(dirs, key, packKey) {
+  if (!validKey(key)) throw new Error(t("Сборка не найдена"))
+  if (key === packKey || key === 'teaming-pack') throw new Error(t("Наш модпак удалить нельзя — он нужен для сервера"))
   const m = instancesMeta(dirs)[key]
-  if (!validKey(key) || !m?.custom) throw new Error(t("Удалить можно только свою сборку"))
-  await fsp.rm(path.join(dirs.root, 'instances', key), { recursive: true, force: true })
-  await patchInstance(dirs, key, null)
+  const vanilla = !m?.custom && (m?.loader === 'vanilla' || key.endsWith('-vanilla'))
+  if (vanilla) {
+    const mc = m?.mc || key.replace(/-vanilla$/, '')
+    if (validKey(mc)) await fsp.rm(path.join(dirs.versions, mc), { recursive: true, force: true })
+  } else await fsp.rm(path.join(dirs.root, 'instances', key), { recursive: true, force: true })
+  if (m) await patchInstance(dirs, key, null)
 }
 
 /** Миры сборки (папки saves/ с level.dat): свежие сверху, с иконкой и числом датапаков. */

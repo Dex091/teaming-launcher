@@ -22,7 +22,7 @@
   --r-lg: 22px;
   --r-md: 14px;
   --r-sm: 10px;
-  --sans: 'Inter', 'Vazirmatn', 'Noto Sans Thai', 'Segoe UI', sans-serif;
+  --sans: 'Inter', 'Segoe UI', sans-serif;
   --mono: 'JetBrains Mono', Consolas, monospace;
   --ease: cubic-bezier(0.22, 1, 0.36, 1);
   --shadow: 0 24px 60px -24px rgba(0, 0, 0, 0.9);
@@ -514,6 +514,8 @@ input { font: inherit; color: inherit; }
 .inst-ava.l-forge { background: linear-gradient(135deg, #6f85b3, #2e3a57 60%, #171c2b); }
 .inst-ava.l-neoforge { background: linear-gradient(135deg, #f3a35b, #c2541c 55%, #5a2008); }
 .inst-ava.l-quilt { background: linear-gradient(135deg, #c39bff, #7a4cc9 55%, #2f1a5c); }
+.btn.del-btn { color: #ff9aa8; }
+.btn.del-btn:hover, .btn.del-btn.on { background: rgba(255, 110, 130, 0.18); color: #ffd0d6; }
 .icon-btn.danger { color: #ff8a9a; background: rgba(255, 110, 130, 0.14); }
 .toast.ok { background: rgba(14, 30, 22, 0.92); border: 1px solid rgba(93, 255, 176, 0.35); color: #d6ffe9; box-shadow: 0 20px 50px -12px rgba(93, 255, 176, 0.3); }
 
@@ -637,7 +639,6 @@ input { font: inherit; color: inherit; }
 .lang-btn:hover { background: rgba(255, 255, 255, 0.09); }
 .lang-btn.on { border-color: var(--orange); background: rgba(var(--accent-rgb), 0.14); }
 /* фарси: окно остаётся как есть, слоган читается справа налево */
-:root[data-rtl='1'] .tagline { direction: rtl; width: fit-content; text-align: right; }
 
 /* ─────────── выбор оформления ─────────── */
 .theme-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 8px; }
