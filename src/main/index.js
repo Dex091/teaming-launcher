@@ -609,6 +609,7 @@ ipcMain.handle('game:launch', async (_e, { profile, server }) => {
       idlePresence()
       // вылет — находим отчёт и коротко объясняем причину
       const crash = code ? await findCrash(prepared.gameDir, startedAt).catch(() => null) : null
+      if (crash?.kind === 'slowExit') return send('game:state', { state: 'idle', code: 0 }) // долгое закрытие — не ошибка
       if (crash) lastCrash = crash.file
       send('game:state', { state: 'idle', code, crash })
     })

@@ -19,8 +19,9 @@ async function newest(dir, re, since) {
 export async function findCrash(gameDir, since) {
   const report = await newest(path.join(gameDir, 'crash-reports'), /^crash-.*\.txt$/, since)
   const text = report ? await fsp.readFile(report, 'utf8').catch(() => '') : ''
-  // «Watchdog (Client shutdown…)» — игра просто долго закрывалась, это не вылет
-  if (report && !/Watchdog \(Client shutdown/.test(text)) {
+  // «Watchdog (Client shutdown…)» — игра уже всё сохранила, но долго закрывалась, и сторож Minecraft её добил: это не вылет
+  if (report && /Watchdog \(Client shutdown/.test(text)) return { kind: 'slowExit', cause: '', file: report }
+  if (report) {
     const desc = /^Description: (.+)$/m.exec(text)?.[1]?.trim() || ''
     const exc = /^([\w.$]+(?:Exception|Error)\b.*)$/m.exec(text)?.[1]?.trim() || ''
     if (/OutOfMemoryError|Java heap space/.test(text.slice(0, 4000))) return { kind: 'memory', cause: exc, file: report }
