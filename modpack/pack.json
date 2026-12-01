@@ -6,7 +6,7 @@
   "minecraft": "26.3",
   "loader": "fabric",
   "server": true,
-  "updated": "2026-12-01T17:38:45.643Z",
+  "updated": "2026-12-01T19:05:23.856Z",
   "files": [
     {
       "path": "config/animatica.properties",
@@ -1117,6 +1117,15 @@
       "version": "26.3.0",
       "env": "*",
       "url": "https://github.com/Dex091/teaming-launcher/releases/download/modpack-files/2afbb668607fa67e6bfa.jar"
+    },
+    {
+      "path": "mods/veinminer-fabric-2.14.1.jar",
+      "sha1": "de5426620dffca570bde47c7f6f2b2569c3a0b1a",
+      "size": 998164,
+      "title": "Veinminer",
+      "version": "2.14.1",
+      "env": "*",
+      "url": "https://github.com/Dex091/teaming-launcher/releases/download/modpack-files/de5426620dffca570bde.jar"
     },
     {
       "path": "mods/visuality-0.7.15+26.3.jar",
