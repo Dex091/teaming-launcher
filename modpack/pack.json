@@ -6,7 +6,7 @@
   "minecraft": "26.3",
   "loader": "fabric",
   "server": true,
-  "updated": "2026-12-01T13:49:14.842Z",
+  "updated": "2026-12-01T17:38:45.643Z",
   "files": [
     {
       "path": "config/animatica.properties",
@@ -793,6 +793,15 @@
       "version": "2.3.1+26.3.x",
       "env": "*",
       "url": "https://github.com/Dex091/teaming-launcher/releases/download/modpack-files/e618db246e40fb685b23.jar"
+    },
+    {
+      "path": "mods/journeymap-fabric-26.3-6.0.11.jar",
+      "sha1": "1c3167ce5ae4d93dae174a767537789f7bc6ddd2",
+      "size": 4390864,
+      "title": "Journeymap",
+      "version": "26.3-6.0.11",
+      "env": "*",
+      "url": "https://github.com/Dex091/teaming-launcher/releases/download/modpack-files/1c3167ce5ae4d93dae17.jar"
     },
     {
       "path": "mods/lambdynamiclights-4.13.0+26.3.jar",
