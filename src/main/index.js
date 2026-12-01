@@ -599,7 +599,9 @@ ipcMain.handle('game:launch', async (_e, { profile, server }) => {
     })
     game = child
     send('game:state', { state: 'running', pid: child.pid })
-    setPresence({ details: server ? t("На сервере {0}", [brand.server.name]) : t("В игре"), timestamps: { start: Date.now() } })
+    const { mc, loader } = resolveProfile(profile)
+    const core = { fabric: 'Fabric', forge: 'Forge', neoforge: 'NeoForge', quilt: 'Quilt' }[loader]
+    setPresence({ details: server ? t("На сервере {0}", [brand.server.name]) : t("В игре"), state: `Minecraft ${mc}${core ? ' · ' + core : ''}`, timestamps: { start: Date.now() } })
     if (settings.hideOnLaunch && !process.env.TEAMING_TEST_LAUNCH) setTimeout(() => game && win?.hide(), 4000)
     child.on('exit', async (code) => {
       game = null
