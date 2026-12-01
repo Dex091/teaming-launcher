@@ -17,6 +17,12 @@ import net.minecraft.resources.Identifier;
 final class ClientScan {
 	private ClientScan() {}
 
+	private static com.google.gson.JsonObject read(net.minecraft.server.packs.resources.Resource r) throws java.io.IOException {
+		try (var in = r.openAsReader()) {
+			return com.google.gson.JsonParser.parseReader(in).getAsJsonObject();
+		}
+	}
+
 	/** Главные классы популярных чит-клиентов: если они в процессе, но не в папке mods — их подгрузили инжектом. */
 	private static final String[] CHEAT_CLASSES = {
 			"meteordevelopment.meteorclient.MeteorClient",
@@ -62,6 +68,23 @@ final class ClientScan {
 					img = javax.imageio.ImageIO.read(in);
 				}
 				if (img != null && Checks.transparentShare(img) > 0.25) out.add("xray:прозрачный " + b + " в " + res.get().sourcePackId());
+			} catch (Throwable ignored) {}
+			// другие паки (Xray Ultimate) текстуру не трогают, а меняют модель: вместо куба — тонкие рёбра
+			try {
+				var bs = rm.getResource(Identifier.withDefaultNamespace("blockstates/" + b + ".json"));
+				if (bs.isEmpty() || "vanilla".equals(bs.get().sourcePackId())) continue;
+				String model = Checks.firstModel(read(bs.get()));
+				for (int depth = 0; model != null && depth < 8; depth++) {
+					Identifier id = Identifier.parse(model);
+					var m = rm.getResource(Identifier.fromNamespaceAndPath(id.getNamespace(), "models/" + id.getPath() + ".json"));
+					if (m.isEmpty()) break;
+					var json = read(m.get());
+					if (json.has("elements")) {
+						if (Checks.partialCube(json)) out.add("xray:модель " + b + " в " + bs.get().sourcePackId());
+						break;
+					}
+					model = json.has("parent") ? json.get("parent").getAsString() : null;
+				}
 			} catch (Throwable ignored) {}
 		}
 		// шейдеры ресурспака умеют показывать руду сквозь камень; паки из сборки сервер узнает по SHA1 и пропустит

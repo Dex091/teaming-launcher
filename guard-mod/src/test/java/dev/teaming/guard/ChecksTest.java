@@ -78,4 +78,14 @@ class ChecksTest {
 		assertEquals("kick", part.anticheat.fly);
 		assertEquals(8, part.anticheat.flagsToKick);
 	}
+
+	/** Xray Ultimate: камень — каркас из тонких пластин; обычный куб и пак с поворотами камня — не X-ray. */
+	@Test
+	void xrayModel() {
+		var p = (java.util.function.Function<String, com.google.gson.JsonObject>) s -> com.google.gson.JsonParser.parseString(s).getAsJsonObject();
+		assertEquals("block/xray/stone", Checks.firstModel(p.apply("{\"variants\":{\"\":[{\"model\":\"block/xray/stone\"},{\"model\":\"block/xray/stone_mirrored\"}]}}")));
+		assertEquals("block/stone", Checks.firstModel(p.apply("{\"variants\":{\"\":{\"model\":\"block/stone\",\"y\":90}}}")));
+		assertTrue(Checks.partialCube(p.apply("{\"elements\":[{\"from\":[0,0,0],\"to\":[16,16,0.5]},{\"from\":[0,0,15.5],\"to\":[16,16,16]}]}")));
+		assertFalse(Checks.partialCube(p.apply("{\"elements\":[{\"from\":[0,0,0],\"to\":[16,16,16]}]}")));
+	}
 }

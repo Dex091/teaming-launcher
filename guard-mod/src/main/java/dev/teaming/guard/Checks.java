@@ -10,6 +10,26 @@ import java.util.Locale;
 public final class Checks {
 	private Checks() {}
 
+	/** Модель из blockstates/*.json: первый вариант (объект или список), multipart не разбираем. */
+	public static String firstModel(com.google.gson.JsonObject bs) {
+		if (!bs.has("variants")) return null;
+		for (var e : bs.getAsJsonObject("variants").entrySet()) {
+			var v = e.getValue().isJsonArray() ? e.getValue().getAsJsonArray().get(0) : e.getValue();
+			return v.getAsJsonObject().get("model").getAsString();
+		}
+		return null;
+	}
+
+	/** У модели есть элемент меньше целого куба 0..16 — так X-ray паки делают камень «каркасом». */
+	public static boolean partialCube(com.google.gson.JsonObject model) {
+		for (var el : model.getAsJsonArray("elements")) {
+			var from = el.getAsJsonObject().getAsJsonArray("from");
+			var to = el.getAsJsonObject().getAsJsonArray("to");
+			for (int i = 0; i < 3; i++) if (from.get(i).getAsDouble() > 0 || to.get(i).getAsDouble() < 16) return true;
+		}
+		return false;
+	}
+
 	/** Аргументы JVM, через которые в игру подгружают чужой код (инжект-клиенты). */
 	public static List<String> badJvmArgs(List<String> args) {
 		List<String> out = new ArrayList<>();
