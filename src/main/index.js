@@ -14,6 +14,10 @@ import { initUpdater } from './core/updater.js'
 import { identityFiles, ensureIdentity } from './core/identity.js'
 import { ensureServerEntry } from './core/servers.js'
 import { findCrash } from './core/crash.js'
+import { setPresence } from './core/discord.js'
+
+const openedAt = Date.now()
+const idlePresence = () => setPresence({ details: t("В лаунчере"), timestamps: { start: openedAt } })
 import { t, setLang, detectLang } from '../shared/i18n/index.js'
 
 let win = null
@@ -595,10 +599,12 @@ ipcMain.handle('game:launch', async (_e, { profile, server }) => {
     })
     game = child
     send('game:state', { state: 'running', pid: child.pid })
+    setPresence({ details: server ? t("На сервере {0}", [brand.server.name]) : t("В игре"), timestamps: { start: Date.now() } })
     if (settings.hideOnLaunch && !process.env.TEAMING_TEST_LAUNCH) setTimeout(() => game && win?.hide(), 4000)
     child.on('exit', async (code) => {
       game = null
       win?.show()
+      idlePresence()
       // вылет — находим отчёт и коротко объясняем причину
       const crash = code ? await findCrash(prepared.gameDir, startedAt).catch(() => null) : null
       if (crash) lastCrash = crash.file
@@ -607,6 +613,7 @@ ipcMain.handle('game:launch', async (_e, { profile, server }) => {
     child.on('error', (err) => {
       game = null
       win?.show()
+      idlePresence()
       send('game:state', { state: 'idle', code: -1, error: err.message })
     })
     return { ok: true }
@@ -631,6 +638,7 @@ app.whenReady().then(async () => {
   // язык сообщений из главного процесса (ошибки, прогресс) — тот же, что в окне
   setLang(process.env.TEAMING_LANG || (await loadSettings(dirs)).lang || detectLang(app.getLocale()))
   createWindow()
+  idlePresence()
   updater = initUpdater({ brand, send, canRestart: () => !game && !packBusy })
   if (process.env.TEAMING_UPDATE_TEST) updateTest(process.env.TEAMING_UPDATE_TEST)
   // Отладка: TEAMING_UPDATE_AUTOINSTALL=1 — как только обновление скачано, «нажать» перезапуск

@@ -9,6 +9,11 @@ import { getLang } from '../../shared/i18n/index.js'
  * Текст: только ru и en — на остальных языках интерфейса окно показывается на английском.
  */
 export const WHATS_NEW = [
+  {
+    v: '0.1.21',
+    date: '2026-12-01',
+    items: [{ icon: '🎮', ru: 'Статус в Discord: друзья видят, что вы в Teaming Launcher, а в игре — что вы на сервере Teaming.', en: 'Discord status: friends see you are in Teaming Launcher, and in game — that you are on the Teaming server.' }]
+  },
   { v: '0.1.20', date: '2026-11-30', minor: true },
   {
     v: '0.1.19',
