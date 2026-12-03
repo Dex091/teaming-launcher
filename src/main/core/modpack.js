@@ -23,6 +23,24 @@ export function parseEntry(s) {
   return { source: m[1], id: m[2], version: m[3] }
 }
 
+/**
+ * Пак сменил id (teaming-pack → magic-medium): старая папка сборки больше не нужна.
+ * Миры и скриншоты игрока не трогаем, остальное удаляем; пустую папку — целиком.
+ */
+export async function dropOldPackDir(dirs, pack) {
+  const OLD = 'teaming-pack'
+  if (!pack?.id || pack.id === OLD) return
+  const dir = path.join(dirs.root, 'instances', OLD)
+  const keep = new Set(['saves', 'screenshots'])
+  let left = 0
+  for (const e of await fsp.readdir(dir, { withFileTypes: true }).catch(() => [])) {
+    const p = path.join(dir, e.name)
+    if (keep.has(e.name) && (await fsp.readdir(p).catch(() => [])).length) left++
+    else await fsp.rm(p, { recursive: true, force: true })
+  }
+  if (!left) await fsp.rm(dir, { recursive: true, force: true })
+}
+
 export const packProfile = (pack) => ({ mc: pack.minecraft, loader: pack.loader, pack: pack.id || 'teaming-pack' })
 
 const stateFile = (gameDir) => path.join(gameDir, '.teaming-pack.json')

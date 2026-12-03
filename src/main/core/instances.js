@@ -114,7 +114,7 @@ export async function createInstance(dirs, { name, mc, loader, ...rest }) {
  */
 export async function deleteInstance(dirs, key, packKey) {
   if (!validKey(key)) throw new Error(t("Сборка не найдена"))
-  if (key === packKey || key === 'teaming-pack') throw new Error(t("Наш модпак удалить нельзя — он нужен для сервера"))
+  if (key === packKey) throw new Error(t("Наш модпак удалить нельзя — он нужен для сервера"))
   const m = instancesMeta(dirs)[key]
   const vanilla = !m?.custom && (m?.loader === 'vanilla' || key.endsWith('-vanilla'))
   if (vanilla) {

@@ -10,7 +10,7 @@ import { loadSettings, saveSettings, totalMb } from './core/settings.js'
 import { loaderSupport, prepareProfile, instanceDir } from './core/loaders.js'
 import { searchMods, installMod, listContent, removeContent, toggleContent, getCategories, getProject, getVersions, checkUpdates } from './core/mods.js'
 import { instancesMeta, instanceKey, validKey, applyOverrides, addPlaytime, listInstances, createInstance, deleteInstance, patchInstance, importModpack, listWorlds, OVERRIDABLE } from './core/instances.js'
-import { packStatus, installPack, packProfile, loadPack } from './core/modpack.js'
+import { packStatus, installPack, packProfile, loadPack, dropOldPackDir } from './core/modpack.js'
 import { initUpdater } from './core/updater.js'
 import { identityFiles, ensureIdentity } from './core/identity.js'
 import { ensureServerEntry } from './core/servers.js'
@@ -33,6 +33,7 @@ const refreshPack = () =>
     .then((p) => (pack = p))
     .finally(() => (packLoading = null)))
 const packReady = refreshPack()
+packReady.then((p) => dropOldPackDir(dirs, p)).catch(() => {})
 // ключ CurseForge вшивается при сборке из secrets.json (см. electron.vite.config.mjs)
 const cfKey = __CF_KEY__ || brand.curseforgeApiKey || ''
 let updater = null
