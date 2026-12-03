@@ -6,7 +6,7 @@
   "minecraft": "1.21.1",
   "loader": "neoforge",
   "server": true,
-  "updated": "2026-12-03T20:06:25.885Z",
+  "updated": "2026-12-03T20:31:10.610Z",
   "files": [
     {
       "path": "config/alshanex_familiars-server.toml",
@@ -843,31 +843,6 @@
       "path": "config/visuality/particle_emitters/entity_hit.json",
       "sha1": "5762a004803d76226e223a47e72779966b6cda23",
       "size": 683
-    },
-    {
-      "path": "config/voicechat/category-volumes.properties",
-      "sha1": "c9f8fd05a81e609071657f5c4c27d5cd377c5b12",
-      "size": 46
-    },
-    {
-      "path": "config/voicechat/player-volumes.properties",
-      "sha1": "c77eeb6fb16c2844e9bbcf19667d30c9401212d5",
-      "size": 44
-    },
-    {
-      "path": "config/voicechat/translations.properties",
-      "sha1": "383e00e7dd0d5f00daa2ffcfd24c939d255dc7e3",
-      "size": 1182
-    },
-    {
-      "path": "config/voicechat/voicechat-client.properties",
-      "sha1": "f50e4ba654f59511c04e675fc7b904261762050e",
-      "size": 5063
-    },
-    {
-      "path": "config/voicechat/voicechat-server.properties",
-      "sha1": "f3a0592c061bd1944d5f6c520ec078b50cdf3728",
-      "size": 3072
     },
     {
       "path": "config/waystones-common.toml",
@@ -1819,14 +1794,6 @@
       "title": "Visuality: Reforged",
       "version": "3.0.0",
       "url": "https://github.com/Dex091/teaming-launcher/releases/download/modpack-files/9786f023733a302b582b.jar"
-    },
-    {
-      "path": "mods/voicechat-neoforge-1.21.1-2.6.22.jar",
-      "sha1": "3b2001d8df61fe6dc03dcd5f5cd4a8f49821feb0",
-      "size": 4918442,
-      "title": "Simple Voice Chat",
-      "version": "1.21.1-2.6.22",
-      "url": "https://github.com/Dex091/teaming-launcher/releases/download/modpack-files/3b2001d8df61fe6dc03d.jar"
     },
     {
       "path": "mods/waystones-neoforge-1.21.1-21.1.47.jar",
