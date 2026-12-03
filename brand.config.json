@@ -16,7 +16,7 @@
     "name": "Teaming",
     "address": "45.11.18.95",
     "port": 25008,
-    "motd": "§6§l✦ §e§lTEAMING §6§l✦ §8│ §fСервер сообщества\n§d✿ Вместе мы строим §8• §bFabric 26.3"
+    "motd": "§6§l✦ §e§lTEAMING §6§l✦ §8│ §fСервер сообщества\n§d✿ Magic Medium §8• §bNeoForge 1.21.1"
   },
   "links": {
     "site": "",
@@ -35,11 +35,11 @@
   "modpack": {
     "id": "teaming-pack",
     "name": "Teaming Pack",
-    "description": "Сборка сервера Teaming: оптимизация, шейдеры и удобства. Ставится одной кнопкой.",
+    "description": "Сборка сервера Teaming «Magic Medium»: магия, приключения, оптимизация и шейдеры. Ставится одной кнопкой.",
     "server": true,
     "_note": "Состав пака (версия, загрузчик, моды) берётся из GitHub: <repo>/modpack/pack.json",
-    "minecraft": "26.3",
-    "loader": "fabric",
+    "minecraft": "1.21.1",
+    "loader": "neoforge",
     "mods": [
       "modrinth:fabric-api",
       "modrinth:sodium",

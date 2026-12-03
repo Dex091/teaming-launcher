@@ -1,107 +1,257 @@
 {
   "id": "teaming-pack",
   "name": "Teaming Pack",
-  "description": "Сборка сервера Teaming: оптимизация, шейдеры и удобства. Ставится одной кнопкой.",
-  "version": "2",
-  "minecraft": "26.3",
-  "loader": "fabric",
+  "description": "Сборка сервера Teaming «Magic Medium»: магия, приключения, оптимизация и шейдеры. Ставится одной кнопкой.",
+  "version": "3",
+  "minecraft": "1.21.1",
+  "loader": "neoforge",
   "server": true,
-  "updated": "2026-12-01T19:05:23.856Z",
+  "updated": "2026-12-03T20:06:25.885Z",
   "files": [
     {
-      "path": "config/animatica.properties",
-      "sha1": "da39a3ee5e6b4b0d3255bfef95601890afd80709",
-      "size": 0
+      "path": "config/alshanex_familiars-server.toml",
+      "sha1": "ce7d35dd976e6206ed0be3833e2ba887e6b42ae0",
+      "size": 145
     },
     {
-      "path": "config/axiom/axiom.json",
-      "sha1": "4f9f38581efff04412e9b02ae9b37d14449f4669",
-      "size": 9490
+      "path": "config/ambientsounds-client.json",
+      "sha1": "e29bba5ead5073bd4f0149c3c6738084d8d8e307",
+      "size": 4198
     },
     {
-      "path": "config/axiom/imgui.ini",
-      "sha1": "7ed3c78961e04742912ce8b5af074478aed10391",
-      "size": 1966
+      "path": "config/apotheosis/apotheosis.cfg",
+      "sha1": "989e7d55be3ec37ce802e54d04b4c56a000c5c2f",
+      "size": 4494
     },
     {
-      "path": "config/BBEConfig.json",
-      "sha1": "23460abf17da92beb088b43b8d3f6cf886deb264",
-      "size": 1684
+      "path": "config/apotheosis/apothic_attributes.cfg",
+      "sha1": "a3f6f93f2e18025b9273b8bcb7d901f92c1bed4e",
+      "size": 5285
     },
     {
-      "path": "config/betteradvancements.json",
-      "sha1": "5dda9b4b4344438cfbe7733a71d95f0cecfec7f1",
-      "size": 684
+      "path": "config/apotheosis/apothic_enchanting.cfg",
+      "sha1": "511b08ab432a831951c654e08c2fb4746196d858",
+      "size": 718
     },
     {
-      "path": "config/betterf3.json",
-      "sha1": "cae8c05cda14a64fd87019211dce2739f6cb74cf",
-      "size": 2870
+      "path": "config/apotheosis/enchantments.cfg",
+      "sha1": "d816411b7ed9c808a1d423ec7f98329b2bf58928",
+      "size": 68454
     },
     {
-      "path": "config/bookshelfinspector-config.yml",
-      "sha1": "0f065ce6af795217e9e6276dbd2d7a2a1174c5f2",
-      "size": 89
+      "path": "config/apotheosis/name_generation.cfg",
+      "sha1": "f3f3e824c2328e927459b4b97ea0f84d4c59bf5c",
+      "size": 49781
     },
     {
-      "path": "config/chatanimation.json",
-      "sha1": "0e16bfe22cb29c0f2b5597ba5d7b7a66dc61aea1",
-      "size": 185
+      "path": "config/apothic_spawners.cfg",
+      "sha1": "5140892f31892d4d90f1704dfcd6a94ce5a33719",
+      "size": 1145
     },
     {
-      "path": "config/cherishedworlds-client.toml",
-      "sha1": "5947a4e6bb95f4a2a737d32185e642c4e59bd7e1",
-      "size": 154
+      "path": "config/appleskin-client.toml",
+      "sha1": "8f167f14bbd81163f78c5e3459dcffdb50225117",
+      "size": 1376
     },
     {
-      "path": "config/collective.json5",
-      "sha1": "c1624f54bd7a0d62ba11ec281fb6baf6901874ac",
-      "size": 2471
+      "path": "config/ars_additions-common.toml",
+      "sha1": "f51c94954afc34b82d05f793f60a41c282c74b17",
+      "size": 394
     },
     {
-      "path": "config/continuity.json",
-      "sha1": "cf257d0b5056c2b9fb88f9300d8c27a56a639a6a",
-      "size": 61
+      "path": "config/ars_additions-server.toml",
+      "sha1": "2fa4123cfc61f457a37093a161bee912ade0b839",
+      "size": 2175
     },
     {
-      "path": "config/controlify/controlify.json",
-      "sha1": "731fc68a2a782878539f3ce52e7f6d488738fc43",
-      "size": 563
+      "path": "config/ars_additions/glyph_mark.toml",
+      "sha1": "89894dd81b5bda3c564ae05a8455b0f3c700bf67",
+      "size": 825
     },
     {
-      "path": "config/controlify/profile-1.json",
-      "sha1": "d7b51cb79b00045e8d3429935add23e65dc37575",
-      "size": 2184
+      "path": "config/ars_additions/glyph_recall.toml",
+      "sha1": "3e50b4d3ce5d0c63b55f6872a6566d667d5a4aab",
+      "size": 706
     },
     {
-      "path": "config/cropsloverain.toml",
-      "sha1": "20751e26d0ddbb069e53da0e888c6ae71513501a",
-      "size": 542
+      "path": "config/ars_elemental-client.toml",
+      "sha1": "5784ecadd9f23566a71511f86b391b699ca226a9",
+      "size": 211
     },
     {
-      "path": "config/cutthrough-client.toml",
-      "sha1": "5ac8a3e80bfdc00f50ec9d988086affc70827d2f",
-      "size": 247
+      "path": "config/ars_elemental-common.toml",
+      "sha1": "b72d1fc7830e612bd1e5b394c8742bf248dd3f1f",
+      "size": 3975
     },
     {
-      "path": "config/daycount.json5",
-      "sha1": "6c91f5253cc97e07907090971a61bbfd0a26185c",
-      "size": 1155
+      "path": "config/ars_elemental-startup.toml",
+      "sha1": "8bbc81d904f5738708216ac74dcb4a0834ce274f",
+      "size": 389
     },
     {
-      "path": "config/detailarmorbar.json",
-      "sha1": "5b7b93254f47a3ceb26785040ae47ab804db6f75",
-      "size": 1422
+      "path": "config/ars_nouveau-client.toml",
+      "sha1": "c0bbdcaa016c1f297ced7b70c4ce24893a3ea721",
+      "size": 2792
     },
     {
-      "path": "config/elytratrails.json",
-      "sha1": "1e1bf43955ca6e46c4d3343ba2cb464e20890e92",
-      "size": 4183
+      "path": "config/ars_nouveau-common.toml",
+      "sha1": "63575688e1c5ac2af1c986a2089b9659e5509409",
+      "size": 2910
+    },
+    {
+      "path": "config/ars_nouveau-server.toml",
+      "sha1": "0771ba8806a0ddcf95a7c6a8e5ccec7e97d05dc5",
+      "size": 2060
+    },
+    {
+      "path": "config/ars_nouveau-startup.toml",
+      "sha1": "594e8fb927125ea087aa9c986c507e07399d5ca3",
+      "size": 256
+    },
+    {
+      "path": "config/artifacts/client.toml",
+      "sha1": "36c575dfb0019d3a6bcd7bb2722175bf686baa64",
+      "size": 1013
+    },
+    {
+      "path": "config/artifacts/general.toml",
+      "sha1": "4bc41887501bf15deec55e25f98dd82183a20709",
+      "size": 2326
+    },
+    {
+      "path": "config/artifacts/items.toml",
+      "sha1": "f8b45b911f357d02aae9298fe96d31682767b55c",
+      "size": 20343
+    },
+    {
+      "path": "config/asynclocator.toml",
+      "sha1": "8429f10b32372c1d434de7c980866d3a06170b7e",
+      "size": 1644
+    },
+    {
+      "path": "config/betterdungeons-neoforge-1_21.toml",
+      "sha1": "188a675e11bc7ebe44ba3b495b502b4e966c9bda",
+      "size": 3486
+    },
+    {
+      "path": "config/betterstrongholds-neoforge-1_21.toml",
+      "sha1": "9a344f54f80a0f1437e542e4b7b39deef89c3aed",
+      "size": 621
+    },
+    {
+      "path": "config/betterstrongholds/neoforge-1_21/armorstands.json",
+      "sha1": "4ba041cd72c840bb78e50fbdf16dcc976986c8e4",
+      "size": 1391
+    },
+    {
+      "path": "config/betterstrongholds/neoforge-1_21/itemframes.json",
+      "sha1": "58558894cbb068d637881b1fe063d92d08933589",
+      "size": 920
+    },
+    {
+      "path": "config/betterstrongholds/neoforge-1_21/ores.json",
+      "sha1": "383938da0f67e1dc4d2741fe24ca2385535c0aff",
+      "size": 346
+    },
+    {
+      "path": "config/betterstrongholds/neoforge-1_21/rareblocks.json",
+      "sha1": "16efa9f483e217a5625fd5fc0e8db37ac5c9daf9",
+      "size": 238
+    },
+    {
+      "path": "config/betterstrongholds/neoforge-1_21/README.txt",
+      "sha1": "ee9c20aeefab7187288a4289d129a3155efa5823",
+      "size": 2830
+    },
+    {
+      "path": "config/betterstrongholds/README.txt",
+      "sha1": "00ed29b440752cac0617bd7d2c44c971097e2c8c",
+      "size": 719
+    },
+    {
+      "path": "config/betterwitchhuts-neoforge-1_21.toml",
+      "sha1": "aa452838ef75b6d75ffecb24eff1981c9731c23e",
+      "size": 404
+    },
+    {
+      "path": "config/chunky/config.json",
+      "sha1": "a8157f2e1e649b891aaccb8ec83d38c84429c82a",
+      "size": 146
+    },
+    {
+      "path": "config/corpse-server.toml",
+      "sha1": "741422c678902068793cb2a82f1a4e51943a5764",
+      "size": 1092
+    },
+    {
+      "path": "config/corpsecurioscompat-common.toml",
+      "sha1": "7881a7c689ef991bc3bfa1bb09bff284326f1688",
+      "size": 623
+    },
+    {
+      "path": "config/creativecore-client.json",
+      "sha1": "2ac12a74fc6c40a697dfeb4ee9eda22e9241a6b7",
+      "size": 23
+    },
+    {
+      "path": "config/creativecore.json",
+      "sha1": "b97078641402978a24ffe8af190038943b99438a",
+      "size": 274
+    },
+    {
+      "path": "config/curios-client.toml",
+      "sha1": "7e66e02fbf04b28e7de60c4e675d2b5168be5ec6",
+      "size": 766
+    },
+    {
+      "path": "config/curios-common.toml",
+      "sha1": "2805359d4ad1ce08ef52cc73f84a96dafdc41024",
+      "size": 159
+    },
+    {
+      "path": "config/curios-server.toml",
+      "sha1": "8ccde45d5edd3767324231935fe07ac2318a0eb5",
+      "size": 483
+    },
+    {
+      "path": "config/dummmmmmy-client.toml",
+      "sha1": "2d64e26eb39f5cec0859d8aae6a13b2d0dde18ef",
+      "size": 1548
+    },
+    {
+      "path": "config/dummmmmmy-common.toml",
+      "sha1": "06b0487cf6f21e68ab14144b10a97bda5b7277f0",
+      "size": 1496
+    },
+    {
+      "path": "config/dynamic_fps.json",
+      "sha1": "5f36b2ea290645ee34d943220a14b54ee5ea5be5",
+      "size": 3
+    },
+    {
+      "path": "config/emf_compat.json",
+      "sha1": "06517b225bd3c1c5177ff2f2232ee573fefe9793",
+      "size": 59
+    },
+    {
+      "path": "config/enchanted-client.toml",
+      "sha1": "d68fdec1ea2958d8f3dce986923c03e9dee9d54f",
+      "size": 103
+    },
+    {
+      "path": "config/enchanted-server.toml",
+      "sha1": "57acf348489869f3520949c68e67de6c770d8214",
+      "size": 981
+    },
+    {
+      "path": "config/enchdesc.json",
+      "sha1": "7afc913d0110cfd7e1379ab056448b76feb6900b",
+      "size": 2059
     },
     {
       "path": "config/entity_model_features.json",
-      "sha1": "051282e31300ffde932d2a025db3fbe20ff3eb97",
-      "size": 1340
+      "sha1": "41b8dba9f4aa26ae3c7b511d6c5db3afcb7de5f9",
+      "size": 1258
     },
     {
       "path": "config/entity_texture_features.json",
@@ -114,39 +264,79 @@
       "size": 2248
     },
     {
-      "path": "config/ferritecore.mixin.properties",
-      "sha1": "aafd66bf7a4957b81edab38a7d9dd791dd8b44b5",
-      "size": 815
+      "path": "config/etf_warnings.json",
+      "sha1": "1573fc320a363b30a1a5e4cae1d4596ec177085d",
+      "size": 28
     },
     {
-      "path": "config/flashback/imgui.ini",
-      "sha1": "8fe7a7c05a1cbcd5e889656988ce43050595e8fa",
-      "size": 635
+      "path": "config/explorerscompass-client.toml",
+      "sha1": "b2ccdb787003f339e668f98bca79e88dc41ee290",
+      "size": 515
     },
     {
-      "path": "config/forgeconfigapiport.toml",
-      "sha1": "945e388c4165af7ad3ffa3bfcd89c1f0ccb14451",
-      "size": 523
+      "path": "config/explorerscompass-common.toml",
+      "sha1": "326a57e5e3b496298d4d080b699e012c2ea506a6",
+      "size": 2138
     },
     {
-      "path": "config/fullscreenfix.properties",
-      "sha1": "70219779e452d3e622fb2a88df22f08bc158e0af",
-      "size": 178
+      "path": "config/extrasounds.json",
+      "sha1": "0aa517cd5af7beac6638f8d2832b01156d459b53",
+      "size": 970
     },
     {
-      "path": "config/GlowingTorchflower/main.conf",
-      "sha1": "6d68bf2ae0bbd1669fd6afddf02355aba044084d",
-      "size": 675
+      "path": "config/familiarslib-server.toml",
+      "sha1": "bd7cdccaa99bb680bfcd7d394da311458c4fab2e",
+      "size": 142
+    },
+    {
+      "path": "config/farmersdelight-client.toml",
+      "sha1": "649ffb20a99fa6a43ce25a5207c5461fee9f135d",
+      "size": 476
+    },
+    {
+      "path": "config/farmersdelight-common.toml",
+      "sha1": "94acfbb88ae7c6618e0650aaa867eaaef8b9783a",
+      "size": 3817
+    },
+    {
+      "path": "config/ferritecore-mixin.toml",
+      "sha1": "117f758af35aac859c535d5d2da96c5747a87aea",
+      "size": 1603
+    },
+    {
+      "path": "config/fml.toml",
+      "sha1": "9fca24533100755c12e7d1a82f8c524d0a163ff6",
+      "size": 1550
+    },
+    {
+      "path": "config/forbidden_arcanus-common.toml",
+      "sha1": "0e300cbcd414fb2ae5dfbb00a975ef74ea6459a7",
+      "size": 912
+    },
+    {
+      "path": "config/gametechbcs_spellbooks-common.toml",
+      "sha1": "ac7dc9c5c52e6c6abb7242da4273bb880a67c931",
+      "size": 330
+    },
+    {
+      "path": "config/gtbcs_spell_lib-client.toml",
+      "sha1": "37490e68f2a8c9d391a4eaa011d4a897c1746d9d",
+      "size": 394
+    },
+    {
+      "path": "config/hexalia-common.toml",
+      "sha1": "aba3b1372d003a46a5b4f1f4cb86df4a3454ae2e",
+      "size": 1972
+    },
+    {
+      "path": "config/illagerinvasion-server.toml",
+      "sha1": "f81c06e47b8d148cf120bd9b5a88114f4d4fea81",
+      "size": 1684
     },
     {
       "path": "config/immediatelyfast.json",
-      "sha1": "f1c3588297242ea9ab494c9519088cc28c714ddf",
-      "size": 951
-    },
-    {
-      "path": "config/immersive-hotbar.json5",
-      "sha1": "374a3bccb9b25c630d2e4d078ed4b241ed3017cd",
-      "size": 1646
+      "sha1": "9005fdfb4eeaa64cf158b244b263aa5347d03db0",
+      "size": 1114
     },
     {
       "path": "config/iris-excluded.json",
@@ -155,53 +345,93 @@
     },
     {
       "path": "config/iris.properties",
-      "sha1": "ad6e1594ba677a305c1650043c1099bc97febb28",
-      "size": 316
+      "sha1": "8ffaa937ecb78c2318b2a78b6dd327f8d09bd36d",
+      "size": 314
     },
     {
-      "path": "config/iteminteractions-client.toml",
-      "sha1": "751382708d86d7a5f4577150663452c7a89df370",
-      "size": 2726
+      "path": "config/irons_spellbooks_spell_config/global_config.json",
+      "sha1": "3fd1649e33039ce955191888a01c0742aa31a0f9",
+      "size": 257
     },
     {
-      "path": "config/iteminteractions-server.toml",
-      "sha1": "f4eef835ac7e4c075ae02b3bbbc7659335f04346",
-      "size": 473
+      "path": "config/irons_spellbooks-client.toml",
+      "sha1": "2c4f69fd310f6dc5b635637729d5e5b2c1304085",
+      "size": 3571
     },
     {
-      "path": "config/jamlib/known_suspicious_jars.txt",
-      "sha1": "da39a3ee5e6b4b0d3255bfef95601890afd80709",
-      "size": 0
+      "path": "config/irons_spellbooks-server.toml",
+      "sha1": "cd2ef1556b033d39ea10f40f629bc5f181bbc821",
+      "size": 5334
     },
     {
-      "path": "config/lambdynlights.toml",
-      "sha1": "8d7e5d9830c7c379231d9988429f847a9b43b656",
-      "size": 5270
+      "path": "config/jade/hide-blocks.json",
+      "sha1": "a503776a467ca75d97916f99bf665dbf64a521a9",
+      "size": 149
     },
     {
-      "path": "config/libjf-config-core-v2.json5",
-      "sha1": "54b8c5e058783d562f98c4cdb57d69ed9864b911",
-      "size": 87
+      "path": "config/jade/hide-entities.json",
+      "sha1": "ef2152a130cc5ff42903c76e69c3e4279d94b9e7",
+      "size": 243
     },
     {
-      "path": "config/libjf-translate-v1.json5",
-      "sha1": "d3e56dcb919fd2274ba9c2e49d902a700c893779",
-      "size": 144
+      "path": "config/jade/jade.json",
+      "sha1": "8ea73ab5be986b34ee05bf2dcef295f59dcde376",
+      "size": 1089
     },
     {
-      "path": "config/libjf-web-v1.json5",
-      "sha1": "ba70089c8663a9e8f8f6039a382c698442fcccad",
-      "size": 518
+      "path": "config/jade/plugins.json",
+      "sha1": "147afa4f2f57df724ed8ac8ad57b61b94fcd99f5",
+      "size": 3916
     },
     {
-      "path": "config/light-overlay.json5",
-      "sha1": "bf779efa7581293d3371d482e0056e777164be4d",
-      "size": 564
+      "path": "config/jade/sort-order.json",
+      "sha1": "69c1185a6d100a715f0fc6e2f44f4e26a3ccb768",
+      "size": 2824
     },
     {
-      "path": "config/litematica.json",
-      "sha1": "43cd53cb691b258315f56ed97bc14d0cc634d94a",
-      "size": 13068
+      "path": "config/jei/blacklist.json",
+      "sha1": "a8a4458dce77bc89e82e71719ad2cc14b2739d39",
+      "size": 19
+    },
+    {
+      "path": "config/jei/client/default/jei-client.ini",
+      "sha1": "1b7814e565c4927d84d2f5cfa723c9dcb6b84180",
+      "size": 16752
+    },
+    {
+      "path": "config/jei/client/default/jei-colors.ini",
+      "sha1": "1044f6310eb4e62253c9d9e1ba3a9313599b310e",
+      "size": 1655
+    },
+    {
+      "path": "config/jei/client/default/jei-debug.ini",
+      "sha1": "d02dc7d7cf1c8ced3ef1f9253a0bbadb6580d56d",
+      "size": 1174
+    },
+    {
+      "path": "config/jei/client/default/jei-mod-id-format.ini",
+      "sha1": "6106cc9c99906ea9da4854730887379ec1e8b256",
+      "size": 863
+    },
+    {
+      "path": "config/jei/client/ingredient-list-mod-sort-order.ini",
+      "sha1": "f7efce8a8684206d1d6565c8f03e24c5ead4aee6",
+      "size": 834
+    },
+    {
+      "path": "config/jei/client/ingredient-list-type-sort-order.ini",
+      "sha1": "14c52936474131d88e3b698ce265c3b45998705d",
+      "size": 287
+    },
+    {
+      "path": "config/jei/client/recipe-category-sort-order.ini",
+      "sha1": "14a93a7483dbf9be2f80ee8766ecab0da5c020c6",
+      "size": 3007
+    },
+    {
+      "path": "config/jei/server/world/default/jei-server.ini",
+      "sha1": "3b29a935a0381ea91b117a759180362b33f2a732",
+      "size": 760
     },
     {
       "path": "config/lithium.properties",
@@ -209,24 +439,104 @@
       "size": 267
     },
     {
-      "path": "config/malilib.json",
-      "sha1": "4ffd073c742e248b3d0abdf70c590d95fedc98cc",
-      "size": 1144
+      "path": "config/lithostitched.json",
+      "sha1": "9ae03c2dafdba47d9518aae1865d20e5abadbe03",
+      "size": 273
+    },
+    {
+      "path": "config/lodestone-client.toml",
+      "sha1": "9ba4f131b02a7c4d3f8509c3a7701ffbfec9312f",
+      "size": 925
+    },
+    {
+      "path": "config/lootr-client.toml",
+      "sha1": "bdf2664a9c266bc275de77b91eb7fc3b7f7d37a3",
+      "size": 1301
+    },
+    {
+      "path": "config/lootr-common.toml",
+      "sha1": "7d397225e5497b0943d2eb74ede48ee884dd0988",
+      "size": 9040
+    },
+    {
+      "path": "config/mahoutsukai-client.toml",
+      "sha1": "c901541f0424548c18a287dd6957f52949c23705",
+      "size": 2663
+    },
+    {
+      "path": "config/mahoutsukai-server.toml",
+      "sha1": "0fb0bcdbd9cd1ca6758b7d8b7fbf0a10eee091b3",
+      "size": 60717
+    },
+    {
+      "path": "config/malum-client-1.toml.bak",
+      "sha1": "c898071141fae8ae9885418a12ba4f74828781fd",
+      "size": 977
+    },
+    {
+      "path": "config/malum-client-2.toml.bak",
+      "sha1": "c898071141fae8ae9885418a12ba4f74828781fd",
+      "size": 977
+    },
+    {
+      "path": "config/malum-client-3.toml.bak",
+      "sha1": "c898071141fae8ae9885418a12ba4f74828781fd",
+      "size": 977
+    },
+    {
+      "path": "config/malum-client-4.toml.bak",
+      "sha1": "c898071141fae8ae9885418a12ba4f74828781fd",
+      "size": 977
+    },
+    {
+      "path": "config/malum-client.toml",
+      "sha1": "c898071141fae8ae9885418a12ba4f74828781fd",
+      "size": 977
+    },
+    {
+      "path": "config/malum-common.toml",
+      "sha1": "f712c7deaa9cc4275b68b73067beb60ba04008fd",
+      "size": 1881
+    },
+    {
+      "path": "config/mezz_config/client/default/settings.ini",
+      "sha1": "37c6c10d605efbf78119e1fea0d6d0b06ba9ca77",
+      "size": 1452
+    },
+    {
+      "path": "config/modernfix-common.toml",
+      "sha1": "84439141a9dbc2f96212967ea8437d420d8d9c8e",
+      "size": 105
     },
     {
       "path": "config/modernfix-mixins.properties",
-      "sha1": "1ade592f3a61a6eb012561e6c27040804460e748",
-      "size": 4318
+      "sha1": "de9a401766aed247a6e75ac9a675b8dceec9c923",
+      "size": 5759
     },
     {
-      "path": "config/modmenu.json",
-      "sha1": "54dd4a624297ab4f36a4c201f2621ed8d08bfe6d",
-      "size": 842
+      "path": "config/modonomicon-client.toml",
+      "sha1": "b8cf01b532010ca7e6a16689e69d1fe5ec376915",
+      "size": 563
+    },
+    {
+      "path": "config/modopedia-server.toml",
+      "sha1": "9aca66152ba354e5859943a30677c16f07779602",
+      "size": 94
+    },
+    {
+      "path": "config/moonlight-client.toml",
+      "sha1": "e88b87fb5f58e4f6b55b5f41abac3dadf1d62860",
+      "size": 2320
+    },
+    {
+      "path": "config/moonlight-common.toml",
+      "sha1": "1f62002e06c865342690eea17511a19503da3d5d",
+      "size": 960
     },
     {
       "path": "config/moreculling.toml",
-      "sha1": "e9915226484e7607c67354f8579f23cee9f6b7ce",
-      "size": 495
+      "sha1": "0700962f9731f2c9689263e6c25db710668c6df4",
+      "size": 540
     },
     {
       "path": "config/MouseTweaks.cfg",
@@ -234,134 +544,124 @@
       "size": 135
     },
     {
-      "path": "config/naturally_trimmed.json5",
-      "sha1": "f302a92015cc8a10214b4278b63c0a7e0baa5d19",
-      "size": 2130
+      "path": "config/mowziesmobs-client.toml",
+      "sha1": "35672ec497330e7ef0143aa9ff5f0daccab3bd92",
+      "size": 980
     },
     {
-      "path": "config/notenoughanimations.json",
-      "sha1": "ea4648f60613f7140fc3d47f238c7fb3ff5b95ae",
-      "size": 3357
+      "path": "config/mowziesmobs-common.toml",
+      "sha1": "deec1315d9c15484f26eeddfe25abe3594bcf79a",
+      "size": 37854
     },
     {
-      "path": "config/packed_packs/__version.json",
-      "sha1": "d5e38b85ca379bff7651ba5e88c2ed642b4041c4",
-      "size": 18
+      "path": "config/naturesaura-common.toml",
+      "sha1": "3151cfba4dc6d3dfd50dd90b61153dff22dc3327",
+      "size": 5628
     },
     {
-      "path": "config/packed_packs/config.json",
-      "sha1": "97be34b95ab88479ab81f29153149d89036cc579",
-      "size": 636
-    },
-    {
-      "path": "config/packed_packs/config.meta.json",
-      "sha1": "34296ea1ef0470c3b628cf55c5a192ad6a632f89",
-      "size": 144
-    },
-    {
-      "path": "config/packed_packs/preferences.properties",
-      "sha1": "771c5dc231def46d5084ec4a1a5492699116cafa",
-      "size": 184
-    },
-    {
-      "path": "config/packed_packs/profiles/resourcepacks/Default Config.profile.json",
-      "sha1": "0e43dc0452a8e5d0527ec0d4b79ba62998a4b4de",
-      "size": 1589
-    },
-    {
-      "path": "config/particle_effects.json5",
-      "sha1": "d1f35575e3d5cc31b51e8e7989d8dd255e257abe",
-      "size": 25
-    },
-    {
-      "path": "config/particlerain/config.json",
-      "sha1": "1676c71f3041cc4e42cbf5e2b53ea39be4fe5929",
-      "size": 984
-    },
-    {
-      "path": "config/particlerain/particles.json",
-      "sha1": "70fb65f1fe6e023c878ea10da8b1ab050e130477",
+      "path": "config/naturescompass-client.toml",
+      "sha1": "18a1ac2e9777023e5c050d94f15d9b173671b547",
       "size": 444
     },
     {
-      "path": "config/pickupnotifications.toml",
-      "sha1": "1a0578171385bc6c2d3d0395fc31655586865138",
-      "size": 1239
+      "path": "config/naturescompass-common.toml",
+      "sha1": "42db63bed3bbc7f493f04476516f3ff10df1acdb",
+      "size": 2227
     },
     {
-      "path": "config/pickupnotifier-client.toml",
-      "sha1": "1c05bd05a27be71ab4defcba8da7d2ec00bba030",
-      "size": 4598
+      "path": "config/neoforge-client.toml",
+      "sha1": "b51515abb0c65a891514baffb4c78d2357ecd1ed",
+      "size": 578
     },
     {
-      "path": "config/pickupnotifier-server.toml",
-      "sha1": "a234eb9ca366f7cd4fdf961003fab9f8d6c20316",
-      "size": 233
+      "path": "config/neoforge-common.toml",
+      "sha1": "2e904b9a9bf2c03e8dfe4d0b3b43dee9965c062b",
+      "size": 1050
     },
     {
-      "path": "config/reachbehind-client.toml",
-      "sha1": "349bba55355efaace7dcac278c7d5822676bdcff",
-      "size": 901
+      "path": "config/neoforge-server.toml",
+      "sha1": "536538f1f29efb49318318113530bd4fd74c235b",
+      "size": 1177
     },
     {
-      "path": "config/reachbehind-common.toml",
-      "sha1": "c9868d8261167f4a0e9fc32331a6902a231bb3ac",
-      "size": 557
+      "path": "config/neovitae-client.toml",
+      "sha1": "035800d9e60eb6e5ba4a032eb67d6c1fcd6c56b3",
+      "size": 507
     },
     {
-      "path": "config/respackopts/_respackopts.conf",
-      "sha1": "2f86c375605ccaaa40e96eb3c959f75a41454326",
-      "size": 456
+      "path": "config/neovitae-server.toml",
+      "sha1": "c84d597d0daa61a3fd009298b5ee1ff4b2ce7142",
+      "size": 12419
     },
     {
-      "path": "config/rightclickharvest.json5",
-      "sha1": "22eb8db23a5f0bf00773dca85d7285b8297e9f90",
-      "size": 662
+      "path": "config/neovitae/materials.json",
+      "sha1": "502f60c6618276c6dc6d792ba23eafb4ecc13da2",
+      "size": 6889
     },
     {
-      "path": "config/screenshotgallery.json",
-      "sha1": "f120d349a932d94e04e2797557823dc2807a82f0",
-      "size": 168
+      "path": "config/notenoughanimations.json",
+      "sha1": "94adfc50f01a8c0719b38b1c55818984ee8831a8",
+      "size": 3273
     },
     {
-      "path": "config/scribble.client.json",
-      "sha1": "33b96478b65e4fc5ec3662ef891f59c7234379c9",
-      "size": 249
+      "path": "config/occultism-client.toml",
+      "sha1": "75b72bd3566de8d9624625c99e6f34830db01ad9",
+      "size": 6816
     },
     {
-      "path": "config/simplemenu.json5",
-      "sha1": "631933d32e06d62d203522b4d40048befda436bc",
-      "size": 2472
+      "path": "config/occultism-server.toml",
+      "sha1": "e5210bbaaa8e04f5f34977713f45cc3a1cb28d58",
+      "size": 14247
     },
     {
-      "path": "config/simplemenu/background/background.png",
-      "sha1": "8adc9fc3e3bc736d8aa3f506c64d4cc172d27ad3",
-      "size": 8130,
-      "url": "https://github.com/Dex091/teaming-launcher/releases/download/modpack-files/8adc9fc3e3bc736d8aa3.png"
+      "path": "config/occultism-startup.toml",
+      "sha1": "33fb0bb460e9ebea7a4e0a0e4b8482f71513c805",
+      "size": 3002
     },
     {
-      "path": "config/simplemenu/icon/icon_16x16.png",
-      "sha1": "27cf1dfbde6fb255f921a39d862e9af577a5fc7a",
-      "size": 768,
-      "url": "https://github.com/Dex091/teaming-launcher/releases/download/modpack-files/27cf1dfbde6fb255f921.png"
+      "path": "config/openpartiesandclaims-server.toml",
+      "sha1": "ffa2b3ffe4bfe66463d373ee5e8cb7900669e196",
+      "size": 53974
     },
     {
-      "path": "config/simplemenu/icon/icon_32x32.png",
-      "sha1": "7df209482c1912f98bd966ec3dbb00b03b04d323",
-      "size": 2075,
-      "url": "https://github.com/Dex091/teaming-launcher/releases/download/modpack-files/7df209482c1912f98bd9.png"
+      "path": "config/particlerain/config.json",
+      "sha1": "691ac1fc556fbdc0a7a211aef98d1300cf871955",
+      "size": 988
     },
     {
-      "path": "config/simplemenu/logo/edition.png",
-      "sha1": "bc34d6b628bb9f76a90ca738e782b23620643581",
-      "size": 12793,
-      "url": "https://github.com/Dex091/teaming-launcher/releases/download/modpack-files/bc34d6b628bb9f76a90c.png"
+      "path": "config/particular-common.toml",
+      "sha1": "4ed38cf2cd83809628a9c8e3c8137a72d51c7d9d",
+      "size": 12085
     },
     {
-      "path": "config/simplemenu/logo/logo.png",
-      "sha1": "88a1a058c46cd6651ce0f82b058fd9f9b8b4966e",
-      "size": 40444,
-      "url": "https://github.com/Dex091/teaming-launcher/releases/download/modpack-files/88a1a058c46cd6651ce0.png"
+      "path": "config/patchouli-client.toml",
+      "sha1": "fca303723bcd692f1d64b76c7cf303afa46fc142",
+      "size": 1089
+    },
+    {
+      "path": "config/placebo.cfg",
+      "sha1": "a3d7b80b1073ac5baaccaa5691c3fa8409fa4827",
+      "size": 495
+    },
+    {
+      "path": "config/presencefootsteps/userconfig.json",
+      "sha1": "6c3ee6bf2344ae051118823ac1ba02da4f3eb76f",
+      "size": 402
+    },
+    {
+      "path": "config/resourceful-config-web.json",
+      "sha1": "8b854d055069a9fb2254047968579d20778b3a3b",
+      "size": 196
+    },
+    {
+      "path": "config/sauce-server.toml",
+      "sha1": "6e7ef9467ddc5655e16e3628ab0819723915e04d",
+      "size": 502
+    },
+    {
+      "path": "config/sauce-startup.toml",
+      "sha1": "93fefe22a4684c2ced87ee4026a12148f13ba9b6",
+      "size": 298
     },
     {
       "path": "config/skinlayers.json",
@@ -369,14 +669,9 @@
       "size": 497
     },
     {
-      "path": "config/sodium-extra-options.json",
-      "sha1": "989d1f9aef48406427458f430829ca8623ccaa50",
-      "size": 2005
-    },
-    {
-      "path": "config/sodium-extra.properties",
-      "sha1": "e90b2514226a0624cf42112b42477f9872598b89",
-      "size": 360
+      "path": "config/sodium-fingerprint.json",
+      "sha1": "c0d231f3a13eed6ac70dfb515708f6153cf2c7cb",
+      "size": 427
     },
     {
       "path": "config/sodium-mixins.properties",
@@ -385,18 +680,134 @@
     },
     {
       "path": "config/sodium-options.json",
-      "sha1": "190ec9d2a37f2095228f24af290b40cdb099ff32",
-      "size": 743
+      "sha1": "f94c57d0a992e4201e71401c82e2de166bb9bd48",
+      "size": 762
     },
     {
-      "path": "config/sodium-shadowy-path-blocks-options.json",
-      "sha1": "712e4a76bfe3c8768d8786e4f1922094f9cf6f7c",
-      "size": 107
+      "path": "config/sophisticatedbackpacks-common.toml",
+      "sha1": "faab0a1537b5377ed89cf1a2f6e660116a15891b",
+      "size": 118
     },
     {
-      "path": "config/status-effect-bars.json",
-      "sha1": "f3c0ce6ca3e3e842a70cb6a2b50c94dca3f98ffe",
-      "size": 666
+      "path": "config/sophisticatedbackpacks-server.toml",
+      "sha1": "8e64b0930b00db612ecbb06cd8406ba363f7feb7",
+      "size": 24153
+    },
+    {
+      "path": "config/sophisticatedcore-client.toml",
+      "sha1": "27700782a7cd2e3f4a681fcee62fbe28057bca12",
+      "size": 478
+    },
+    {
+      "path": "config/sophisticatedcore-common.toml",
+      "sha1": "48b0a4021072448afe4b5901868a7d30242220a3",
+      "size": 3829
+    },
+    {
+      "path": "config/sound_physics_remastered/occlusion.properties",
+      "sha1": "63e8843f243c38bc7aa44d99ce4f562991890350",
+      "size": 4831
+    },
+    {
+      "path": "config/sound_physics_remastered/reflectivity.properties",
+      "sha1": "95feb43eb67757038518212b08739cb39bb9763e",
+      "size": 4713
+    },
+    {
+      "path": "config/sound_physics_remastered/sound_rates.properties",
+      "sha1": "97573b082bf01eb8bdaa3e43c69d8aa267132d36",
+      "size": 109614
+    },
+    {
+      "path": "config/sound_physics_remastered/soundphysics.properties",
+      "sha1": "d28f5f62aebcbe96ce0ad333b8cb8298776d20f8",
+      "size": 5104
+    },
+    {
+      "path": "config/sounds/chat.json",
+      "sha1": "0a211212411d2c53ccd8e3bc803480807bb8ce58",
+      "size": 588
+    },
+    {
+      "path": "config/sounds/event.json",
+      "sha1": "51e5dc03b50c488314a9a79a63220bed1dbca417",
+      "size": 797
+    },
+    {
+      "path": "config/sounds/mod_utils.json",
+      "sha1": "0d227098e7daa4977322bf4edbb7e36b0c83d175",
+      "size": 41
+    },
+    {
+      "path": "config/sounds/ui.json",
+      "sha1": "35b9b90bc13596c5b9109f1cadb81417722ecadc",
+      "size": 2108
+    },
+    {
+      "path": "config/sounds/world.json",
+      "sha1": "8a152dee53a944ed55614ff7ad036eb354a6a809",
+      "size": 1778
+    },
+    {
+      "path": "config/spark/config.json",
+      "sha1": "33b6644f61573b11848cde9419529737418e0207",
+      "size": 117
+    },
+    {
+      "path": "config/structure_layout_optimizer.jsonc",
+      "sha1": "12aa60b222be5b66d4744e0d02b2232ea20b36f8",
+      "size": 1058
+    },
+    {
+      "path": "config/supplementaries-client.toml",
+      "sha1": "07a4865a5eb0ab735105d999b9a4ffccb9470155",
+      "size": 9306
+    },
+    {
+      "path": "config/supplementaries-common.toml",
+      "sha1": "8ca97c7cdc29e66c4acccce56523942e5130e29f",
+      "size": 33317
+    },
+    {
+      "path": "config/thaumaturge-client.toml",
+      "sha1": "eed2d62d50da80c4cc43ff8db9b76faec30d1d18",
+      "size": 1031
+    },
+    {
+      "path": "config/thaumaturge-common.toml",
+      "sha1": "d4dba1a9423f4b86518faf0de7b694ee53778c98",
+      "size": 8564
+    },
+    {
+      "path": "config/thaumaturge-server.toml",
+      "sha1": "c0ebb32fc4e45a24961fa0d6cded0ceb67ee074d",
+      "size": 9559
+    },
+    {
+      "path": "config/thaumaturge/aspect_index.json",
+      "sha1": "88653ab9ca1eabac5a9fdd1367fb04fd523b29a2",
+      "size": 1190739,
+      "url": "https://github.com/Dex091/teaming-launcher/releases/download/modpack-files/88653ab9ca1eabac5a9f.json"
+    },
+    {
+      "path": "config/theurgy-client.toml",
+      "sha1": "55da96b38a57103882bb861206d9a2f6ab150e5f",
+      "size": 723
+    },
+    {
+      "path": "config/theurgy-server.toml",
+      "sha1": "d2454c009a453dc8a8f79b9045d852b519c0e00f",
+      "size": 796
+    },
+    {
+      "path": "config/toms_storage-common.toml",
+      "sha1": "59b3401c12ac8337f5ebba44223b5f86673d7336",
+      "size": 844
+    },
+    {
+      "path": "config/toms_storage-server.toml",
+      "sha1": "c4db75e3d8d696eebadd268b839506aece450f97",
+      "size": 1933
     },
     {
       "path": "config/transition.json",
@@ -409,29 +820,144 @@
       "size": 47
     },
     {
-      "path": "config/vehicleupgrade-client.toml",
-      "sha1": "0e41d524a6f55d5fe50724314c321346ec3d7e52",
-      "size": 1054
+      "path": "config/visuality/config.toml",
+      "sha1": "a84a58e84c8c8d13e996c892254cffffe11f5ea2",
+      "size": 389
     },
     {
-      "path": "config/vehicleupgrade-common.toml",
-      "sha1": "39414cea2d6084c859d824182b5a16012c50f769",
-      "size": 675
+      "path": "config/visuality/particle_emitters/block_ambient.json",
+      "sha1": "11396a47a5409a16cfc9a42f232778c6229689b3",
+      "size": 1081
     },
     {
-      "path": "config/vehicleupgrade-server.toml",
-      "sha1": "395d24290493da4483ce9e4593dddae0b633149d",
-      "size": 3439
+      "path": "config/visuality/particle_emitters/block_step.json",
+      "sha1": "bd4788dd1998fac53045829328c1d3fa605a61e0",
+      "size": 219
     },
     {
-      "path": "config/visuality.json",
-      "sha1": "982c8918dda8716d165cc352efab57ea6fca29a2",
-      "size": 1046
+      "path": "config/visuality/particle_emitters/entity_armor.json",
+      "sha1": "e9a563ff0c7ee2225b0765eac43174c2bc158e22",
+      "size": 737
     },
     {
-      "path": "config/worldplaytimereborn/config.json",
-      "sha1": "9b129f9fc46e74b60a8a83a144e77aae4fab38a5",
-      "size": 307
+      "path": "config/visuality/particle_emitters/entity_hit.json",
+      "sha1": "5762a004803d76226e223a47e72779966b6cda23",
+      "size": 683
+    },
+    {
+      "path": "config/voicechat/category-volumes.properties",
+      "sha1": "c9f8fd05a81e609071657f5c4c27d5cd377c5b12",
+      "size": 46
+    },
+    {
+      "path": "config/voicechat/player-volumes.properties",
+      "sha1": "c77eeb6fb16c2844e9bbcf19667d30c9401212d5",
+      "size": 44
+    },
+    {
+      "path": "config/voicechat/translations.properties",
+      "sha1": "383e00e7dd0d5f00daa2ffcfd24c939d255dc7e3",
+      "size": 1182
+    },
+    {
+      "path": "config/voicechat/voicechat-client.properties",
+      "sha1": "f50e4ba654f59511c04e675fc7b904261762050e",
+      "size": 5063
+    },
+    {
+      "path": "config/voicechat/voicechat-server.properties",
+      "sha1": "f3a0592c061bd1944d5f6c520ec078b50cdf3728",
+      "size": 3072
+    },
+    {
+      "path": "config/waystones-common.toml",
+      "sha1": "dc7d510a94f7d9e4650a910ac702ecedbcdddc72",
+      "size": 6493
+    },
+    {
+      "path": "config/xaero/lib/client.cfg",
+      "sha1": "45cccfb3eb8a7a784bd4c29539e5558445f90bcf",
+      "size": 26
+    },
+    {
+      "path": "config/xaero/lib/common.cfg",
+      "sha1": "8ae8d6ea0330bec2c0db28b109a12443708f1e7b",
+      "size": 236
+    },
+    {
+      "path": "config/xaero/lib/profiles/default.cfg",
+      "sha1": "253bac0f5181c8db8e488832c46a8d40018650cf",
+      "size": 121
+    },
+    {
+      "path": "config/xaero/lib/server_profiles/default.cfg",
+      "sha1": "8efdb5a6c4f4f41a36b531d54592321012491fb2",
+      "size": 75
+    },
+    {
+      "path": "config/xaero/minimap/client.cfg",
+      "sha1": "a18a4a75d6f033c35ecde56c14306760715a3a19",
+      "size": 235
+    },
+    {
+      "path": "config/xaero/minimap/common.cfg",
+      "sha1": "de09f45b29b264432b80d34bb0c336bd552fb9ee",
+      "size": 147
+    },
+    {
+      "path": "config/xaero/minimap/default_radar_categories_client.json",
+      "sha1": "21fd62895118ce2198968bc8feb3ba9e2031f206",
+      "size": 5531
+    },
+    {
+      "path": "config/xaero/minimap/default_radar_categories_server.json",
+      "sha1": "c247867b018103357eb4015059fe209cc562de51",
+      "size": 4597
+    },
+    {
+      "path": "config/xaero/minimap/profiles/default.cfg",
+      "sha1": "f2f6ac1fbc53ce3a08e002735fefd93bed2db8ab",
+      "size": 3825
+    },
+    {
+      "path": "config/xaero/minimap/profiles/info_display_config/default.cfg.txt",
+      "sha1": "2b8d12369471b57bfa6426254b2170bc8e6b3b88",
+      "size": 684
+    },
+    {
+      "path": "config/xaero/minimap/server_profiles/default.cfg",
+      "sha1": "8efdb5a6c4f4f41a36b531d54592321012491fb2",
+      "size": 75
+    },
+    {
+      "path": "config/xaero/world-map/client.cfg",
+      "sha1": "27b70648a1bccd0561ae94c0a1a978f283893dea",
+      "size": 521
+    },
+    {
+      "path": "config/xaero/world-map/common.cfg",
+      "sha1": "c3c64f24c8d33940264147473e4a1c8ba5c219ff",
+      "size": 141
+    },
+    {
+      "path": "config/xaero/world-map/profiles/default.cfg",
+      "sha1": "2f1680b1a14bf8cc756c5911c9b9f90e119a365e",
+      "size": 1619
+    },
+    {
+      "path": "config/xaero/world-map/server_profiles/default.cfg",
+      "sha1": "8efdb5a6c4f4f41a36b531d54592321012491fb2",
+      "size": 75
+    },
+    {
+      "path": "config/xaerohud.txt",
+      "sha1": "9b2b47ea69e26908152d7ed1c6f90222745dced0",
+      "size": 123
+    },
+    {
+      "path": "config/xaeropatreon.txt",
+      "sha1": "da39a3ee5e6b4b0d3255bfef95601890afd80709",
+      "size": 0
     },
     {
       "path": "config/yacl.json5",
@@ -439,962 +965,988 @@
       "size": 250
     },
     {
-      "path": "config/zoomify.json",
-      "sha1": "857e448ad564fa481a693f6aee81936df8788356",
-      "size": 708
+      "path": "mods/alshanex_familiars-1.21.1_v5.0.jar",
+      "sha1": "5ac62a959e6abb2a4810307ceba309d316653eb1",
+      "size": 27059287,
+      "title": "Alshanex",
+      "version": "1.21.1_v5.0",
+      "url": "https://github.com/Dex091/teaming-launcher/releases/download/modpack-files/5ac62a959e6abb2a4810.jar"
     },
     {
-      "path": "mods/animatica-0.6.2+26.3.jar",
-      "sha1": "65fbee1197fcd342d88b34c33856da5c04fa7fed",
-      "size": 116384,
-      "title": "Animatica Refabricated",
-      "version": "0.6.2+26.3",
+      "path": "mods/AmbientSounds_NEOFORGE_v6.3.11_mc1.21.1.jar",
+      "sha1": "9762244f9c116c85a6af3469da686650ed455bb1",
+      "size": 84815086,
+      "title": "AmbientSounds",
+      "version": "6.3.10",
       "env": "client",
-      "url": "https://github.com/Dex091/teaming-launcher/releases/download/modpack-files/65fbee1197fcd342d88b.jar"
+      "url": "https://github.com/Dex091/teaming-launcher/releases/download/modpack-files/9762244f9c116c85a6af.jar"
     },
     {
-      "path": "mods/armor-stand-poses-fabric-26.3-1.4.0.jar",
-      "sha1": "0c6898e27d86ff70e0312f21827a79264127faae",
-      "size": 96305,
-      "title": "Armor Stand Poses",
+      "path": "mods/Apotheosis-1.21.1-8.9.0.jar",
+      "sha1": "2d8b59070a221bcc2e3ea08b3b48cbf034b77c71",
+      "size": 7184314,
+      "title": "Apotheosis",
+      "version": "8.9.0",
+      "url": "https://github.com/Dex091/teaming-launcher/releases/download/modpack-files/2d8b59070a221bcc2e3e.jar"
+    },
+    {
+      "path": "mods/ApothicAttributes-1.21.1-2.11.0.jar",
+      "sha1": "7ff0e452e10cb582c188626a413037e63db9ca04",
+      "size": 319609,
+      "title": "Apothic Attributes",
+      "version": "2.11.0",
+      "url": "https://github.com/Dex091/teaming-launcher/releases/download/modpack-files/7ff0e452e10cb582c188.jar"
+    },
+    {
+      "path": "mods/ApothicEnchanting-1.21.1-1.6.4.jar",
+      "sha1": "d88e75b60e97dae8054ee10f3a92aa2bb812b8b9",
+      "size": 5422885,
+      "title": "Apothic Enchanting",
+      "version": "1.6.4",
+      "url": "https://github.com/Dex091/teaming-launcher/releases/download/modpack-files/d88e75b60e97dae8054e.jar"
+    },
+    {
+      "path": "mods/ApothicSpawners-1.21.1-1.4.0.jar",
+      "sha1": "b3be29751daea738e691db8949cce079e5aae3be",
+      "size": 129784,
+      "title": "Apothic Spawners",
       "version": "1.4.0",
-      "env": "*",
-      "url": "https://github.com/Dex091/teaming-launcher/releases/download/modpack-files/0c6898e27d86ff70e031.jar"
+      "url": "https://github.com/Dex091/teaming-launcher/releases/download/modpack-files/b3be29751daea738e691.jar"
     },
     {
-      "path": "mods/Axiom-6.1.3-for-MC26.3.jar",
-      "sha1": "812809eb6fcfe8be25628767827574f6c2a215aa",
-      "size": 46790230,
-      "title": "Axiom",
-      "version": "6.1.3",
-      "env": "*",
-      "url": "https://github.com/Dex091/teaming-launcher/releases/download/modpack-files/812809eb6fcfe8be2562.jar"
+      "path": "mods/appleskin-neoforge-mc1.21-3.0.9.jar",
+      "sha1": "81cf0e668f991f83ac8820c386fbd6c9c3602246",
+      "size": 75804,
+      "title": "AppleSkin",
+      "version": "3.0.9+mc1.21",
+      "url": "https://github.com/Dex091/teaming-launcher/releases/download/modpack-files/81cf0e668f991f83ac88.jar"
     },
     {
-      "path": "mods/bbe-fabric-1.3.9+mc26.3-mod.jar",
-      "sha1": "151330c3ea5a1c93e841ea4cda0788c93b5b986d",
-      "size": 207630,
-      "title": "BBE",
-      "version": "1.3.9+mc26.3",
-      "env": "client",
-      "url": "https://github.com/Dex091/teaming-launcher/releases/download/modpack-files/151330c3ea5a1c93e841.jar"
+      "path": "mods/architectury-13.0.12-neoforge.jar",
+      "sha1": "646dace27624ac08ad8d229fe15f6601a8b7fbb2",
+      "size": 584731,
+      "title": "Architectury",
+      "version": "13.0.12",
+      "url": "https://github.com/Dex091/teaming-launcher/releases/download/modpack-files/646dace27624ac08ad8d.jar"
     },
     {
-      "path": "mods/BetterAdvancements-Fabric-26.3-0.6.0.78.jar",
-      "sha1": "6f83f06a39d8d131a0a60ccf7de6c25285089d65",
-      "size": 105885,
-      "title": "Better Advancements",
-      "version": "0.6.0.78",
-      "env": "client",
-      "url": "https://github.com/Dex091/teaming-launcher/releases/download/modpack-files/6f83f06a39d8d131a0a6.jar"
+      "path": "mods/ars_additions-1.21.1-21.3.0.jar",
+      "sha1": "ce2440b606acb20b79a42bf7c6c24d163c93241f",
+      "size": 1458261,
+      "title": "Ars Additions",
+      "version": "1.21.1-21.3.0",
+      "url": "https://github.com/Dex091/teaming-launcher/releases/download/modpack-files/ce2440b606acb20b79a4.jar"
     },
     {
-      "path": "mods/BetterF3-20.0.0-Fabric-26.3.jar",
-      "sha1": "418b70684cf0e5a48c861216c86ae97949bc39f7",
-      "size": 719577,
-      "title": "BetterF3",
-      "version": "20.0.0",
-      "env": "client",
-      "url": "https://github.com/Dex091/teaming-launcher/releases/download/modpack-files/418b70684cf0e5a48c86.jar"
+      "path": "mods/ars_elemental-1.21.1-0.7.11.3.jar",
+      "sha1": "7757f06e39eb976172e813ff4899411636b4943b",
+      "size": 2383221,
+      "title": "Ars Elemental",
+      "version": "0.7.11.3",
+      "url": "https://github.com/Dex091/teaming-launcher/releases/download/modpack-files/7757f06e39eb976172e8.jar"
     },
     {
-      "path": "mods/betterstats-5.6.0-beta.2+fn-26.3.jar",
-      "sha1": "53d859f95b2ef78b8663f45a600c9a5eb07b8c09",
-      "size": 410777,
-      "title": "Better Statistics Screen",
-      "version": "5.6.0-beta.2+fabric-26.3",
-      "env": "*",
-      "url": "https://github.com/Dex091/teaming-launcher/releases/download/modpack-files/53d859f95b2ef78b8663.jar"
+      "path": "mods/ars_nouveau-1.21.1-5.14.0.jar",
+      "sha1": "34172009aa3bdef9449e863c4223fdbe947a891d",
+      "size": 19964709,
+      "title": "Ars Nouveau",
+      "version": "5.14.0",
+      "url": "https://github.com/Dex091/teaming-launcher/releases/download/modpack-files/34172009aa3bdef9449e.jar"
     },
     {
-      "path": "mods/bookshelfinspector-fabric-2.4+26.3.jar",
-      "sha1": "7d7557a81651aa5bc15bef49177f89b01ae0e9a1",
-      "size": 408636,
-      "title": "Bookshelf Inspector",
-      "version": "2.4",
-      "env": "*",
-      "url": "https://github.com/Dex091/teaming-launcher/releases/download/modpack-files/7d7557a81651aa5bc15b.jar"
+      "path": "mods/artifacts-neoforge-13.2.5.jar",
+      "sha1": "fb6cd3be2d034dde369ffd7558c95c6daa44189e",
+      "size": 1086922,
+      "title": "Artifacts",
+      "version": "13.2.5",
+      "url": "https://github.com/Dex091/teaming-launcher/releases/download/modpack-files/fb6cd3be2d034dde369f.jar"
     },
     {
-      "path": "mods/BorderlessFullscreen-v2.5.1-mc26.3.jar",
-      "sha1": "89613928490d4e89ffc7731b4da837a299f6f283",
-      "size": 191440,
-      "title": "Borderless Fullscreen",
-      "version": "2.5.1",
-      "env": "client",
-      "url": "https://github.com/Dex091/teaming-launcher/releases/download/modpack-files/89613928490d4e89ffc7.jar"
+      "path": "mods/async-locator-refined-neoforge-1.21.1-1.6.0.jar",
+      "sha1": "287ec5c76bf9f7f8493e789f70759ab993784f5e",
+      "size": 299325,
+      "title": "AsyncLocator-Refined",
+      "version": "1.6.0",
+      "url": "https://github.com/Dex091/teaming-launcher/releases/download/modpack-files/287ec5c76bf9f7f8493e.jar"
     },
     {
-      "path": "mods/chatanimation-fabric-1.3.4+mc26.3.jar",
-      "sha1": "5743ce2bb57f67fd3d6bdd8936a3ee3444b1c143",
-      "size": 432262,
-      "title": "ChatAnimation",
-      "version": "1.3.4",
-      "env": "client",
-      "url": "https://github.com/Dex091/teaming-launcher/releases/download/modpack-files/5743ce2bb57f67fd3d6b.jar"
+      "path": "mods/attributefix-neoforge-1.21.1-21.1.3.jar",
+      "sha1": "7aae849f6d2a6cb1368227407ea5deb552e100ba",
+      "size": 19809,
+      "title": "AttributeFix",
+      "version": "21.1.3",
+      "url": "https://github.com/Dex091/teaming-launcher/releases/download/modpack-files/7aae849f6d2a6cb13682.jar"
     },
     {
-      "path": "mods/cherishedworlds-fabric-18.0.0+26.3.jar",
-      "sha1": "c9bfa0f1fe36082500b88749fda0e443d92d0c9b",
-      "size": 590701,
-      "title": "Cherished Worlds",
-      "version": "18.0.0+26.3",
-      "env": "client",
-      "url": "https://github.com/Dex091/teaming-launcher/releases/download/modpack-files/c9bfa0f1fe36082500b8.jar"
+      "path": "mods/baguettelib-1.21.1-NeoForge-2.0.7.jar",
+      "sha1": "3f4d8f7548a71a93ac60feefad0722d92a42d4bd",
+      "size": 85738,
+      "title": "BaguetteLib",
+      "version": "2.0.7",
+      "url": "https://github.com/Dex091/teaming-launcher/releases/download/modpack-files/3f4d8f7548a71a93ac60.jar"
     },
     {
-      "path": "mods/cloth-config-fabric-26.3.159.jar",
-      "sha1": "9a5cce069380a2047250831dcb19f4ef1b15872d",
-      "size": 1135009,
-      "title": "Cloth Config v26.3",
-      "version": "26.3.159",
-      "env": "*",
-      "url": "https://github.com/Dex091/teaming-launcher/releases/download/modpack-files/9a5cce069380a2047250.jar"
+      "path": "mods/balm-neoforge-1.21.1-21.0.67.jar",
+      "sha1": "68c95ca8a6a87d26199d43ff6978bc94949329e3",
+      "size": 786010,
+      "title": "Balm",
+      "version": "21.0.67",
+      "url": "https://github.com/Dex091/teaming-launcher/releases/download/modpack-files/68c95ca8a6a87d26199d.jar"
     },
     {
-      "path": "mods/collective-26.3.0-8.42.jar",
-      "sha1": "8bdd75360aea25b00038ff8d6e7844d9c8aa31bf",
-      "size": 1084536,
-      "title": "Collective",
-      "version": "8.42",
-      "env": "*",
-      "url": "https://github.com/Dex091/teaming-launcher/releases/download/modpack-files/8bdd75360aea25b00038.jar"
+      "path": "mods/bookshelf-neoforge-1.21.1-21.1.81.jar",
+      "sha1": "efc4cda6da4dd879f24d057ed0a6413764c9ba40",
+      "size": 328813,
+      "title": "Bookshelf",
+      "version": "21.1.81",
+      "url": "https://github.com/Dex091/teaming-launcher/releases/download/modpack-files/efc4cda6da4dd879f24d.jar"
     },
     {
-      "path": "mods/continuity-3.0.1+26.3.jar",
-      "sha1": "63d51781b2c87e3b4b4ca98a133db8c98d3f2afb",
-      "size": 1002033,
-      "title": "Continuity",
-      "version": "3.0.1+26.3",
-      "env": "client",
-      "url": "https://github.com/Dex091/teaming-launcher/releases/download/modpack-files/63d51781b2c87e3b4b4c.jar"
+      "path": "mods/Chunky-NeoForge-1.4.23.jar",
+      "sha1": "ab0c74743a653020fe2dfc4986b43e893947f3e9",
+      "size": 340572,
+      "title": "Chunky",
+      "version": "1.4.23",
+      "url": "https://github.com/Dex091/teaming-launcher/releases/download/modpack-files/ab0c74743a653020fe2d.jar"
     },
     {
-      "path": "mods/controlify-3.5.3+mc26.3-universal.jar",
-      "sha1": "9df91163e9a325c83215df29bf743bd0e4aa544f",
-      "size": 6410187,
-      "title": "Controlify",
-      "version": "3.5.3+mc26.3",
-      "env": "*",
-      "url": "https://github.com/Dex091/teaming-launcher/releases/download/modpack-files/9df91163e9a325c83215.jar"
+      "path": "mods/cloth-config-15.0.140-neoforge.jar",
+      "sha1": "c3e5733ba4503b102589a026000fd5ce0212f6f2",
+      "size": 1163890,
+      "title": "Cloth Config v15 API",
+      "version": "15.0.140",
+      "url": "https://github.com/Dex091/teaming-launcher/releases/download/modpack-files/c3e5733ba4503b102589.jar"
     },
     {
-      "path": "mods/Controlling-fabric-26.3-26.3.3.jar",
-      "sha1": "232a2b50b30b9922be9074a82e74f7424d885e33",
-      "size": 86861,
+      "path": "mods/Clumps-neoforge-1.21.1-19.0.0.1.jar",
+      "sha1": "fa2576297c7bd12b28aa7070e8141792bd66da4c",
+      "size": 18382,
+      "title": "Clumps",
+      "version": "19.0.0.1",
+      "url": "https://github.com/Dex091/teaming-launcher/releases/download/modpack-files/fa2576297c7bd12b28aa.jar"
+    },
+    {
+      "path": "mods/Controlling-neoforge-1.21.1-19.0.7.jar",
+      "sha1": "64b06920d5af018ae39f95fb32543e25f620e093",
+      "size": 77540,
       "title": "Controlling",
-      "version": "26.3.3",
-      "env": "client",
-      "url": "https://github.com/Dex091/teaming-launcher/releases/download/modpack-files/232a2b50b30b9922be90.jar"
+      "version": "19.0.7",
+      "url": "https://github.com/Dex091/teaming-launcher/releases/download/modpack-files/64b06920d5af018ae39f.jar"
     },
     {
-      "path": "mods/cropsloverain-3.2.1.jar",
-      "sha1": "2c3f5e1a56e638d0e3e5e9917d4efa9ae49a35bb",
-      "size": 34251,
-      "title": "Crops Love Rain",
-      "version": "3.2.1",
-      "env": "*",
-      "url": "https://github.com/Dex091/teaming-launcher/releases/download/modpack-files/2c3f5e1a56e638d0e3e5.jar"
+      "path": "mods/corpse-neoforge-1.21.1-1.1.22.jar",
+      "sha1": "0d73e082e4d5c0f185aa8030bcefb68c259d1107",
+      "size": 256780,
+      "title": "Corpse",
+      "version": "1.21.1-1.1.22",
+      "url": "https://github.com/Dex091/teaming-launcher/releases/download/modpack-files/0d73e082e4d5c0f185aa.jar"
     },
     {
-      "path": "mods/cutthrough-v26.3.0-mc26.3.x+fabric.jar",
-      "sha1": "2e719fb824fd09711218080f2ad432f4a22275ef",
-      "size": 26139,
-      "title": "Cut Through",
-      "version": "26.3.0",
-      "env": "client",
-      "url": "https://github.com/Dex091/teaming-launcher/releases/download/modpack-files/2e719fb824fd09711218.jar"
+      "path": "mods/corpsecurioscompat-1.21.1-NeoForge-4.2.1.jar",
+      "sha1": "2461e8df65eb46810ed15ca0771e8fcdaa28edef",
+      "size": 24162,
+      "title": "Corpse Curios Compatibility",
+      "version": "4.2.1",
+      "url": "https://github.com/Dex091/teaming-launcher/releases/download/modpack-files/2461e8df65eb46810ed1.jar"
     },
     {
-      "path": "mods/DayCount-1.6.0-Fabric-mc26.3.jar",
-      "sha1": "f5bd818156d35bee23ced4ed3bccaf42ca9be358",
-      "size": 1103942,
-      "title": "DayCount",
-      "version": "1.6.0-Fabric-mc26.3",
-      "env": "*",
-      "url": "https://github.com/Dex091/teaming-launcher/releases/download/modpack-files/f5bd818156d35bee23ce.jar"
+      "path": "mods/CreativeCore_NEOFORGE_v2.13.57_mc1.21.1.jar",
+      "sha1": "52d236cd4c7756544578e1a1e439f088a0d3837c",
+      "size": 1240330,
+      "title": "CreativeCore",
+      "version": "2.13.57",
+      "url": "https://github.com/Dex091/teaming-launcher/releases/download/modpack-files/52d236cd4c7756544578.jar"
     },
     {
-      "path": "mods/deleteworldstotrash-v26.3.0-mc26.3.x+fabric.jar",
-      "sha1": "60648b8e91725ac752d1b3818ca2ba5a3e6ad68a",
-      "size": 33678,
-      "title": "Delete Worlds To Trash",
-      "version": "26.3.0",
-      "env": "client",
-      "url": "https://github.com/Dex091/teaming-launcher/releases/download/modpack-files/60648b8e91725ac752d1.jar"
+      "path": "mods/curios-neoforge-9.6.1+1.21.1.jar",
+      "sha1": "0655348ff267e114dff016332ea7ed4527b43284",
+      "size": 411934,
+      "title": "Curios API",
+      "version": "9.6.1+1.21.1",
+      "url": "https://github.com/Dex091/teaming-launcher/releases/download/modpack-files/0655348ff267e114dff0.jar"
     },
     {
-      "path": "mods/DetailArmorBarReconstructed-5.3.2-26.3-fabric.jar",
-      "sha1": "eca7889240793fca4479b784e8461b8493239b67",
-      "size": 130087,
-      "title": "Detail Armor Bar Reconstructed",
-      "version": "5.3.2-26.3-fabric",
-      "env": "client",
-      "url": "https://github.com/Dex091/teaming-launcher/releases/download/modpack-files/eca7889240793fca4479.jar"
+      "path": "mods/dummmmmmy-1.21-2.1.2-neoforge.jar",
+      "sha1": "87fb529cbb220a33fedf45a4a6f2269b8e00fffe",
+      "size": 215883,
+      "title": "MmmMmmMmmMmm",
+      "version": "1.21-2.1.2",
+      "url": "https://github.com/Dex091/teaming-launcher/releases/download/modpack-files/87fb529cbb220a33fedf.jar"
     },
     {
-      "path": "mods/dungeons-and-taverns-6.0.2.jar",
-      "sha1": "172ba3915c8da4c46bdf63a24a8cff2b485b838d",
-      "size": 42195203,
-      "title": "Dungeons and Taverns",
-      "version": "6.0.2",
-      "env": "*",
-      "url": "https://github.com/Dex091/teaming-launcher/releases/download/modpack-files/172ba3915c8da4c46bdf.jar"
+      "path": "mods/dynamic-fps-3.11.4+minecraft-1.21.0-neoforge.jar",
+      "sha1": "35b17e95b2b65930116ccc83e0cc358ac1bfcf9e",
+      "size": 220193,
+      "title": "Dynamic FPS",
+      "version": "3.11.4",
+      "url": "https://github.com/Dex091/teaming-launcher/releases/download/modpack-files/35b17e95b2b65930116c.jar"
     },
     {
-      "path": "mods/easyshulkerboxes-v26.3.1-mc26.3.x+fabric.jar",
-      "sha1": "51b7728618a7eff13016687d31180b4eb555ac61",
-      "size": 636703,
-      "title": "Easy Shulker Boxes",
-      "version": "26.3.1",
-      "env": "*",
-      "url": "https://github.com/Dex091/teaming-launcher/releases/download/modpack-files/51b7728618a7eff13016.jar"
+      "path": "mods/emf_compat_core_neoforge_1.21.1_2.4.0.jar",
+      "sha1": "7aa9e6e1e36e4af8666ffe7141fac8e9c6c8e193",
+      "size": 188553,
+      "title": "EMF Compat: Core",
+      "version": "2.4.0",
+      "url": "https://github.com/Dex091/teaming-launcher/releases/download/modpack-files/7aa9e6e1e36e4af8666f.jar"
     },
     {
-      "path": "mods/EclipseUI-fabric-1.0.5-fabric-26.3.jar",
-      "sha1": "1a1fb1dba40e50912684e0745e2363e4ca49d104",
-      "size": 1515518,
-      "title": "EclipseUI",
-      "version": "1.0.5+mc26.3-fabric",
-      "env": "client",
-      "url": "https://github.com/Dex091/teaming-launcher/releases/download/modpack-files/1a1fb1dba40e50912684.jar"
+      "path": "mods/emf_compat_not_enough_animations_neoforge_1.21.1_1.2.2.jar",
+      "sha1": "9e8be16ac4bf483ad2cf4ca1c4284c3a8e9a5945",
+      "size": 111726,
+      "title": "EMF Compat: Not Enough Animations",
+      "version": "1.2.2",
+      "url": "https://github.com/Dex091/teaming-launcher/releases/download/modpack-files/9e8be16ac4bf483ad2cf.jar"
     },
     {
-      "path": "mods/elytratrails-1.6.7-26.3.jar",
-      "sha1": "eaeb6dbc396c68fd635e012fa6c3fe15f7d9960a",
-      "size": 389392,
-      "title": "Elytra Contrails",
-      "version": "1.6.7-26.3",
-      "env": "*",
-      "url": "https://github.com/Dex091/teaming-launcher/releases/download/modpack-files/eaeb6dbc396c68fd635e.jar"
+      "path": "mods/enchanted-neoforge-1.21.1-4.2.7.jar",
+      "sha1": "2380cb5a49c7eb86afa6f790a920d1872d5cb85e",
+      "size": 3120843,
+      "title": "Enchanted",
+      "version": "4.2.7",
+      "url": "https://github.com/Dex091/teaming-launcher/releases/download/modpack-files/2380cb5a49c7eb86afa6.jar"
     },
     {
-      "path": "mods/elytratrims-fabric-4.9.1+26.3.jar",
-      "sha1": "76553c51e0a4268e482d0a97711891f4e2a5bc36",
-      "size": 1053799,
-      "title": "Elytra Trims",
-      "version": "4.9.1",
-      "env": "*",
-      "url": "https://github.com/Dex091/teaming-launcher/releases/download/modpack-files/76553c51e0a4268e482d.jar"
+      "path": "mods/enchdesc-neoforge-1.21.1-21.1.11.jar",
+      "sha1": "4d453df785ac21e0e7389cba949f4fa460c3e267",
+      "size": 82648,
+      "title": "EnchantmentDescriptions",
+      "version": "21.1.11",
+      "url": "https://github.com/Dex091/teaming-launcher/releases/download/modpack-files/4d453df785ac21e0e738.jar"
     },
     {
-      "path": "mods/entity_model_features-3.3.11-26.3-fabric.jar",
-      "sha1": "9c11805cc34153fd89cb9fecf78be2b5a803b373",
-      "size": 664472,
+      "path": "mods/entity_model_features-3.3.15-1.21-neoforge.jar",
+      "sha1": "dc47ec09964e971e1125a2d2d3d47df7d800cb8a",
+      "size": 667184,
       "title": "Entity Model Features",
-      "version": "3.3.11",
-      "env": "client",
-      "url": "https://github.com/Dex091/teaming-launcher/releases/download/modpack-files/9c11805cc34153fd89cb.jar"
+      "version": "3.3.15",
+      "url": "https://github.com/Dex091/teaming-launcher/releases/download/modpack-files/dc47ec09964e971e1125.jar"
     },
     {
-      "path": "mods/entity_texture_features-7.2.5-26.3-fabric.jar",
-      "sha1": "c4d8d0f47a2ab15091f47a1d74336a119ab5f1b1",
-      "size": 792734,
+      "path": "mods/entity_texture_features-7.2.8-1.21-neoforge.jar",
+      "sha1": "f783bb7fee47232bf71c1e47537b3918cb8ee65d",
+      "size": 818036,
       "title": "Entity Texture Features",
-      "version": "7.2.5",
-      "env": "client",
-      "url": "https://github.com/Dex091/teaming-launcher/releases/download/modpack-files/c4d8d0f47a2ab15091f4.jar"
+      "version": "7.2.8",
+      "url": "https://github.com/Dex091/teaming-launcher/releases/download/modpack-files/f783bb7fee47232bf71c.jar"
     },
     {
-      "path": "mods/entityculling-fabric-1.11.3-mc26.3.jar",
-      "sha1": "45f47f7a067f5efd733a32767dc3d1d770678b2a",
-      "size": 1508547,
+      "path": "mods/entityculling-neoforge-1.12.2-mc1.21.1.jar",
+      "sha1": "c99da414f58cf75b97a9e6f0f688a12e3b6ae01b",
+      "size": 1524256,
       "title": "EntityCulling",
-      "version": "1.11.3",
-      "env": "*",
-      "url": "https://github.com/Dex091/teaming-launcher/releases/download/modpack-files/45f47f7a067f5efd733a.jar"
+      "version": "1.12.2",
+      "url": "https://github.com/Dex091/teaming-launcher/releases/download/modpack-files/c99da414f58cf75b97a9.jar"
     },
     {
-      "path": "mods/fabric-api-0.162.0+26.3.jar",
-      "sha1": "273cd2dcbd92d1559edcc91c9f23fee47f6ff93f",
-      "size": 1772377,
-      "title": "Fabric API",
-      "version": "0.162.0+26.3",
-      "env": "*",
-      "url": "https://github.com/Dex091/teaming-launcher/releases/download/modpack-files/273cd2dcbd92d1559edc.jar"
+      "path": "mods/ExplorersCompass-1.21.1-3.4.0-neoforge.jar",
+      "sha1": "9f62af344988a6e2d855b113e61cf0e1611c7e0f",
+      "size": 174668,
+      "title": "Explorer",
+      "version": "1.21.1-3.4.0-neoforge",
+      "url": "https://github.com/Dex091/teaming-launcher/releases/download/modpack-files/9f62af344988a6e2d855.jar"
     },
     {
-      "path": "mods/fabric-language-kotlin-1.14.1+kotlin.2.4.20.jar",
-      "sha1": "62ae40a31b689b52fde399f2143d547a631e942c",
-      "size": 8142858,
-      "title": "Fabric Language Kotlin",
-      "version": "1.14.1+kotlin.2.4.20",
-      "env": "*",
-      "url": "https://github.com/Dex091/teaming-launcher/releases/download/modpack-files/62ae40a31b689b52fde3.jar"
+      "path": "mods/extrasounds-1.5.6+1.21.1-neoforge.jar",
+      "sha1": "fb22d8c7e6cdf37acaca69b505165ac70ee3d5b9",
+      "size": 376588,
+      "title": "ExtraSounds Next",
+      "version": "1.5.6",
+      "url": "https://github.com/Dex091/teaming-launcher/releases/download/modpack-files/fb22d8c7e6cdf37acaca.jar"
     },
     {
-      "path": "mods/ferritecore-9.0.0-fabric.jar",
-      "sha1": "eac76ff0f3753422c61b2c44487d0d195d88d4bc",
-      "size": 72677,
-      "title": "FerriteCore",
-      "version": "9.0.0",
-      "env": "*",
-      "url": "https://github.com/Dex091/teaming-launcher/releases/download/modpack-files/eac76ff0f3753422c61b.jar"
+      "path": "mods/familiarslib-1.21.1-2.1.jar",
+      "sha1": "01bc16e87f101c609e00c62d232470eb6eea1443",
+      "size": 817995,
+      "title": "FamiliarsLib",
+      "version": "1.21.1-2.1",
+      "url": "https://github.com/Dex091/teaming-launcher/releases/download/modpack-files/01bc16e87f101c609e00.jar"
     },
     {
-      "path": "mods/Flashback-0.43.6-for-MC26.3.jar",
-      "sha1": "4fd7d2d677332f58b00107b27615379eadc6cfcb",
-      "size": 201008177,
-      "title": "Flashback",
-      "version": "0.43.6",
-      "env": "client",
-      "url": "https://github.com/Dex091/teaming-launcher/releases/download/modpack-files/4fd7d2d677332f58b001.jar"
+      "path": "mods/FarmersDelight-1.21.1-1.3.4.jar",
+      "sha1": "27675ddfcb8cc37e6ea1ab6c15051c7949d94657",
+      "size": 3160490,
+      "title": "Farmer",
+      "version": "1.3.4",
+      "url": "https://github.com/Dex091/teaming-launcher/releases/download/modpack-files/27675ddfcb8cc37e6ea1.jar"
     },
     {
-      "path": "mods/ForgeConfigAPIPort-v26.3.1-mc26.3.x-Fabric.jar",
-      "sha1": "a0d802d2cb010a5054c72f1ccf248433b6e0bafb",
-      "size": 609574,
-      "title": "Forge Config API Port",
-      "version": "26.3.1",
-      "env": "*",
-      "url": "https://github.com/Dex091/teaming-launcher/releases/download/modpack-files/a0d802d2cb010a5054c7.jar"
+      "path": "mods/ferritecore-7.0.3-neoforge.jar",
+      "sha1": "9563692efb708b6b568df27a01ec52f6311928ef",
+      "size": 121559,
+      "title": "Ferrite Core",
+      "version": "7.0.3",
+      "url": "https://github.com/Dex091/teaming-launcher/releases/download/modpack-files/9563692efb708b6b568d.jar"
     },
     {
-      "path": "mods/glowing-torchflower-fabric-mc26.2-1.4.1.jar",
-      "sha1": "c01a821dcb28898412cece199f2e8637623c703d",
-      "size": 862368,
-      "title": "Glowing Torchflower",
-      "version": "1.4.1",
-      "env": "*",
-      "url": "https://github.com/Dex091/teaming-launcher/releases/download/modpack-files/c01a821dcb28898412ce.jar"
+      "path": "mods/forbidden_arcanus-2.6.1.jar",
+      "sha1": "1de105be68b88de87a5e6749f320c790d550c120",
+      "size": 3402083,
+      "title": "Forbidden Arcanus",
+      "version": "2.6.1",
+      "url": "https://github.com/Dex091/teaming-launcher/releases/download/modpack-files/1de105be68b88de87a5e.jar"
     },
     {
-      "path": "mods/ImmediatelyFast-Fabric-1.17.1+26.3.jar",
-      "sha1": "f565bbeb201f2305e81761429d3f1f47e1c3a321",
-      "size": 99586,
+      "path": "mods/gametechbcs_spellbooks-3.0.0-1.21.1.jar",
+      "sha1": "9631e1e55aca8fcdc92438345794d49dddf97e5d",
+      "size": 1689146,
+      "title": "GameTechBC",
+      "version": "3.0.0-1.21.1",
+      "url": "https://github.com/Dex091/teaming-launcher/releases/download/modpack-files/9631e1e55aca8fcdc924.jar"
+    },
+    {
+      "path": "mods/geckolib-neoforge-1.21.1-4.9.6.jar",
+      "sha1": "56a92ca535021e7ebcc55c51617500d708416ca0",
+      "size": 639024,
+      "title": "GeckoLib 4",
+      "version": "4.9.6",
+      "url": "https://github.com/Dex091/teaming-launcher/releases/download/modpack-files/56a92ca535021e7ebcc5.jar"
+    },
+    {
+      "path": "mods/gtbcs_spell_lib-3.1.2-1.21.1.jar",
+      "sha1": "c5a996ee83d7d59d46acad4f811f8ceb44822bb8",
+      "size": 628332,
+      "title": "GTBC",
+      "version": "3.1.2-1.21.1",
+      "url": "https://github.com/Dex091/teaming-launcher/releases/download/modpack-files/c5a996ee83d7d59d46ac.jar"
+    },
+    {
+      "path": "mods/hexalia-1.3.8.3-1.21.1+neoforge.jar",
+      "sha1": "da37170ce0b5e5e2c1e1c3b19b2d86a18eae4067",
+      "size": 3250067,
+      "title": "Hexalia",
+      "version": "1.3.8.3",
+      "url": "https://github.com/Dex091/teaming-launcher/releases/download/modpack-files/da37170ce0b5e5e2c1e1.jar"
+    },
+    {
+      "path": "mods/IllagerInvasion-v21.1.6-1.21.1-NeoForge.jar",
+      "sha1": "48bea606f6e3f10e2100349de2c6c65c76c20786",
+      "size": 2361701,
+      "title": "Illager Invasion",
+      "version": "21.1.6",
+      "url": "https://github.com/Dex091/teaming-launcher/releases/download/modpack-files/48bea606f6e3f10e2100.jar"
+    },
+    {
+      "path": "mods/ImmediatelyFast-NeoForge-1.6.15+1.21.1.jar",
+      "sha1": "f991166f7c82b493481c876e3c83c9fac4159671",
+      "size": 368896,
       "title": "ImmediatelyFast",
-      "version": "1.17.1+26.3",
-      "env": "client",
-      "url": "https://github.com/Dex091/teaming-launcher/releases/download/modpack-files/f565bbeb201f2305e817.jar"
+      "version": "1.6.15+1.21.1",
+      "url": "https://github.com/Dex091/teaming-launcher/releases/download/modpack-files/f991166f7c82b493481c.jar"
     },
     {
-      "path": "mods/immersive-hotbar-1.2.2-26.3.jar",
-      "sha1": "f820ea7ed80cc248855371fb512da894ac8747dc",
-      "size": 128475,
-      "title": "Immersive Hotbar",
-      "version": "1.2.2-26.3",
-      "env": "client",
-      "url": "https://github.com/Dex091/teaming-launcher/releases/download/modpack-files/f820ea7ed80cc2488553.jar"
-    },
-    {
-      "path": "mods/iris-fabric-1.11.7+mc26.3.jar",
-      "sha1": "fa03640ba1e4ef2f7ae3619c6373a06e46d0ba2c",
-      "size": 2850938,
+      "path": "mods/iris-neoforge-1.8.14-beta.1+mc1.21.1.jar",
+      "sha1": "1bd129cf7bce65d6b1c0543045f0620c98a0f885",
+      "size": 2540723,
       "title": "Iris",
-      "version": "1.11.7+mc26.3",
-      "env": "client",
-      "url": "https://github.com/Dex091/teaming-launcher/releases/download/modpack-files/fa03640ba1e4ef2f7ae3.jar"
+      "version": "1.8.14-beta.1+mc1.21.1",
+      "url": "https://github.com/Dex091/teaming-launcher/releases/download/modpack-files/1bd129cf7bce65d6b1c0.jar"
     },
     {
-      "path": "mods/jamlib-fabric-2.3.1+26.3.x.jar",
-      "sha1": "e618db246e40fb685b237a613b58c68481f138f3",
-      "size": 265050,
-      "title": "JamLib",
-      "version": "2.3.1+26.3.x",
-      "env": "*",
-      "url": "https://github.com/Dex091/teaming-launcher/releases/download/modpack-files/e618db246e40fb685b23.jar"
+      "path": "mods/irons_apothic-2.2.8.jar",
+      "sha1": "93362596730b940911e2d69f9c4d31d0b9d2712e",
+      "size": 290950,
+      "title": "Iron",
+      "version": "2.2.8",
+      "url": "https://github.com/Dex091/teaming-launcher/releases/download/modpack-files/93362596730b940911e2.jar"
     },
     {
-      "path": "mods/journeymap-fabric-26.3-6.0.11.jar",
-      "sha1": "1c3167ce5ae4d93dae174a767537789f7bc6ddd2",
-      "size": 4390864,
-      "title": "Journeymap",
-      "version": "26.3-6.0.11",
-      "env": "*",
-      "url": "https://github.com/Dex091/teaming-launcher/releases/download/modpack-files/1c3167ce5ae4d93dae17.jar"
+      "path": "mods/irons_lib-1.21.1-2.4.0.jar",
+      "sha1": "de1eda4fd210ac622ef8df8e3245366ca0da5491",
+      "size": 490515,
+      "title": "Iron",
+      "version": "1.21.1-2.4.0",
+      "url": "https://github.com/Dex091/teaming-launcher/releases/download/modpack-files/de1eda4fd210ac622ef8.jar"
     },
     {
-      "path": "mods/lambdynamiclights-4.13.0+26.3.jar",
-      "sha1": "18c8ab40f03219bfcf809a83db6e3958ed8bb866",
-      "size": 1345715,
-      "title": "LambDynamicLights",
-      "version": "4.13.0+26.3",
-      "env": "client",
-      "url": "https://github.com/Dex091/teaming-launcher/releases/download/modpack-files/18c8ab40f03219bfcf80.jar"
+      "path": "mods/irons_spellbooks-1.21.1-3.16.4.jar",
+      "sha1": "6a3758ab1861176cebe5fb0b3b536a0b3f678213",
+      "size": 13900016,
+      "title": "Iron",
+      "version": "1.21.1-3.16.4",
+      "url": "https://github.com/Dex091/teaming-launcher/releases/download/modpack-files/6a3758ab1861176cebe5.jar"
     },
     {
-      "path": "mods/libjf-26.3.1.jar",
-      "sha1": "8da055eec23359d5654445d81fec3189888d9d90",
-      "size": 1720205,
-      "title": "LibJF",
-      "version": "26.3.1",
-      "env": "*",
-      "url": "https://github.com/Dex091/teaming-launcher/releases/download/modpack-files/8da055eec23359d56544.jar"
+      "path": "mods/Jade-1.21.1-NeoForge-15.10.6.jar",
+      "sha1": "88ee316e68900080b017f60c12162e2731924cf8",
+      "size": 726853,
+      "title": "Jade",
+      "version": "15.10.6+neoforge",
+      "url": "https://github.com/Dex091/teaming-launcher/releases/download/modpack-files/88ee316e68900080b017.jar"
     },
     {
-      "path": "mods/light-overlay-2.13.0+26.3.jar",
-      "sha1": "d4c232fb32c912bcc508f84c99599ce508a4e5a6",
-      "size": 71017,
-      "title": "Light Overlay",
-      "version": "2.13.0+26.3",
-      "env": "client",
-      "url": "https://github.com/Dex091/teaming-launcher/releases/download/modpack-files/d4c232fb32c912bcc508.jar"
+      "path": "mods/JadeAddons-1.21.1-NeoForge-6.1.2.jar",
+      "sha1": "479b327078f8f0091e2413675d1236c931f68cf4",
+      "size": 82315,
+      "title": "Jade Addons",
+      "version": "6.1.2+neoforge",
+      "url": "https://github.com/Dex091/teaming-launcher/releases/download/modpack-files/479b327078f8f0091e24.jar"
     },
     {
-      "path": "mods/litematica-fabric-26.3-0.29.1.jar",
-      "sha1": "2c0e37ef450b7fcea61e0fce482f134d1fe5a9c6",
-      "size": 1972556,
-      "title": "Litematica",
-      "version": "0.29.1",
-      "env": "client",
-      "url": "https://github.com/Dex091/teaming-launcher/releases/download/modpack-files/2c0e37ef450b7fcea61e.jar"
+      "path": "mods/jei-1.21.1-neoforge-19.64.0.455.jar",
+      "sha1": "f6d6fc08d54c40752926b570a2220471e8c45c1a",
+      "size": 2375741,
+      "title": "Just Enough Items",
+      "version": "19.64.0.455",
+      "url": "https://github.com/Dex091/teaming-launcher/releases/download/modpack-files/f6d6fc08d54c40752926.jar"
     },
     {
-      "path": "mods/lithium-fabric-0.26.2+mc26.3.jar",
-      "sha1": "dd5a4ec2c68d7601d8bce9076f789c55a5f8bef3",
-      "size": 914543,
+      "path": "mods/lithium-neoforge-0.15.4+mc1.21.1.jar",
+      "sha1": "97212e45c963730bbfc7c44780df99317814c21b",
+      "size": 774220,
       "title": "Lithium",
-      "version": "0.26.2+mc26.3",
-      "env": "*",
-      "url": "https://github.com/Dex091/teaming-launcher/releases/download/modpack-files/dd5a4ec2c68d7601d8bc.jar"
+      "version": "0.15.4+mc1.21.1",
+      "url": "https://github.com/Dex091/teaming-launcher/releases/download/modpack-files/97212e45c963730bbfc7.jar"
     },
     {
-      "path": "mods/malilib-fabric-26.3-0.30.2.jar",
-      "sha1": "832a00c0d6417d7f195fbe1b1c643bbd4893e64a",
-      "size": 2081094,
-      "title": "MaLiLib",
-      "version": "0.30.2",
-      "env": "client",
-      "url": "https://github.com/Dex091/teaming-launcher/releases/download/modpack-files/832a00c0d6417d7f195f.jar"
+      "path": "mods/lithostitched-1.8.1-neoforge-21.1.jar",
+      "sha1": "88cdded5b617e19b4d2676948b5550699de23578",
+      "size": 1023751,
+      "title": "Lithostitched",
+      "version": "1.8.1",
+      "url": "https://github.com/Dex091/teaming-launcher/releases/download/modpack-files/88cdded5b617e19b4d26.jar"
     },
     {
-      "path": "mods/modernfix-5.27.20-build.2.jar",
-      "sha1": "b63337e801fbf2cb420a049d69220c56e083f514",
-      "size": 1168784,
+      "path": "mods/lodestone-1.21.1-1.8.2.jar",
+      "sha1": "d1f7c638fac5192e01b1873f27e694a3c262ad11",
+      "size": 818829,
+      "title": "Lodestone",
+      "version": "1.8.2",
+      "url": "https://github.com/Dex091/teaming-launcher/releases/download/modpack-files/d1f7c638fac5192e01b1.jar"
+    },
+    {
+      "path": "mods/lootr-neoforge-1.21.1-1.11.38.127.jar",
+      "sha1": "7a305b581abd90e1a8b7c1bb5eb4511d2653aa58",
+      "size": 1075929,
+      "title": "Lootr",
+      "version": "1.21.1-1.11.38.127",
+      "url": "https://github.com/Dex091/teaming-launcher/releases/download/modpack-files/7a305b581abd90e1a8b7.jar"
+    },
+    {
+      "path": "mods/mahoutsukai-1.21.1-v1.36.31.jar",
+      "sha1": "f08478d0a4ca206b9ca7c298910567515440bcb7",
+      "size": 5131117,
+      "title": "Mahou Tsukai",
+      "version": "1.21.1-v1.36.31",
+      "url": "https://github.com/Dex091/teaming-launcher/releases/download/modpack-files/f08478d0a4ca206b9ca7.jar"
+    },
+    {
+      "path": "mods/malum-1.21.1-1.8.2.jar",
+      "sha1": "7bea3f874f186a17ad3e271df145c179e81c2a1d",
+      "size": 33585331,
+      "title": "Malum",
+      "version": "1.8.2",
+      "url": "https://github.com/Dex091/teaming-launcher/releases/download/modpack-files/7bea3f874f186a17ad3e.jar"
+    },
+    {
+      "path": "mods/mezz_config-1.21.1-neoforge-0.7.1-standalone.jar",
+      "sha1": "2382e29c9a0f44d4f4b9baa4cb3f6a356e048e60",
+      "size": 347249,
+      "url": "https://github.com/Dex091/teaming-launcher/releases/download/modpack-files/2382e29c9a0f44d4f4b9.jar"
+    },
+    {
+      "path": "mods/modernfix-neoforge-5.28.0+mc1.21.1.jar",
+      "sha1": "394ceee6751bb4139972337828d6b2fb61272a85",
+      "size": 643128,
       "title": "ModernFix",
-      "version": "5.27.20-build.2",
-      "env": "*",
-      "url": "https://github.com/Dex091/teaming-launcher/releases/download/modpack-files/b63337e801fbf2cb420a.jar"
+      "version": "5.28.0+mc1.21.1",
+      "url": "https://github.com/Dex091/teaming-launcher/releases/download/modpack-files/394ceee6751bb4139972.jar"
     },
     {
-      "path": "mods/modmenu-21.0.0.jar",
-      "sha1": "66ec40f1cd0c037ddca2b5fc6b4b976d479c18e8",
-      "size": 856779,
-      "title": "Mod Menu",
-      "version": "21.0.0",
-      "env": "client",
-      "url": "https://github.com/Dex091/teaming-launcher/releases/download/modpack-files/66ec40f1cd0c037ddca2.jar"
+      "path": "mods/modonomicon-1.21.1-neoforge-1.123.2.jar",
+      "sha1": "84d3fdb72ff4abfeb8e06102cc56e1e289f55d1b",
+      "size": 2433732,
+      "title": "Modonomicon",
+      "version": "1.123.2",
+      "url": "https://github.com/Dex091/teaming-launcher/releases/download/modpack-files/84d3fdb72ff4abfeb8e0.jar"
     },
     {
-      "path": "mods/moreculling-fabric-26.3-1.9.0.jar",
-      "sha1": "7308b0b0b6fffb0e076cabf97db7fc889d9ada68",
-      "size": 294320,
+      "path": "mods/modopedia-neoforge-1.21.1-1.1.11.jar",
+      "sha1": "086e80d3d763c491576012ff230b45ba6f477e83",
+      "size": 848703,
+      "title": "Modopedia",
+      "version": "1.1.11",
+      "url": "https://github.com/Dex091/teaming-launcher/releases/download/modpack-files/086e80d3d763c4915760.jar"
+    },
+    {
+      "path": "mods/moonlight-1.21.1-3.9.2-neoforge.jar",
+      "sha1": "b5d9f7f7ec820ba7757ff4982222a5805b8ae8ef",
+      "size": 2392620,
+      "title": "Moonlight Lib",
+      "version": "1.21.1-3.9.2",
+      "url": "https://github.com/Dex091/teaming-launcher/releases/download/modpack-files/b5d9f7f7ec820ba7757f.jar"
+    },
+    {
+      "path": "mods/moreculling-neoforge-1.21.1-1.0.11.jar",
+      "sha1": "ea5ea2c826af8d8d4682d6cd867acb8e8ea983e7",
+      "size": 337255,
       "title": "More Culling",
-      "version": "1.9.0",
-      "env": "client",
-      "url": "https://github.com/Dex091/teaming-launcher/releases/download/modpack-files/7308b0b0b6fffb0e076c.jar"
+      "version": "1.0.11",
+      "url": "https://github.com/Dex091/teaming-launcher/releases/download/modpack-files/ea5ea2c826af8d8d4682.jar"
     },
     {
-      "path": "mods/MouseTweaks-fabric-mc26.3-2.31.jar",
-      "sha1": "65c0f5588900e7ade476164ec4915bfab52c129a",
-      "size": 74569,
+      "path": "mods/MouseTweaks-neoforge-mc1.21-2.26.1.jar",
+      "sha1": "6dae57f4f50f7808d2ed9a18f6cd1c0d4640c6bc",
+      "size": 73938,
       "title": "Mouse Tweaks",
-      "version": "2.31",
-      "env": "client",
-      "url": "https://github.com/Dex091/teaming-launcher/releases/download/modpack-files/65c0f5588900e7ade476.jar"
+      "version": "2.26.1",
+      "url": "https://github.com/Dex091/teaming-launcher/releases/download/modpack-files/6dae57f4f50f7808d2ed.jar"
     },
     {
-      "path": "mods/naturally_trimmed-3.6.1+26.3-fabric.jar",
-      "sha1": "9730ffed152d81e1b23d5ea5dae3c385887694ac",
-      "size": 133051,
-      "title": "Naturally Trimmed",
-      "version": "3.6.1",
-      "env": "*",
-      "url": "https://github.com/Dex091/teaming-launcher/releases/download/modpack-files/9730ffed152d81e1b23d.jar"
+      "path": "mods/mowziesmobs-1.21.1-1.8.2.jar",
+      "sha1": "d64475cd77444b056ece6472c79d40293dc63c6c",
+      "size": 36042925,
+      "title": "Mowzie",
+      "version": "1.8.2",
+      "url": "https://github.com/Dex091/teaming-launcher/releases/download/modpack-files/d64475cd77444b056ece.jar"
     },
     {
-      "path": "mods/notenoughanimations-fabric-1.12.6-mc26.3.jar",
-      "sha1": "6554509fc89187c5b6d63f586edfc35b8e41158c",
-      "size": 1863579,
+      "path": "mods/mru-1.0.19+LTS+1.21.1+neoforge.jar",
+      "sha1": "903f41bce1ff0b4bd13b66d46bfbd21423663bbc",
+      "size": 243953,
+      "title": "M.R.U",
+      "version": "1.0.19+LTS+1.21.1+neoforge",
+      "url": "https://github.com/Dex091/teaming-launcher/releases/download/modpack-files/903f41bce1ff0b4bd13b.jar"
+    },
+    {
+      "path": "mods/NaturesAura-41.10.jar",
+      "sha1": "58e4f9a07e5320432d11aaa3d876337edeeeb8db",
+      "size": 1553371,
+      "title": "NaturesAura",
+      "version": "41.10",
+      "url": "https://github.com/Dex091/teaming-launcher/releases/download/modpack-files/58e4f9a07e5320432d11.jar"
+    },
+    {
+      "path": "mods/NaturesCompass-1.21.1-3.4.0-neoforge.jar",
+      "sha1": "e19721873bebc4dbc1674bb101af39d0ea406b95",
+      "size": 224657,
+      "title": "Nature",
+      "version": "1.21.1-3.4.0-neoforge",
+      "url": "https://github.com/Dex091/teaming-launcher/releases/download/modpack-files/e19721873bebc4dbc167.jar"
+    },
+    {
+      "path": "mods/neovitae-1.21.1-1.1.54.jar",
+      "sha1": "36fd63e70a3a0b93b901668dd472406ce1942894",
+      "size": 12253856,
+      "title": "Neo Vitae",
+      "version": "1.1.54",
+      "url": "https://github.com/Dex091/teaming-launcher/releases/download/modpack-files/36fd63e70a3a0b93b901.jar"
+    },
+    {
+      "path": "mods/noisium-neoforge-2.7.0+mc1.21-1.21.1.jar",
+      "sha1": "420b3a234d8f83fa6b24d8dd26333b6256af7911",
+      "size": 60512,
+      "title": "Noisium",
+      "version": "2.7.0+mc1.21-1.21.1",
+      "url": "https://github.com/Dex091/teaming-launcher/releases/download/modpack-files/420b3a234d8f83fa6b24.jar"
+    },
+    {
+      "path": "mods/not_enough_glyphs-1.21.1-4.6.4.jar",
+      "sha1": "2f2daf0305317cd640015489c8762775b4d07307",
+      "size": 621309,
+      "title": "Not Enough Glyphs",
+      "version": "4.6.4",
+      "url": "https://github.com/Dex091/teaming-launcher/releases/download/modpack-files/2f2daf0305317cd64001.jar"
+    },
+    {
+      "path": "mods/notenoughanimations-neoforge-1.12.7-mc1.21.1.jar",
+      "sha1": "137a878ed276a3dfab2715df1864d14f60bd3237",
+      "size": 1868196,
       "title": "NotEnoughAnimations",
-      "version": "1.12.6",
-      "env": "*",
-      "url": "https://github.com/Dex091/teaming-launcher/releases/download/modpack-files/6554509fc89187c5b6d6.jar"
+      "version": "1.12.7",
+      "url": "https://github.com/Dex091/teaming-launcher/releases/download/modpack-files/137a878ed276a3dfab27.jar"
     },
     {
-      "path": "mods/optigui-2.3.0-beta.10+26.3.jar",
-      "sha1": "e788a22a46fa3cf40078e1b794a37c0684da76ac",
-      "size": 610432,
-      "title": "OptiGUI",
-      "version": "2.3.0-beta.10+26.3",
-      "env": "client",
-      "url": "https://github.com/Dex091/teaming-launcher/releases/download/modpack-files/e788a22a46fa3cf40078.jar"
+      "path": "mods/occultism-1.21.1-neoforge-1.227.0.jar",
+      "sha1": "ac94231b96a6dcf96bfea789099a59ea11ef25db",
+      "size": 6961729,
+      "title": "Occultism",
+      "version": "1.227.0",
+      "url": "https://github.com/Dex091/teaming-launcher/releases/download/modpack-files/ac94231b96a6dcf96bfe.jar"
     },
     {
-      "path": "mods/overlaylib-0.12.1+26.3.jar",
-      "sha1": "fcfc27e65d315e75e6cc03793b51e5e5f68d119a",
-      "size": 152032,
-      "title": "OverlayLib",
-      "version": "0.12.1+26.3",
-      "env": "client",
-      "url": "https://github.com/Dex091/teaming-launcher/releases/download/modpack-files/fcfc27e65d315e75e6cc.jar"
+      "path": "mods/open-parties-and-claims-neoforge-1.21.1-0.34.1.jar",
+      "sha1": "2173577940e069adf64fec02748a991a63bc0f98",
+      "size": 2051671,
+      "title": "Open Parties and Claims",
+      "version": "0.34.1",
+      "url": "https://github.com/Dex091/teaming-launcher/releases/download/modpack-files/2173577940e069adf64f.jar"
     },
     {
-      "path": "mods/packed_packs-fabric-2.3.1+26.3.jar",
-      "sha1": "58ea9fda3282c920796cc4d1f1dd8775fcabd9f5",
-      "size": 994655,
-      "title": "Packed Packs",
-      "version": "2.3.1+26.3",
-      "env": "client",
-      "url": "https://github.com/Dex091/teaming-launcher/releases/download/modpack-files/58ea9fda3282c920796c.jar"
-    },
-    {
-      "path": "mods/ParticleEffects-1.6.0+26.3+fabric.jar",
-      "sha1": "3c4b4e119f8534e21e030ac4fee04c6f4e1d95ab",
-      "size": 314827,
-      "title": "Particle Effects",
-      "version": "1.6.0+26.3+fabric",
-      "env": "client",
-      "url": "https://github.com/Dex091/teaming-launcher/releases/download/modpack-files/3c4b4e119f8534e21e03.jar"
-    },
-    {
-      "path": "mods/particlerain-4.0.1+26.3-fabric.jar",
-      "sha1": "d945b75d65a3bd1727a5e63d8d4a9d3c5e9ec64b",
-      "size": 626863,
+      "path": "mods/particlerain-4.0.4+1.21.1-neoforge.jar",
+      "sha1": "0a8c52eea34e3bf9edcc7b2b03d1f8a100cb71be",
+      "size": 626707,
       "title": "Particle Rain",
-      "version": "4.0.1",
-      "env": "client",
-      "url": "https://github.com/Dex091/teaming-launcher/releases/download/modpack-files/d945b75d65a3bd1727a5.jar"
+      "version": "4.0.4",
+      "url": "https://github.com/Dex091/teaming-launcher/releases/download/modpack-files/0a8c52eea34e3bf9edcc.jar"
     },
     {
-      "path": "mods/pickupnotifications-fabric-3.0.1+26.3.jar",
-      "sha1": "d82f07c8b3bfa9c5300fa9acb3d4a9818922800b",
-      "size": 873793,
-      "title": "Pickup Notifications",
-      "version": "3.0.1+26.3",
-      "env": "*",
-      "url": "https://github.com/Dex091/teaming-launcher/releases/download/modpack-files/d82f07c8b3bfa9c5300f.jar"
+      "path": "mods/particular-1.21.1-NeoForge-1.6.1.jar",
+      "sha1": "9f87c480939ebaca453ff22414e37afdd37579a1",
+      "size": 398461,
+      "title": "Particular Reforged",
+      "version": "1.6.1",
+      "url": "https://github.com/Dex091/teaming-launcher/releases/download/modpack-files/9f87c480939ebaca453f.jar"
     },
     {
-      "path": "mods/placeholder-api-3.2.0+26.3.jar",
-      "sha1": "4c455faa6333dbaef72cedbb91fe4a2a03176741",
-      "size": 254959,
-      "title": "Placeholder API",
-      "version": "3.2.0+26.3",
-      "env": "*",
-      "url": "https://github.com/Dex091/teaming-launcher/releases/download/modpack-files/4c455faa6333dbaef72c.jar"
+      "path": "mods/Patchouli-1.21.1-93-NEOFORGE.jar",
+      "sha1": "5413bb9b8fc35ebe46b06b48bf9afafbd8471140",
+      "size": 646777,
+      "title": "Patchouli",
+      "version": "1.21.1-93-NEOFORGE",
+      "url": "https://github.com/Dex091/teaming-launcher/releases/download/modpack-files/5413bb9b8fc35ebe46b0.jar"
     },
     {
-      "path": "mods/puzzleslib-v26.3.13-mc26.3.x+fabric.jar",
-      "sha1": "aba1acde6bfe6c7dde42612f89cde990d3c4557f",
-      "size": 1092416,
+      "path": "mods/Placebo-1.21.1-9.9.4.jar",
+      "sha1": "007d52a42020a331d5272495f6d676e0ad1a2c13",
+      "size": 326063,
+      "title": "Placebo",
+      "version": "9.9.4",
+      "url": "https://github.com/Dex091/teaming-launcher/releases/download/modpack-files/007d52a42020a331d527.jar"
+    },
+    {
+      "path": "mods/player-animation-lib-forge-2.0.4+1.21.1.jar",
+      "sha1": "05be8ddcc78532b9a5520c718edc6c971cd0057c",
+      "size": 203149,
+      "title": "Player Animator",
+      "version": "2.0.4+1.21.1",
+      "url": "https://github.com/Dex091/teaming-launcher/releases/download/modpack-files/05be8ddcc78532b9a552.jar"
+    },
+    {
+      "path": "mods/polymorph-neoforge-1.1.0+1.21.1.jar",
+      "sha1": "84f8c539fa326dc723ae62b7a6916d6b01982d07",
+      "size": 174972,
+      "title": "Polymorph",
+      "version": "1.1.0+1.21.1",
+      "url": "https://github.com/Dex091/teaming-launcher/releases/download/modpack-files/84f8c539fa326dc723ae.jar"
+    },
+    {
+      "path": "mods/PresenceFootsteps-1.21.1-1.12.0-beta.1-1.21NeoForge.jar",
+      "sha1": "71bd6de2b01441d92be1e109879b76b7750bd787",
+      "size": 7096988,
+      "title": "Presence Footsteps (NeoForge)",
+      "version": "1.21.1-1.12.0-beta.1",
+      "url": "https://github.com/Dex091/teaming-launcher/releases/download/modpack-files/71bd6de2b01441d92be1.jar"
+    },
+    {
+      "path": "mods/prickle-neoforge-1.21.1-21.1.11.jar",
+      "sha1": "5174059ecf97340a0de5ef211b938de26c4eaa36",
+      "size": 84812,
+      "title": "PrickleMC",
+      "version": "21.1.11",
+      "url": "https://github.com/Dex091/teaming-launcher/releases/download/modpack-files/5174059ecf97340a0de5.jar"
+    },
+    {
+      "path": "mods/puzzleslib-v21.1.66-mc1.21.1+neoforge.jar",
+      "sha1": "fd584167f1277aef5411a98a22390c65cabe6e07",
+      "size": 1451120,
       "title": "Puzzles Lib",
-      "version": "26.3.13",
-      "env": "*",
-      "url": "https://github.com/Dex091/teaming-launcher/releases/download/modpack-files/aba1acde6bfe6c7dde42.jar"
+      "version": "21.1.66",
+      "url": "https://github.com/Dex091/teaming-launcher/releases/download/modpack-files/fd584167f1277aef5411.jar"
     },
     {
-      "path": "mods/reachbehind-v26.3.0-mc26.3.x+fabric.jar",
-      "sha1": "2fdb969c89094aae475c7717ff08bb50a61b27ad",
-      "size": 48998,
-      "title": "Reach Behind",
-      "version": "26.3.0",
-      "env": "*",
-      "url": "https://github.com/Dex091/teaming-launcher/releases/download/modpack-files/2fdb969c89094aae475c.jar"
+      "path": "mods/reeses-sodium-options-neoforge-2.2.6+mc1.21.1.jar",
+      "sha1": "2222aa3ad9aa9688b63f7640a6015467c06691c1",
+      "size": 266738,
+      "title": "Reese",
+      "version": "2.2.6+mc1.21.1",
+      "url": "https://github.com/Dex091/teaming-launcher/releases/download/modpack-files/2222aa3ad9aa9688b63f.jar"
     },
     {
-      "path": "mods/respackopts-26.3.0.jar",
-      "sha1": "57aaafb29cac9fc0f17fed16124fa9e42fb7c65d",
-      "size": 944457,
-      "title": "Resource Pack Options",
-      "version": "26.3.0",
-      "env": "*",
-      "url": "https://github.com/Dex091/teaming-launcher/releases/download/modpack-files/57aaafb29cac9fc0f17f.jar"
+      "path": "mods/resourcefulconfig-neoforge-1.21-3.0.11.jar",
+      "sha1": "6bf2b6ea9c071c00a2abcdc552667fb6f7d21031",
+      "size": 341009,
+      "title": "Resourcefulconfig",
+      "version": "3.0.11",
+      "url": "https://github.com/Dex091/teaming-launcher/releases/download/modpack-files/6bf2b6ea9c071c00a2ab.jar"
     },
     {
-      "path": "mods/rightclickharvest-fabric-4.6.2+26.3.x.jar",
-      "sha1": "980234046f202dc3890c499f1c7378714c3ff511",
-      "size": 280022,
-      "title": "Right Click Harvest",
-      "version": "4.6.2+26.3.x",
-      "env": "*",
-      "url": "https://github.com/Dex091/teaming-launcher/releases/download/modpack-files/980234046f202dc3890c.jar"
+      "path": "mods/sauce-1.21.1-0.0.74.jar",
+      "sha1": "4f74e45ea7712a608df1580aab50daf9b92574d1",
+      "size": 291520,
+      "title": "Sauce Library",
+      "version": "0.0.74",
+      "url": "https://github.com/Dex091/teaming-launcher/releases/download/modpack-files/4f74e45ea7712a608df1.jar"
     },
     {
-      "path": "mods/screenshotgallery-fabric-2.1.jar",
-      "sha1": "773b786860c45b5cd6b5a7b393d1255494ab3486",
-      "size": 123407,
-      "title": "Screenshot Gallery",
-      "version": "2.1",
-      "env": "client",
-      "url": "https://github.com/Dex091/teaming-launcher/releases/download/modpack-files/773b786860c45b5cd6b5.jar"
-    },
-    {
-      "path": "mods/scribble-2.1.0-beta1+mc26.3.jar",
-      "sha1": "5cdaf1553cca785e5941b028a09117d720034d81",
-      "size": 318425,
-      "title": "Scribble",
-      "version": "2.1.0-beta1",
-      "env": "client",
-      "url": "https://github.com/Dex091/teaming-launcher/releases/download/modpack-files/5cdaf1553cca785e5941.jar"
-    },
-    {
-      "path": "mods/Searchables-fabric-26.3-1.0.2.jar",
-      "sha1": "47372e0b6c78ca12651cac46d2cc0e9cdfa4dd7b",
-      "size": 79608,
+      "path": "mods/Searchables-neoforge-1.21.1-1.0.2.jar",
+      "sha1": "5b8a0b43a474c066371b2e16f9bfb88622552a74",
+      "size": 77326,
       "title": "Searchables",
       "version": "1.0.2",
-      "env": "client",
-      "url": "https://github.com/Dex091/teaming-launcher/releases/download/modpack-files/47372e0b6c78ca12651c.jar"
+      "url": "https://github.com/Dex091/teaming-launcher/releases/download/modpack-files/5b8a0b43a474c066371b.jar"
     },
     {
-      "path": "mods/simplemenu-26.3.0-2.3.jar",
-      "sha1": "cdb738fd620188be5d12dc54b32e1e97124c5dfd",
-      "size": 84139,
-      "title": "Simple Menu",
-      "version": "2.3",
-      "env": "*",
-      "url": "https://github.com/Dex091/teaming-launcher/releases/download/modpack-files/cdb738fd620188be5d12.jar"
-    },
-    {
-      "path": "mods/skinlayers3d-fabric-1.11.3-mc26.3.jar",
-      "sha1": "31ee367d5900d20a77c9c610cdd6dc9361c26865",
-      "size": 1890220,
+      "path": "mods/skinlayers3d-neoforge-1.11.4-mc1.21.1.jar",
+      "sha1": "d4864fac231ff3d360e08a82f06553c3f76de8a6",
+      "size": 1905514,
       "title": "3d-Skin-Layers",
-      "version": "1.11.3",
-      "env": "*",
-      "url": "https://github.com/Dex091/teaming-launcher/releases/download/modpack-files/31ee367d5900d20a77c9.jar"
+      "version": "1.11.4",
+      "url": "https://github.com/Dex091/teaming-launcher/releases/download/modpack-files/d4864fac231ff3d360e0.jar"
     },
     {
-      "path": "mods/sodium-extra-fabric-0.9.4+mc26.3.jar",
-      "sha1": "ff2056f222b751fe161123e71e55afd5b2f41da4",
-      "size": 465553,
-      "title": "Sodium Extra",
-      "version": "0.9.4+mc26.3",
-      "env": "client",
-      "url": "https://github.com/Dex091/teaming-launcher/releases/download/modpack-files/ff2056f222b751fe1611.jar"
+      "path": "mods/SmartBrainLib-neoforge-1.21.1-1.16.11.jar",
+      "sha1": "0310135a01eeceefbc7f1ab017498a65f3ad6836",
+      "size": 391053,
+      "title": "SmartBrainLib",
+      "version": "1.16.11",
+      "url": "https://github.com/Dex091/teaming-launcher/releases/download/modpack-files/0310135a01eeceefbc7f.jar"
     },
     {
-      "path": "mods/sodium-fabric-0.9.3-alpha.1+mc26.3.jar",
-      "sha1": "5d88caf6f3e182cd39d0fb0d2e7200c5e613f287",
-      "size": 1911459,
+      "path": "mods/sodium-neoforge-0.8.13+mc1.21.1.jar",
+      "sha1": "1757289be21ed18db5b0d90703fa3db1b2de5693",
+      "size": 1292934,
       "title": "Sodium",
-      "version": "0.9.3-alpha.1+mc26.3",
-      "env": "client",
-      "url": "https://github.com/Dex091/teaming-launcher/releases/download/modpack-files/5d88caf6f3e182cd39d0.jar"
+      "version": "0.8.13+mc1.21.1",
+      "url": "https://github.com/Dex091/teaming-launcher/releases/download/modpack-files/1757289be21ed18db5b0.jar"
     },
     {
-      "path": "mods/sodium-shadowy-path-blocks-fabric-8.0.0.jar",
-      "sha1": "9d5d153d39700683ffbf62afd0e965eb86113382",
-      "size": 70232,
-      "title": "Sodium Shadowy Path Blocks",
-      "version": "8.0.0",
-      "env": "client",
-      "url": "https://github.com/Dex091/teaming-launcher/releases/download/modpack-files/9d5d153d39700683ffbf.jar"
+      "path": "mods/sophisticatedbackpacks-1.21.1-3.26.23.2263.jar",
+      "sha1": "63a84fe0e3bb78fdaa55a0b2e6d97b00c3765d79",
+      "size": 1272052,
+      "title": "Sophisticated Backpacks",
+      "version": "3.26.23",
+      "url": "https://github.com/Dex091/teaming-launcher/releases/download/modpack-files/63a84fe0e3bb78fdaa55.jar"
     },
     {
-      "path": "mods/status-effect-bars-1.0.12.jar",
-      "sha1": "f29719c3101ebe009dae76bca5215cf7482f8b9c",
-      "size": 44942,
-      "title": "Status Effect Bars",
-      "version": "1.0.12",
-      "env": "client",
-      "url": "https://github.com/Dex091/teaming-launcher/releases/download/modpack-files/f29719c3101ebe009dae.jar"
+      "path": "mods/sophisticatedcore-1.21.1-1.5.44.2506.jar",
+      "sha1": "b5a2a4dfa3f95502b1f83b627820b14e7a9a2108",
+      "size": 1857409,
+      "title": "Sophisticated Core",
+      "version": "1.5.44",
+      "url": "https://github.com/Dex091/teaming-launcher/releases/download/modpack-files/b5a2a4dfa3f95502b1f8.jar"
     },
     {
-      "path": "mods/tcdcommons-5.6.0-beta.2+fn-26.3.jar",
-      "sha1": "73973705825ac487a84843656d37bcaf4709890a",
-      "size": 508304,
-      "title": "TCDCommons API",
-      "version": "5.6.0-beta.2+fabric-26.3",
+      "path": "mods/sound-physics-remastered-neoforge-1.21.1-1.5.2.jar",
+      "sha1": "f1903e867a71cbdc3078caf957372b9959482cfb",
+      "size": 204230,
+      "title": "Sound Physics Remastered",
+      "version": "1.21.1-1.5.2",
+      "url": "https://github.com/Dex091/teaming-launcher/releases/download/modpack-files/f1903e867a71cbdc3078.jar"
+    },
+    {
+      "path": "mods/sounds-2.4.22+lts+1.21.1-neoforge.jar",
+      "sha1": "cbfa42a31515e1bac4bafcdd974fbba29b7d106a",
+      "size": 8732437,
+      "title": "Sounds",
+      "version": "2.4.22+lts",
+      "url": "https://github.com/Dex091/teaming-launcher/releases/download/modpack-files/cbfa42a31515e1bac4ba.jar"
+    },
+    {
+      "path": "mods/spark-1.10.124-neoforge.jar",
+      "sha1": "9430cc2ab64ff89d698be593769fb9f9ee4efae6",
+      "size": 3642581,
+      "title": "spark",
+      "version": "1.10.124",
+      "url": "https://github.com/Dex091/teaming-launcher/releases/download/modpack-files/9430cc2ab64ff89d698b.jar"
+    },
+    {
+      "path": "mods/stateobserver-neoforge-1.21.1-1.6.4.jar",
+      "sha1": "97223bb9d8099e513b7bc8212b23cfdcce1b4059",
+      "size": 14419,
+      "title": "StateObserver",
+      "version": "1.6.4",
+      "url": "https://github.com/Dex091/teaming-launcher/releases/download/modpack-files/97223bb9d8099e513b7b.jar"
+    },
+    {
+      "path": "mods/Structory_26.2_v1.3.7.jar",
+      "sha1": "8a9a1a1b3f74398310420b6fbe2c26ef142bed42",
+      "size": 1261346,
+      "title": "Structory",
+      "version": "1.3.17",
       "env": "*",
-      "url": "https://github.com/Dex091/teaming-launcher/releases/download/modpack-files/73973705825ac487a848.jar"
+      "url": "https://github.com/Dex091/teaming-launcher/releases/download/modpack-files/8a9a1a1b3f7439831042.jar"
     },
     {
-      "path": "mods/teaming-guard-1.3.5.jar",
-      "sha1": "d108e7c7eedc331a2f28e6a08a23c89e1c2e70b1",
-      "size": 64055,
+      "path": "mods/structure_layout_optimizer-neoforge-1.0.13.jar",
+      "sha1": "f6c9a3393e9b833ca4671c093c38fccabcdaea0d",
+      "size": 95065,
+      "title": "Structure Layout Optimizer",
+      "version": "1.0.13",
+      "url": "https://github.com/Dex091/teaming-launcher/releases/download/modpack-files/f6c9a3393e9b833ca467.jar"
+    },
+    {
+      "path": "mods/supplementaries-1.21.1-4.1.4-neoforge.jar",
+      "sha1": "61932662ec2d95634a7685543a58b2cc99125e11",
+      "size": 13944698,
+      "title": "Supplementaries",
+      "version": "1.21.1-4.1.4",
+      "url": "https://github.com/Dex091/teaming-launcher/releases/download/modpack-files/61932662ec2d95634a76.jar"
+    },
+    {
+      "path": "mods/teaming-guard-2.0.0.jar",
+      "sha1": "24a33e4e68a5a1349276f4286f752040116d025f",
+      "size": 66873,
       "title": "Teaming Guard",
-      "version": "1.3.5",
-      "env": "*",
-      "url": "https://github.com/Dex091/teaming-launcher/releases/download/modpack-files/d108e7c7eedc331a2f28.jar"
+      "version": "2.0.0",
+      "url": "https://github.com/Dex091/teaming-launcher/releases/download/modpack-files/24a33e4e68a5a1349276.jar"
     },
     {
-      "path": "mods/vehicleupgrade-v26.3.0-mc26.3.x+fabric.jar",
-      "sha1": "2afbb668607fa67e6bfa8921a1cc325c2d204dfa",
-      "size": 124473,
-      "title": "Vehicle Upgrade",
-      "version": "26.3.0",
-      "env": "*",
-      "url": "https://github.com/Dex091/teaming-launcher/releases/download/modpack-files/2afbb668607fa67e6bfa.jar"
+      "path": "mods/thaumaturge-1.21.1-NeoForge-1.1.1.jar",
+      "sha1": "4709549ec4f0dc3b185095a8f4f7d30bd8108675",
+      "size": 34016795,
+      "title": "Thaumaturge",
+      "version": "1.1.1",
+      "url": "https://github.com/Dex091/teaming-launcher/releases/download/modpack-files/4709549ec4f0dc3b1850.jar"
     },
     {
-      "path": "mods/veinminer-fabric-2.14.1.jar",
-      "sha1": "de5426620dffca570bde47c7f6f2b2569c3a0b1a",
-      "size": 998164,
-      "title": "Veinminer",
-      "version": "2.14.1",
-      "env": "*",
-      "url": "https://github.com/Dex091/teaming-launcher/releases/download/modpack-files/de5426620dffca570bde.jar"
+      "path": "mods/theurgy-1.21.1-neoforge-1.80.0.jar",
+      "sha1": "c42f8a041fbe51e4c330759d72ac1cb5793dd8c2",
+      "size": 5326136,
+      "title": "Theurgy",
+      "version": "1.80.0",
+      "url": "https://github.com/Dex091/teaming-launcher/releases/download/modpack-files/c42f8a041fbe51e4c330.jar"
     },
     {
-      "path": "mods/visuality-0.7.15+26.3.jar",
-      "sha1": "9c6c1554114150464716b8a82da8a8872ea3db8e",
-      "size": 81970,
-      "title": "Visuality",
-      "version": "0.7.15+26.3",
-      "env": "client",
-      "url": "https://github.com/Dex091/teaming-launcher/releases/download/modpack-files/9c6c1554114150464716.jar"
+      "path": "mods/toms_storage-1.21-2.4.2.jar",
+      "sha1": "592af3bc4768c804c4929af16961ca2a1a916942",
+      "size": 856803,
+      "title": "Tom",
+      "version": "2.4.2",
+      "url": "https://github.com/Dex091/teaming-launcher/releases/download/modpack-files/592af3bc4768c804c492.jar"
     },
     {
-      "path": "mods/worldplaytimereborn-1.2.6+26.3-fabric.jar",
-      "sha1": "81a5233b71e9dbe1599094209f17ffa0e85d7611",
-      "size": 55688,
-      "title": "World Play Time Reborn",
-      "version": "1.2.6",
-      "env": "client",
-      "url": "https://github.com/Dex091/teaming-launcher/releases/download/modpack-files/81a5233b71e9dbe15990.jar"
+      "path": "mods/valhelsia_core-neoforge-1.21.1-1.1.4.jar",
+      "sha1": "018cfbf150953b9f23923e6d6c760f102583b28f",
+      "size": 181220,
+      "title": "Valhelsia Core",
+      "version": "1.1.4",
+      "url": "https://github.com/Dex091/teaming-launcher/releases/download/modpack-files/018cfbf150953b9f2392.jar"
     },
     {
-      "path": "mods/yet_another_config_lib_v3-3.9.7+26.3-fabric.jar",
-      "sha1": "e54d86dd4a78f95cd6ec0309d96fae01e661c00d",
-      "size": 1125377,
+      "path": "mods/visuality-forge-3.0.0.jar",
+      "sha1": "9786f023733a302b582b7349336e1ab47e93823e",
+      "size": 132898,
+      "title": "Visuality: Reforged",
+      "version": "3.0.0",
+      "url": "https://github.com/Dex091/teaming-launcher/releases/download/modpack-files/9786f023733a302b582b.jar"
+    },
+    {
+      "path": "mods/voicechat-neoforge-1.21.1-2.6.22.jar",
+      "sha1": "3b2001d8df61fe6dc03dcd5f5cd4a8f49821feb0",
+      "size": 4918442,
+      "title": "Simple Voice Chat",
+      "version": "1.21.1-2.6.22",
+      "url": "https://github.com/Dex091/teaming-launcher/releases/download/modpack-files/3b2001d8df61fe6dc03d.jar"
+    },
+    {
+      "path": "mods/waystones-neoforge-1.21.1-21.1.47.jar",
+      "sha1": "51c3390c2555416979905f9d1b05ebc1a4de29c8",
+      "size": 1254420,
+      "title": "Waystones",
+      "version": "21.1.47",
+      "url": "https://github.com/Dex091/teaming-launcher/releases/download/modpack-files/51c3390c255541697990.jar"
+    },
+    {
+      "path": "mods/xaerominimap-neoforge-1.21.1-26.6.0.jar",
+      "sha1": "551e8e2aa3498b506cc949a74606cdc0380e5e00",
+      "size": 2186351,
+      "title": "Xaero",
+      "version": "26.6.0",
+      "url": "https://github.com/Dex091/teaming-launcher/releases/download/modpack-files/551e8e2aa3498b506cc9.jar"
+    },
+    {
+      "path": "mods/xaeros_waystones_compatibility-NeoForge-1.21.1-2.1.0.jar",
+      "sha1": "88abd70fae3e78dc6c2fdfc726bc453f97494c19",
+      "size": 7308,
+      "title": "Waystones2Waypoints2",
+      "version": "2.1.0",
+      "url": "https://github.com/Dex091/teaming-launcher/releases/download/modpack-files/88abd70fae3e78dc6c2f.jar"
+    },
+    {
+      "path": "mods/xaeroworldmap-neoforge-1.21.1-1.47.0.jar",
+      "sha1": "2936c9cb9dfbdab145fe6f1e8ae2c68915246a5f",
+      "size": 1427078,
+      "title": "Xaero",
+      "version": "1.47.0",
+      "url": "https://github.com/Dex091/teaming-launcher/releases/download/modpack-files/2936c9cb9dfbdab145fe.jar"
+    },
+    {
+      "path": "mods/yet_another_config_lib_v3-3.8.2+1.21.1-neoforge.jar",
+      "sha1": "fe270c9f6e0a8142cf316944087f5109cef08bbb",
+      "size": 1118651,
       "title": "YetAnotherConfigLib",
-      "version": "3.9.7+26.3-fabric",
-      "env": "*",
-      "url": "https://github.com/Dex091/teaming-launcher/releases/download/modpack-files/e54d86dd4a78f95cd6ec.jar"
+      "version": "3.8.2+1.21.1-neoforge",
+      "url": "https://github.com/Dex091/teaming-launcher/releases/download/modpack-files/fe270c9f6e0a8142cf31.jar"
     },
     {
-      "path": "mods/zoomify-2.17.0+mc26.3-universal.jar",
-      "sha1": "7f18090fea4a2ddae01e032d09629d14fa381d3f",
-      "size": 579146,
-      "title": "Zoomify",
-      "version": "2.17.0+mc26.3",
-      "env": "*",
-      "url": "https://github.com/Dex091/teaming-launcher/releases/download/modpack-files/7f18090fea4a2ddae01e.jar"
+      "path": "mods/YungsApi-1.21.1-NeoForge-5.1.9.jar",
+      "sha1": "2c4b740c8ad27bbcb2a21b85b64f011b809aed91",
+      "size": 413763,
+      "title": "YUNG",
+      "version": "1.21.1-NeoForge-5.1.9",
+      "url": "https://github.com/Dex091/teaming-launcher/releases/download/modpack-files/2c4b740c8ad27bbcb2a2.jar"
+    },
+    {
+      "path": "mods/YungsBetterDungeons-1.21.1-NeoForge-5.1.4.jar",
+      "sha1": "73a660c13063450e555e5e2c015ae24d606b32b4",
+      "size": 782160,
+      "title": "YUNG",
+      "version": "1.21.1-NeoForge-5.1.4",
+      "url": "https://github.com/Dex091/teaming-launcher/releases/download/modpack-files/73a660c13063450e555e.jar"
+    },
+    {
+      "path": "mods/YungsBetterStrongholds-1.21.1-NeoForge-5.1.3.jar",
+      "sha1": "5d06a5850af7c577612d4592706a8e156bbe1cbf",
+      "size": 461244,
+      "title": "YUNG",
+      "version": "1.21.1-NeoForge-5.1.3",
+      "url": "https://github.com/Dex091/teaming-launcher/releases/download/modpack-files/5d06a5850af7c577612d.jar"
+    },
+    {
+      "path": "mods/YungsBetterWitchHuts-1.21.1-NeoForge-4.1.1.jar",
+      "sha1": "bbf6c91f4a2829c58bc024eaaab821986bc93de6",
+      "size": 174789,
+      "title": "YUNG",
+      "version": "1.21.1-NeoForge-4.1.1",
+      "url": "https://github.com/Dex091/teaming-launcher/releases/download/modpack-files/bbf6c91f4a2829c58bc0.jar"
     },
     {
       "path": "options.txt",
-      "sha1": "0c399d43436ae82586f6a3afbc0cf9d6ed30e683",
-      "size": 10182,
+      "sha1": "bd2a2dfc3a6687d541d13ba6deae9e07fb548d86",
+      "size": 19833,
       "once": true
     },
     {
-      "path": "resourcepacks/§3Fresh §bFlower Pots Rotated.zip",
-      "sha1": "be59f8e6c29c31837e496ad5de413bdeccf2eb73",
-      "size": 98751,
-      "url": "https://github.com/Dex091/teaming-launcher/releases/download/modpack-files/be59f8e6c29c31837e49.zip"
+      "path": "resourcepacks/Block-Accurate-v24.zip",
+      "sha1": "925197eb34750dc602f9761fed1e42f2cf9e6aec",
+      "size": 5249892,
+      "url": "https://github.com/Dex091/teaming-launcher/releases/download/modpack-files/925197eb34750dc602f9.zip"
     },
     {
-      "path": "resourcepacks/§3Fresh §bFlower Pots.zip",
-      "sha1": "c441c973438f41dc5ba2493a211d1e40baf6c8c5",
-      "size": 43374,
-      "url": "https://github.com/Dex091/teaming-launcher/releases/download/modpack-files/c441c973438f41dc5ba2.zip"
+      "path": "resourcepacks/FA+All_Extensions-v1.10.1.zip",
+      "sha1": "33c6cc4d621ba7f27e2d5c45269ac28f2287deae",
+      "size": 548952,
+      "url": "https://github.com/Dex091/teaming-launcher/releases/download/modpack-files/33c6cc4d621ba7f27e2d.zip"
     },
     {
-      "path": "resourcepacks/§4Drodi's Blazes [V1.4.1].zip",
-      "sha1": "a14144fad533c00d413e307687320ec44441ee56",
-      "size": 212780,
-      "url": "https://github.com/Dex091/teaming-launcher/releases/download/modpack-files/a14144fad533c00d413e.zip"
+      "path": "resourcepacks/FreshAnimations_v1.11.2_1.20+.zip",
+      "sha1": "c0f564f3b9c12762923015eefad53edbdbbd3d96",
+      "size": 742790,
+      "url": "https://github.com/Dex091/teaming-launcher/releases/download/modpack-files/c0f564f3b9c127629230.zip"
     },
     {
-      "path": "resourcepacks/§4Drodi's Illagers [v5.3.2].zip",
-      "sha1": "a554171dd60e61ff2d9fd5261a8855d44d95d4e4",
-      "size": 320487,
-      "url": "https://github.com/Dex091/teaming-launcher/releases/download/modpack-files/a554171dd60e61ff2d9f.zip"
+      "path": "resourcepacks/Magic_Medium_RU.zip",
+      "sha1": "7ed465fd1d64e4a65169828b2dcf7b352b99b123",
+      "size": 111482,
+      "url": "https://github.com/Dex091/teaming-launcher/releases/download/modpack-files/7ed465fd1d64e4a65169.zip"
     },
     {
-      "path": "resourcepacks/§4Drodi's Illagers [v5.3.2].zip.rpo",
-      "sha1": "3f0436cffa2d11665b6862c34e0d624ad6c5a3e7",
-      "size": 198
+      "path": "resourcepacks/RU_Malum_by35.zip",
+      "sha1": "80b1feb3eab270c98769195327e134a4906fdebf",
+      "size": 325616,
+      "url": "https://github.com/Dex091/teaming-launcher/releases/download/modpack-files/80b1feb3eab270c98769.zip"
     },
     {
-      "path": "resourcepacks/§lC418 §rSongs Only.zip",
-      "sha1": "1edd9216b9232705b911b4a9c6b63f3ba390056d",
-      "size": 200594,
-      "url": "https://github.com/Dex091/teaming-launcher/releases/download/modpack-files/1edd9216b9232705b911.zip"
+      "path": "resourcepacks/TrueToRu.zip",
+      "sha1": "54d128754f3a6c87f798ff548c55c534e3b35abf",
+      "size": 1498747,
+      "url": "https://github.com/Dex091/teaming-launcher/releases/download/modpack-files/54d128754f3a6c87f798.zip"
     },
     {
-      "path": "resourcepacks/AL's Armor Stands Revamped.zip",
-      "sha1": "d0be625d2c21885b25848672f4a34d7d2a30cebd",
-      "size": 398472,
-      "url": "https://github.com/Dex091/teaming-launcher/releases/download/modpack-files/d0be625d2c21885b2584.zip"
-    },
-    {
-      "path": "resourcepacks/AL's Creepers Revamped 2.0.zip",
-      "sha1": "862d874e41dceaaaf7593d02dc0218b44d230376",
-      "size": 226817,
-      "url": "https://github.com/Dex091/teaming-launcher/releases/download/modpack-files/862d874e41dceaaaf759.zip"
-    },
-    {
-      "path": "resourcepacks/AL's Dungeons Boss Bars 1.0.2.zip",
-      "sha1": "baac8f7572638940de6e39948d0ae7cc7fbfc204",
-      "size": 255540,
-      "url": "https://github.com/Dex091/teaming-launcher/releases/download/modpack-files/baac8f7572638940de6e.zip"
-    },
-    {
-      "path": "resourcepacks/AL's Enderman Revamped 2.0.zip",
-      "sha1": "9ebd33fbfd1da115adf688f4ea56a5616292572d",
-      "size": 1320944,
-      "url": "https://github.com/Dex091/teaming-launcher/releases/download/modpack-files/9ebd33fbfd1da115adf6.zip"
-    },
-    {
-      "path": "resourcepacks/AL's Scorpions & Crabs 1.2.zip",
-      "sha1": "9cb66ca942c9ad0f74e430ce8050291fbf9af3eb",
-      "size": 253146,
-      "url": "https://github.com/Dex091/teaming-launcher/releases/download/modpack-files/9cb66ca942c9ad0f74e4.zip"
-    },
-    {
-      "path": "resourcepacks/Ben's Bundles 1.4.zip",
-      "sha1": "c5abc3bd14b62e8e4abd527c9b2d219517a1d226",
-      "size": 64463,
-      "url": "https://github.com/Dex091/teaming-launcher/releases/download/modpack-files/c5abc3bd14b62e8e4abd.zip"
-    },
-    {
-      "path": "resourcepacks/Clearer Slot Highlight.zip",
-      "sha1": "dd3bc0548a068a08760960fc9d1597c66c7ca2da",
-      "size": 4193,
-      "url": "https://github.com/Dex091/teaming-launcher/releases/download/modpack-files/dd3bc0548a068a087609.zip"
-    },
-    {
-      "path": "resourcepacks/Dani's Oxidizing Copper Tools.zip",
-      "sha1": "645e8e898db03a037ccc8c24e2dfb85cd1d96cec",
-      "size": 41588,
-      "url": "https://github.com/Dex091/teaming-launcher/releases/download/modpack-files/645e8e898db03a037ccc.zip"
-    },
-    {
-      "path": "resourcepacks/Eggs N Eyes 1.0.7.zip",
-      "sha1": "7bdbd56d7849ac0f46b4da95918b9a13cf50acd0",
-      "size": 52859,
-      "url": "https://github.com/Dex091/teaming-launcher/releases/download/modpack-files/7bdbd56d7849ac0f46b4.zip"
-    },
-    {
-      "path": "resourcepacks/enchant-icons-26.1-26.1.2-v1.3.zip",
-      "sha1": "37dae04c392ab6be81e66ebc4087021128d273e9",
-      "size": 182067,
-      "url": "https://github.com/Dex091/teaming-launcher/releases/download/modpack-files/37dae04c392ab6be81e6.zip"
-    },
-    {
-      "path": "resourcepacks/Enchantment Outlines.zip",
-      "sha1": "517bd444ea55bd23d2a15856edeebce7a3a225b1",
-      "size": 1220387,
-      "url": "https://github.com/Dex091/teaming-launcher/releases/download/modpack-files/517bd444ea55bd23d2a1.zip"
-    },
-    {
-      "path": "resourcepacks/Enchantment Outlines.zip.rpo",
-      "sha1": "bf5a907b6fef9aabb80cba251fb93d40c6adaf42",
-      "size": 270
-    },
-    {
-      "path": "resourcepacks/Fresh Buckets.zip",
-      "sha1": "77defd3d5f0b5a1c24e265b731cd80c954d2a3a8",
-      "size": 513311,
-      "url": "https://github.com/Dex091/teaming-launcher/releases/download/modpack-files/77defd3d5f0b5a1c24e2.zip"
-    },
-    {
-      "path": "resourcepacks/Fresh Buckets.zip.rpo",
-      "sha1": "291a8f5e13c0a515e9b24bb19062e18b8f59a45b",
-      "size": 179
-    },
-    {
-      "path": "resourcepacks/Leggings Fix 1.21.2-1.21.x.zip",
-      "sha1": "e9991029ad8c082d33cfaebbbefa3da2f365b24f",
-      "size": 7612,
-      "url": "https://github.com/Dex091/teaming-launcher/releases/download/modpack-files/e9991029ad8c082d33cf.zip"
-    },
-    {
-      "path": "resourcepacks/Pop-out Clock (1.21.5+).zip",
-      "sha1": "467e10a9d6e2b8950a0036737ec850235a054e0e",
-      "size": 93356,
-      "url": "https://github.com/Dex091/teaming-launcher/releases/download/modpack-files/467e10a9d6e2b8950a00.zip"
-    },
-    {
-      "path": "resourcepacks/qrafty's-capitalized-font-4.1.zip",
-      "sha1": "26ec39bbd57936d7a1356218cff71b2eaef22b8e",
-      "size": 236492,
-      "url": "https://github.com/Dex091/teaming-launcher/releases/download/modpack-files/26ec39bbd57936d7a135.zip"
-    },
-    {
-      "path": "resourcepacks/Re-covered.zip",
-      "sha1": "59571d3e7f626fe7ef00b39bfa32400fdff4d7e3",
-      "size": 175321,
-      "url": "https://github.com/Dex091/teaming-launcher/releases/download/modpack-files/59571d3e7f626fe7ef00.zip"
-    },
-    {
-      "path": "resourcepacks/Re-covered.zip.rpo",
-      "sha1": "25e6610ac7b708ea60551bbfe2d194b6de01e753",
-      "size": 564
-    },
-    {
-      "path": "resourcepacks/Recolourful Containers 3.1.1 (1.19.4+).zip.rpo",
-      "sha1": "f000e24890e820a5dc78f21fa0c4d2d44ca78fa7",
-      "size": 519
-    },
-    {
-      "path": "resourcepacks/Recolourful Containers 3.1.4 (1.19.4+).zip",
-      "sha1": "802ca58c93fedc5ecbf83ba93df2dc50b6e79c41",
-      "size": 2011177,
-      "url": "https://github.com/Dex091/teaming-launcher/releases/download/modpack-files/802ca58c93fedc5ecbf8.zip"
-    },
-    {
-      "path": "resourcepacks/Recolourful Containers 3.1.4 (1.19.4+).zip.rpo",
-      "sha1": "f8e032b905b662c0b0f553f346bf27bac2c3efdc",
-      "size": 518
-    },
-    {
-      "path": "resourcepacks/Renewed Bookshelf v1.0.2 - 26.3.zip",
-      "sha1": "5541931db2ebc839ddc5de64fdba5411803ac849",
-      "size": 13267,
-      "url": "https://github.com/Dex091/teaming-launcher/releases/download/modpack-files/5541931db2ebc839ddc5.zip"
-    },
-    {
-      "path": "resourcepacks/Roman Numerals for Enchant Icons (gray).zip",
-      "sha1": "d63a97ebb4a2c6d35eab98be8b3ed391aa12a6e6",
-      "size": 1028310,
-      "url": "https://github.com/Dex091/teaming-launcher/releases/download/modpack-files/d63a97ebb4a2c6d35eab.zip"
-    },
-    {
-      "path": "resourcepacks/Simple Grass Flowers v1.9.6.zip",
-      "sha1": "0c94482b3b271f110c79b9f29257376f43adc0bb",
-      "size": 195291,
-      "url": "https://github.com/Dex091/teaming-launcher/releases/download/modpack-files/0c94482b3b271f110c79.zip"
-    },
-    {
-      "path": "resourcepacks/Theone's Eating Animation Pack v1.0.zip",
-      "sha1": "dcfee884979fa4b9a7d539dd594d38a76a4657c1",
-      "size": 133949,
-      "url": "https://github.com/Dex091/teaming-launcher/releases/download/modpack-files/dcfee884979fa4b9a7d5.zip"
-    },
-    {
-      "path": "resourcepacks/Vanilla Perfected Panorama.zip",
-      "sha1": "ea2ada63ed7b900d6b60fcf0cf2b02c71ed1bd2d",
-      "size": 8831949,
-      "url": "https://github.com/Dex091/teaming-launcher/releases/download/modpack-files/ea2ada63ed7b900d6b60.zip"
-    },
-    {
-      "path": "resourcepacks/Vanilla Tweaks VP.zip",
-      "sha1": "251d4820e55df6a98c30f57dcaeba9c1db6b8536",
-      "size": 707937,
-      "url": "https://github.com/Dex091/teaming-launcher/releases/download/modpack-files/251d4820e55df6a98c30.zip"
-    },
-    {
-      "path": "resourcepacks/visual_armor_trims_4.3.zip",
-      "sha1": "dfd16498105a4cbf1c4985e9f8d3af28ca5752be",
-      "size": 2880565,
-      "url": "https://github.com/Dex091/teaming-launcher/releases/download/modpack-files/dfd16498105a4cbf1c49.zip"
-    },
-    {
-      "path": "resourcepacks/Weskerson's Torches.zip",
-      "sha1": "0a9a020cb9e51151c40d86c2683ee104fa99ffc5",
-      "size": 1335196,
-      "url": "https://github.com/Dex091/teaming-launcher/releases/download/modpack-files/0a9a020cb9e51151c40d.zip"
-    },
-    {
-      "path": "shaderpacks/ComplementaryReimagined_r5.9.3.zip",
-      "sha1": "838139b54cddb56b2e83cd260d8efd960ac536d6",
-      "size": 553397,
-      "url": "https://github.com/Dex091/teaming-launcher/releases/download/modpack-files/838139b54cddb56b2e83.zip"
-    },
-    {
-      "path": "shaderpacks/ComplementaryReimagined_r5.9.3.zip.txt",
-      "sha1": "a0d36f3947d0d77607f842b727b4af1c31778925",
-      "size": 1483
-    },
-    {
-      "path": "shaderpacks/I Like Vanilla v1.5.0b.zip",
-      "sha1": "d681b1555f28b521f1967a8e8ed84f8c281a7aba",
-      "size": 334513,
-      "url": "https://github.com/Dex091/teaming-launcher/releases/download/modpack-files/d681b1555f28b521f196.zip"
+      "path": "shaderpacks/ComplementaryReimagined_r5.10.zip",
+      "sha1": "ce5f303920c12f858c6b4c27a521fe7a1ba70aea",
+      "size": 567387,
+      "url": "https://github.com/Dex091/teaming-launcher/releases/download/modpack-files/ce5f303920c12f858c6b.zip"
     }
   ]
 }

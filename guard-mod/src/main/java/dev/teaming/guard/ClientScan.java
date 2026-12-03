@@ -4,11 +4,9 @@ import java.lang.management.ManagementFactory;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
-import net.fabricmc.loader.api.FabricLoader;
-import net.fabricmc.loader.api.ModContainer;
-import net.fabricmc.loader.api.metadata.ModOrigin;
 import net.minecraft.client.Minecraft;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
+import net.neoforged.fml.loading.FMLPaths;
 
 /**
  * Клиентская разведка для античита. Взломанный клиент может её вырезать, поэтому это лишь барьер от
@@ -40,11 +38,6 @@ final class ClientScan {
 		try {
 			for (String a : Checks.badJvmArgs(ManagementFactory.getRuntimeMXBean().getInputArguments())) out.add("inject:jvm " + a);
 		} catch (Throwable ignored) {}
-		for (ModContainer mod : FabricLoader.getInstance().getAllMods()) {
-			if (mod.getContainingMod().isPresent() || "builtin".equals(mod.getMetadata().getType())) continue;
-			ModOrigin.Kind kind = mod.getOrigin().getKind();
-			if (kind != ModOrigin.Kind.PATH) out.add("inject:mod " + mod.getMetadata().getId() + " (" + kind + ")"); // не из jar-файла — список jar его не покажет
-		}
 		ClassLoader cl = ClientScan.class.getClassLoader();
 		for (String c : CHEAT_CLASSES) {
 			try {
@@ -61,7 +54,7 @@ final class ClientScan {
 		var rm = mc.getResourceManager();
 		for (String b : STONE) {
 			try {
-				var res = rm.getResource(Identifier.withDefaultNamespace("textures/block/" + b + ".png"));
+				var res = rm.getResource(ResourceLocation.withDefaultNamespace("textures/block/" + b + ".png"));
 				if (res.isEmpty()) continue;
 				java.awt.image.BufferedImage img;
 				try (var in = res.get().open()) {
@@ -71,11 +64,11 @@ final class ClientScan {
 			} catch (Throwable ignored) {}
 			// другие паки (Xray Ultimate) текстуру не трогают, а меняют модель: вместо куба — тонкие рёбра
 			try {
-				var bs = rm.getResource(Identifier.withDefaultNamespace("blockstates/" + b + ".json"));
+				var bs = rm.getResource(ResourceLocation.withDefaultNamespace("blockstates/" + b + ".json"));
 				if (bs.isEmpty() || "vanilla".equals(bs.get().sourcePackId())) continue;
 				boolean partial = Checks.partialModel(read(bs.get()), model -> {
-					Identifier id = Identifier.parse(model);
-					var m = rm.getResource(Identifier.fromNamespaceAndPath(id.getNamespace(), "models/" + id.getPath() + ".json"));
+					ResourceLocation id = ResourceLocation.parse(model);
+					var m = rm.getResource(ResourceLocation.fromNamespaceAndPath(id.getNamespace(), "models/" + id.getPath() + ".json"));
 					try {
 						return m.isEmpty() ? null : read(m.get());
 					} catch (java.io.IOException e) {
@@ -97,7 +90,7 @@ final class ClientScan {
 		for (String p : packs) {
 			String sha = "-"; // папка, а не zip — сверить не с чем
 			try {
-				var f = FabricLoader.getInstance().getGameDir().resolve("resourcepacks").resolve(p.substring(5));
+				var f = FMLPaths.GAMEDIR.get().resolve("resourcepacks").resolve(p.substring(5));
 				if (java.nio.file.Files.isRegularFile(f)) sha = Guard.sha1(java.nio.file.Files.readAllBytes(f));
 			} catch (Throwable ignored) {}
 			out.add("shader:" + p + "|" + sha);

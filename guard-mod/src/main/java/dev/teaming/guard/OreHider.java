@@ -35,7 +35,7 @@ public final class OreHider {
 	}
 
 	static boolean hidden(BlockState s) {
-		return s.is(BlockTags.ORES) || s.is(Blocks.ANCIENT_DEBRIS) || s.is(Blocks.NETHER_QUARTZ_ORE) || s.is(Blocks.NETHER_GOLD_ORE);
+		return s.is(net.neoforged.neoforge.common.Tags.Blocks.ORES) || s.is(Blocks.ANCIENT_DEBRIS) || s.is(Blocks.NETHER_QUARTZ_ORE) || s.is(Blocks.NETHER_GOLD_ORE);
 	}
 
 	/** Порода, на месте которой рисуем ложную руду. */
@@ -69,7 +69,7 @@ public final class OreHider {
 		var dim = level.dimension();
 		BlockState fill = dim == Level.NETHER ? Blocks.NETHERRACK.defaultBlockState() : dim == Level.END ? Blocks.END_STONE.defaultBlockState() : null;
 		boolean fakeHere = fake && dim != Level.END;
-		int bx = chunk.getPos().getMinBlockX(), bz = chunk.getPos().getMinBlockZ(), minY = chunk.getMinY();
+		int bx = chunk.getPos().getMinBlockX(), bz = chunk.getPos().getMinBlockZ(), minY = chunk.getMinBuildHeight();
 		BlockPos.MutableBlockPos p = new BlockPos.MutableBlockPos();
 		LevelChunkSection[] out = real;
 		for (int i = 0; i < real.length; i++) {
@@ -89,7 +89,7 @@ public final class OreHider {
 								: fill != null ? fill : wy < 0 ? Blocks.DEEPSLATE.defaultBlockState() : Blocks.STONE.defaultBlockState();
 						if (copy == null) {
 							if (out == real) out = real.clone();
-							out[i] = copy = s.copy();
+							out[i] = copy = new LevelChunkSection(s.getStates().copy(), s.getBiomes());
 						}
 						copy.setBlockState(x, y, z, to, false);
 					}
@@ -101,10 +101,10 @@ public final class OreHider {
 	static boolean exposed(ServerLevel level, LevelChunk chunk, int x, int y, int z, BlockPos.MutableBlockPos p) {
 		for (Direction d : Direction.values()) {
 			int nx = x + d.getStepX(), ny = y + d.getStepY(), nz = z + d.getStepZ();
-			if (ny < level.getMinY()) continue; // под низом мира смотреть неоткуда
-			if (ny > level.getMaxY()) return true;
-			LevelChunk c = (nx >> 4) == chunk.getPos().x() && (nz >> 4) == chunk.getPos().z() ? chunk : level.getChunkSource().getChunkNow(nx >> 4, nz >> 4);
-			if (c == null || !c.getBlockState(p.set(nx, ny, nz)).isSolidRender()) return true;
+			if (ny < level.getMinBuildHeight()) continue; // под низом мира смотреть неоткуда
+			if (ny >= level.getMaxBuildHeight()) return true;
+			LevelChunk c = (nx >> 4) == chunk.getPos().x && (nz >> 4) == chunk.getPos().z ? chunk : level.getChunkSource().getChunkNow(nx >> 4, nz >> 4);
+			if (c == null || !c.getBlockState(p.set(nx, ny, nz)).isSolidRender(level, p)) return true;
 		}
 		return false;
 	}
@@ -120,7 +120,7 @@ public final class OreHider {
 				for (LevelChunkSection s : c.getSections()) r[1] += count(s);
 				var buf = new net.minecraft.network.protocol.game.ClientboundLevelChunkPacketData(c).getReadBuffer();
 				for (int i = 0; i < c.getSections().length; i++) {
-					LevelChunkSection s = new LevelChunkSection(level.palettedContainerFactory());
+					LevelChunkSection s = new LevelChunkSection(level.registryAccess().registryOrThrow(net.minecraft.core.registries.Registries.BIOME));
 					s.read(buf); // ровно то, что прочитает клиент
 					r[2] += count(s);
 				}

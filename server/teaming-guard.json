@@ -4,5 +4,17 @@
   "requireLauncher": true,
   "bindNames": true,
   "checkMods": true,
-  "refreshMinutes": 10
+  "refreshMinutes": 10,
+  "anticheat": {
+    "clientInject": "off",
+    "clientXray": "off",
+    "fly": "off",
+    "nofall": "off",
+    "speed": "off",
+    "reach": "off",
+    "killaura": "off",
+    "xrayMining": "off",
+    "hideOres": true,
+    "fakeOres": false
+  }
 }

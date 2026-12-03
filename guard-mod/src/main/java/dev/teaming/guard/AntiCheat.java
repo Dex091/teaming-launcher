@@ -7,17 +7,11 @@ import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.Supplier;
-import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
-import net.fabricmc.fabric.api.event.player.AttackEntityCallback;
-import net.fabricmc.fabric.api.event.player.PlayerBlockBreakEvents;
-import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
-import net.minecraft.commands.Commands;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.BlockTags;
-import net.minecraft.world.InteractionResult;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.ai.attributes.Attributes;
@@ -27,6 +21,12 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
+import net.neoforged.bus.api.EventPriority;
+import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.event.entity.player.AttackEntityEvent;
+import net.neoforged.neoforge.event.entity.player.PlayerEvent;
+import net.neoforged.neoforge.event.level.BlockEvent;
+import net.neoforged.neoforge.event.tick.ServerTickEvent;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -40,8 +40,8 @@ final class AntiCheat {
 	static final class Settings {
 		String _readme = "Действие для каждой проверки: off — выключена, log — пишет в лог сервера и операторам в чат, kick — ещё и выгоняет. "
 				+ "Движение и бой выгоняют после flagsToKick нарушений за минуту, остальное — сразу.";
-		boolean hideOres = true; // руда, закрытая со всех сторон, уходит игрокам как камень (X-ray видит пустоту)
-		boolean fakeOres = true; // ещё и закрытая порода ниже y=64 уходит случайной рудой (как engine-mode 2 в Paper): X-ray видит кашу
+		boolean hideOres = true; // руда (и модовая из тега c:ores), закрытая со всех сторон, уходит игрокам как камень (X-ray видит пустоту)
+		boolean fakeOres = false; // лагает сервер («Can't keep up»), поэтому выключено; ещё и закрытая порода ниже y=64 уходит случайной рудой (как engine-mode 2 в Paper): X-ray видит кашу
 		String clientInject = "log"; // javaagent, моды в обход папки mods, известные чит-клиенты в процессе
 		String clientXray = "log"; // прозрачные текстуры камня и чужие шейдеры в ресурспаках
 		String fly = "log";
@@ -93,14 +93,17 @@ final class AntiCheat {
 	}
 
 	void register() {
-		ServerTickEvents.END_SERVER_TICK.register(server -> {
-			for (ServerPlayer p : List.copyOf(server.getPlayerList().getPlayers())) tickMove(p);
+		var bus = NeoForge.EVENT_BUS;
+		bus.addListener(ServerTickEvent.Post.class, e -> {
+			for (ServerPlayer p : List.copyOf(e.getServer().getPlayerList().getPlayers())) tickMove(p);
 		});
-		ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> states.remove(handler.player.getUUID()));
-		AttackEntityCallback.EVENT.register((player, level, hand, target, hit) ->
-				!level.isClientSide() && player instanceof ServerPlayer p && !p.isSpectator() && onAttack(p, target) ? InteractionResult.FAIL : InteractionResult.PASS);
-		PlayerBlockBreakEvents.AFTER.register((level, player, pos, state, be) -> {
-			if (!level.isClientSide() && player instanceof ServerPlayer p) onBreak(p, pos, state);
+		bus.addListener(PlayerEvent.PlayerLoggedOutEvent.class, e -> states.remove(e.getEntity().getUUID()));
+		bus.addListener(AttackEntityEvent.class, e -> {
+			if (e.getEntity() instanceof ServerPlayer p && !p.isSpectator() && onAttack(p, e.getTarget())) e.setCanceled(true);
+		});
+		// LOWEST: смотрим только на поломки, которые никто другой не отменил
+		bus.addListener(EventPriority.LOWEST, false, BlockEvent.BreakEvent.class, e -> {
+			if (!e.isCanceled() && e.getPlayer() instanceof ServerPlayer p) onBreak(p, e.getPos(), e.getState());
 		});
 	}
 
@@ -145,7 +148,7 @@ final class AntiCheat {
 		var level = p.level();
 		AABB around = p.getBoundingBox().inflate(0.0625).expandTowards(0, -0.55, 0); // как vanilla noBlocksAround
 		boolean supported = !level.getBlockStates(around).allMatch(BlockState::isAir)
-				|| !level.getEntities(p, around, e -> e.canBeCollidedWith(p)).isEmpty(); // лодка, шалкер, гаст
+				|| !level.getEntities(p, around, Entity::canBeCollidedWith).isEmpty(); // лодка, шалкер, гаст
 		boolean moved = dx != 0 || dy != 0 || dz != 0; // пустой тик — лаг, пакеты пришли пачкой
 
 		if (supported) {
@@ -203,7 +206,7 @@ final class AntiCheat {
 			// цель у игрока на экране отстаёт на его пинг: расширяем её на путь за это время
 			double speed = Math.hypot(target.getX() - target.xo, target.getZ() - target.zo);
 			double lag = Math.min(p.connection.latency() / 50.0, 10) * speed + target.getPickRadius();
-			if (!p.isWithinEntityInteractionRange(box.inflate(lag), c.reachTolerance)) {
+			if (!p.canInteractWithEntity(box.inflate(lag), c.reachTolerance)) {
 				flag(p, "reach", c.reach, String.format("удар с %.2f бл.", Math.sqrt(box.distanceToSqr(eye))), c.flagsToKick);
 				cancel = true;
 			}
@@ -288,9 +291,8 @@ final class AntiCheat {
 		if (server == null || !cfg.get().notifyOps) return;
 		Component msg = Component.literal("§c[античит]§r " + name + " — " + check + ": " + detail);
 		server.execute(() -> {
-			var isOp = Commands.hasPermission(Commands.LEVEL_GAMEMASTERS);
 			for (ServerPlayer op : server.getPlayerList().getPlayers())
-				if (isOp.test(op.createCommandSourceStack())) op.sendSystemMessage(msg);
+				if (op.hasPermissions(2)) op.sendSystemMessage(msg);
 		});
 	}
 }

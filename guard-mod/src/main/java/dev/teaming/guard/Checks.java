@@ -48,7 +48,8 @@ public final class Checks {
 		for (String a : args) {
 			String l = a.toLowerCase(Locale.ROOT);
 			if (l.startsWith("-javaagent") || l.startsWith("-agentpath") || l.startsWith("-agentlib") || l.startsWith("-xbootclasspath")
-					|| l.startsWith("-dfabric.addmods") || l.startsWith("-dfabric.loadmods") || l.startsWith("-dfabric.classpathgroups"))
+					|| l.startsWith("-dfabric.addmods") || l.startsWith("-dfabric.loadmods") || l.startsWith("-dfabric.classpathgroups")
+					|| l.startsWith("-dfml.modfolders") || l.startsWith("-dfml.mods"))
 				out.add(a.length() > 120 ? a.substring(0, 120) : a);
 		}
 		return out;

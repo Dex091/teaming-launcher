@@ -3,23 +3,52 @@ package dev.teaming.guard;
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.util.HexFormat;
-import net.minecraft.resources.Identifier;
+import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+import net.minecraft.resources.ResourceLocation;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.bus.api.IEventBus;
+import net.neoforged.fml.common.Mod;
+import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
 
-/** Общее для клиента и сервера: канал и формат подписи. */
+/** Общее для клиента и сервера: пакеты и формат подписи. */
+@Mod("teaming_guard")
 public final class Guard {
-	public static final Identifier CHANNEL = Identifier.fromNamespaceAndPath("teaming", "guard");
-	public static final int PROTOCOL = 5; // 2: + скин игрока; 3: + плащ; 4: + подтверждение смены ключа (вход по паролю); 5: + находки античита
-	public static final int MIN_PROTOCOL = 2; // старые клиенты (2) ещё пускаем, пока у всех не обновится пак
+	public static final ResourceLocation CHANNEL = ResourceLocation.fromNamespaceAndPath("teaming", "guard");
+	public static final int PROTOCOL = 6; // 6: NeoForge 1.21.1 — проверка в configuration-фазе (2..5 были на Fabric)
+	public static final int MIN_PROTOCOL = 6;
 
-	private Guard() {}
+	/** Сервер → клиент: одноразовый nonce, который клиент подписывает ключом из лаунчера. */
+	public record Challenge(byte[] nonce) implements CustomPacketPayload {
+		public static final Type<Challenge> TYPE = new Type<>(CHANNEL);
+		static final StreamCodec<FriendlyByteBuf, Challenge> CODEC = StreamCodec.of((b, p) -> b.writeByteArray(p.nonce), b -> new Challenge(b.readByteArray(64)));
 
-	private static boolean payloadsRegistered;
+		@Override
+		public Type<Challenge> type() {
+			return TYPE;
+		}
+	}
 
-	/** Тип пакета со скином регистрируется и на клиенте, и на сервере. */
-	public static synchronized void registerPayloads() {
-		if (payloadsRegistered) return;
-		payloadsRegistered = true;
-		net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry.clientboundPlay().register(SkinPayload.TYPE, SkinPayload.CODEC);
+	/** Клиент → сервер: ответ в прежнем формате (подпись, моды, скин, плащ, находки античита) — сырые байты. */
+	public record Answer(byte[] data) implements CustomPacketPayload {
+		public static final Type<Answer> TYPE = new Type<>(ResourceLocation.fromNamespaceAndPath("teaming", "guard_answer"));
+		static final StreamCodec<FriendlyByteBuf, Answer> CODEC = StreamCodec.of((b, p) -> b.writeByteArray(p.data), b -> new Answer(b.readByteArray(1 << 20)));
+
+		@Override
+		public Type<Answer> type() {
+			return TYPE;
+		}
+	}
+
+	public Guard(IEventBus bus, Dist dist) {
+		// optional: клиента без мода не рвёт сам NeoForge — его встречает GuardServer понятным текстом
+		bus.addListener(RegisterPayloadHandlersEvent.class, e -> e.registrar("1").optional()
+				.configurationToClient(Challenge.TYPE, Challenge.CODEC, (p, ctx) -> GuardClient.onChallenge(p, ctx))
+				.configurationToServer(Answer.TYPE, Answer.CODEC, (p, ctx) -> GuardServer.onAnswer(p, ctx))
+				.playToClient(SkinPayload.TYPE, SkinPayload.CODEC, (p, ctx) -> ClientSkins.apply(p)));
+		if (dist.isDedicatedServer()) GuardServer.init(bus);
+		else GuardClient.init();
 	}
 
 	/** Что подписывает клиент: протокол, одноразовый nonce сервера и ник (в нижнем регистре). */

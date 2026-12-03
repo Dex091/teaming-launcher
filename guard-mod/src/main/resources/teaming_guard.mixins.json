@@ -1,0 +1,8 @@
+{
+  "required": true,
+  "package": "dev.teaming.guard.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "client": ["PlayerInfoMixin"],
+  "server": ["ChunkPacketMixin", "BlockUpdateMixin"],
+  "injectors": { "defaultRequire": 1 }
+}

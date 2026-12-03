@@ -1,6 +1,7 @@
 package dev.teaming.guard;
 
 import io.netty.buffer.Unpooled;
+import java.nio.file.FileSystems;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.security.KeyFactory;
@@ -13,80 +14,84 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.CompletableFuture;
-import net.fabricmc.api.ClientModInitializer;
-import net.fabricmc.fabric.api.client.networking.v1.ClientLoginNetworking;
-import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
-import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
-import net.fabricmc.loader.api.FabricLoader;
-import net.fabricmc.loader.api.ModContainer;
-import net.fabricmc.loader.api.metadata.ModOrigin;
+import net.minecraft.client.Minecraft;
 import net.minecraft.network.FriendlyByteBuf;
+import net.neoforged.fml.ModList;
+import net.neoforged.fml.loading.FMLPaths;
+import net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent;
+import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.network.handling.IPayloadContext;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 /**
- * Клиентская часть: на запрос сервера отвечает подписью ключом игрока (его выдаёт Teaming Launcher)
+ * Клиентская часть: на запрос сервера (configuration-фаза входа) отвечает подписью ключом игрока (его выдаёт Teaming Launcher)
  * и списком всех загруженных jar-файлов модов с их SHA1.
  */
-public final class GuardClient implements ClientModInitializer {
+public final class GuardClient {
 	private static final Logger LOG = LoggerFactory.getLogger("teaming-guard");
 
-	@Override
-	public void onInitializeClient() {
-		Guard.registerPayloads();
-		ClientPlayNetworking.registerGlobalReceiver(SkinPayload.TYPE, (payload, ctx) -> ctx.client().execute(() -> ClientSkins.apply(payload)));
-		ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> client.execute(ClientSkins::clear));
-		ClientLoginNetworking.registerGlobalReceiver(Guard.CHANNEL, (client, handler, buf, listeners) -> {
-			byte[] nonce = buf.readByteArray(64);
-			FriendlyByteBuf out = new FriendlyByteBuf(Unpooled.buffer());
-			out.writeVarInt(Guard.PROTOCOL);
-			out.writeUtf(System.getProperty("teaming.launcher", ""));
-			String name = client.getUser().getName();
-			byte[][] key = readKey();
-			if (key == null) {
-				out.writeByteArray(new byte[0]);
-				out.writeByteArray(new byte[0]);
-			} else {
-				out.writeByteArray(key[1]);
-				out.writeByteArray(sign(key[0], Guard.signedPayload(Guard.PROTOCOL, nonce, name)));
-			}
-			Map<String, String> jars = loadedJars();
-			out.writeVarInt(jars.size());
-			jars.forEach((file, sha) -> {
-				out.writeUtf(Path.of(file).getFileName().toString()); // только имя файла, без пути с именем пользователя Windows
-				out.writeUtf(sha);
-			});
-			// свой скин из лаунчера (-Dteaming.skin), сервер разошлёт его всем игрокам
-			byte[] skin = readSkin();
-			out.writeBoolean(skin != null);
-			if (skin != null) {
-				out.writeByteArray(skin);
-				out.writeBoolean(Boolean.getBoolean("teaming.skinSlim"));
-			}
-			// плащ из редактора лаунчера (-Dteaming.cape): виден всем, красит и элитры
-			byte[] cape = readFile("teaming.cape");
-			out.writeBoolean(cape != null);
-			if (cape != null) out.writeByteArray(cape);
-			// прежний ключ этого компьютера (-Dteaming.prevKey): подтверждает серверу, что ник переезжает на новый ключ (пароль)
-			byte[][] prev = readKey("teaming.prevKey");
-			if (prev != null && key != null && !java.util.Arrays.equals(prev[1], key[1])) {
-				out.writeBoolean(true);
-				out.writeByteArray(prev[1]);
-				out.writeByteArray(sign(prev[0], Guard.rebindPayload(Guard.PROTOCOL, nonce, name, key[1])));
-			} else out.writeBoolean(false);
-			// античит (протокол 5): следы инжекта здесь, ресурспаки — в потоке клиента
-			List<String> flags = ClientScan.inject();
-			return CompletableFuture.supplyAsync(() -> ClientScan.xray(client), client).exceptionally(e -> {
-				LOG.warn("Teaming Guard: проверка ресурспаков не удалась", e);
-				return List.of();
-			}).thenApply(xray -> {
-				flags.addAll(xray);
-				LOG.info("Teaming Guard: находки античита: {}", flags);
-				out.writeVarInt(flags.size());
-				for (String f : flags) out.writeUtf(f.length() > 256 ? f.substring(0, 256) : f);
-				return out;
-			});
+	/** SHA1 модов считаем один раз в фоне при запуске игры: к входу на сервер они уже готовы. */
+	private static CompletableFuture<Map<String, String>> jars;
+
+	static void init() {
+		jars = CompletableFuture.supplyAsync(GuardClient::loadedJars);
+		NeoForge.EVENT_BUS.addListener(ClientPlayerNetworkEvent.LoggingOut.class, e -> ClientSkins.clear());
+	}
+
+	/** В потоке клиента (по умолчанию так обрабатываются пакеты NeoForge). */
+	static void onChallenge(Guard.Challenge challenge, IPayloadContext ctx) {
+		Minecraft client = Minecraft.getInstance();
+		byte[] nonce = challenge.nonce();
+		FriendlyByteBuf out = new FriendlyByteBuf(Unpooled.buffer());
+		out.writeVarInt(Guard.PROTOCOL);
+		out.writeUtf(System.getProperty("teaming.launcher", ""));
+		String name = client.getUser().getName();
+		byte[][] key = readKey();
+		if (key == null) {
+			out.writeByteArray(new byte[0]);
+			out.writeByteArray(new byte[0]);
+		} else {
+			out.writeByteArray(key[1]);
+			out.writeByteArray(sign(key[0], Guard.signedPayload(Guard.PROTOCOL, nonce, name)));
+		}
+		Map<String, String> mods = jars.join();
+		out.writeVarInt(mods.size());
+		mods.forEach((file, sha) -> {
+			out.writeUtf(Path.of(file).getFileName().toString()); // только имя файла, без пути с именем пользователя Windows
+			out.writeUtf(sha);
 		});
+		// свой скин из лаунчера (-Dteaming.skin), сервер разошлёт его всем игрокам
+		byte[] skin = readSkin();
+		out.writeBoolean(skin != null);
+		if (skin != null) {
+			out.writeByteArray(skin);
+			out.writeBoolean(Boolean.getBoolean("teaming.skinSlim"));
+		}
+		// плащ из редактора лаунчера (-Dteaming.cape): виден всем, красит и элитры
+		byte[] cape = readFile("teaming.cape");
+		out.writeBoolean(cape != null);
+		if (cape != null) out.writeByteArray(cape);
+		// прежний ключ этого компьютера (-Dteaming.prevKey): подтверждает серверу, что ник переезжает на новый ключ (пароль)
+		byte[][] prev = readKey("teaming.prevKey");
+		if (prev != null && key != null && !java.util.Arrays.equals(prev[1], key[1])) {
+			out.writeBoolean(true);
+			out.writeByteArray(prev[1]);
+			out.writeByteArray(sign(prev[0], Guard.rebindPayload(Guard.PROTOCOL, nonce, name, key[1])));
+		} else out.writeBoolean(false);
+		// античит: следы инжекта и X-ray в ресурспаках
+		List<String> flags = ClientScan.inject();
+		try {
+			flags.addAll(ClientScan.xray(client));
+		} catch (Throwable e) {
+			LOG.warn("Teaming Guard: проверка ресурспаков не удалась", e);
+		}
+		LOG.info("Teaming Guard: находки античита: {}", flags);
+		out.writeVarInt(flags.size());
+		for (String f : flags) out.writeUtf(f.length() > 256 ? f.substring(0, 256) : f);
+		byte[] data = new byte[out.readableBytes()];
+		out.readBytes(data);
+		ctx.reply(new Guard.Answer(data));
 	}
 
 	private static byte[] readSkin() {
@@ -134,21 +139,17 @@ public final class GuardClient implements ClientModInitializer {
 		}
 	}
 
-	/** Все jar-файлы, из которых загружены моды (кроме встроенных: minecraft, java, fabricloader). */
+	/** Все jar-файлы, из которых загружены моды (кроме самой игры и NeoForge), и всё, что лежит в папке mods. */
 	private static Map<String, String> loadedJars() {
 		Map<String, String> out = new LinkedHashMap<>();
 		List<Path> paths = new ArrayList<>();
-		for (ModContainer mod : FabricLoader.getInstance().getAllMods()) {
-			if (mod.getContainingMod().isPresent()) continue; // вложенный мод — проверяется хешем внешнего jar
-			if ("builtin".equals(mod.getMetadata().getType())) continue;
-			String id = mod.getMetadata().getId();
-			if (id.equals("fabricloader") || id.equals("minecraft") || id.equals("java")) continue; // сама игра и загрузчик
-			ModOrigin origin = mod.getOrigin();
-			if (origin.getKind() != ModOrigin.Kind.PATH) continue;
-			paths.addAll(origin.getPaths());
+		for (var file : ModList.get().getModFiles()) {
+			if (file.getMods().stream().anyMatch(m -> m.getModId().equals("minecraft") || m.getModId().equals("neoforge"))) continue;
+			Path p = file.getFile().getFilePath();
+			// вложенный (jar-in-jar) мод лежит внутри другого jar — проверяется хешем внешнего
+			if (p.getFileSystem() == FileSystems.getDefault()) paths.add(p);
 		}
-		// плюс всё, что лежит в папке mods (даже то, что Fabric не признал модом)
-		Path modsDir = FabricLoader.getInstance().getGameDir().resolve("mods");
+		Path modsDir = FMLPaths.GAMEDIR.get().resolve("mods");
 		try (var s = Files.list(modsDir)) {
 			s.filter(f -> f.getFileName().toString().toLowerCase().endsWith(".jar")).forEach(paths::add);
 		} catch (Exception ignored) {}

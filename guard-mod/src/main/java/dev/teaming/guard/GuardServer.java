@@ -33,35 +33,52 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.Executors;
 import java.util.concurrent.ScheduledExecutorService;
 import java.util.concurrent.TimeUnit;
-import net.fabricmc.api.DedicatedServerModInitializer;
-import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
-import net.fabricmc.fabric.api.networking.v1.ServerLoginConnectionEvents;
-import net.fabricmc.fabric.api.networking.v1.ServerLoginNetworking;
-import net.fabricmc.loader.api.FabricLoader;
+import java.util.Collections;
+import java.util.WeakHashMap;
+import java.util.function.Consumer;
 import net.minecraft.commands.Commands;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.chat.Component;
-import net.minecraft.server.network.ServerLoginPacketListenerImpl;
+import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+import net.minecraft.network.protocol.configuration.ServerConfigurationPacketListener;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.server.network.ConfigurationTask;
+import net.minecraft.server.network.ServerCommonPacketListenerImpl;
+import net.neoforged.bus.api.IEventBus;
+import net.neoforged.fml.loading.FMLPaths;
+import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.event.RegisterCommandsEvent;
+import net.neoforged.neoforge.event.entity.player.PlayerEvent;
+import net.neoforged.neoforge.network.PacketDistributor;
+import net.neoforged.neoforge.network.configuration.ICustomConfigurationTask;
+import net.neoforged.neoforge.network.event.RegisterConfigurationTasksEvent;
+import net.neoforged.neoforge.network.handling.IPayloadContext;
+import net.neoforged.neoforge.server.ServerLifecycleHooks;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 /**
- * Серверная часть: при входе спрашивает клиента и пускает, только если
+ * Серверная часть: в configuration-фазе входа спрашивает клиента и пускает, только если
  *  1) ответил наш мод и вход подписан ключом из Teaming Launcher;
  *  2) ник привязан к этому ключу (первый вход — привязка);
  *  3) все jar-файлы модов игрока есть в сборке (pack.json из GitHub + allowedSha1).
  */
-public final class GuardServer implements DedicatedServerModInitializer {
+public final class GuardServer {
 	private static final Logger LOG = LoggerFactory.getLogger("teaming-guard");
 	private static final Gson GSON = new GsonBuilder().setPrettyPrinting().disableHtmlEscaping().create();
 	private static final SecureRandom RANDOM = new SecureRandom();
 
-	private final Path dir = FabricLoader.getInstance().getConfigDir();
+	private final Path dir = FMLPaths.CONFIGDIR.get();
 	private final Path configFile = dir.resolve("teaming-guard.json");
 	private final Path playersFile = dir.resolve("teaming-guard-players.json");
 	private final Path packCache = dir.resolve("teaming-guard-pack-cache.json");
 
-	private final Map<ServerLoginPacketListenerImpl, byte[]> nonces = new ConcurrentHashMap<>();
+	private static GuardServer instance;
+	private static final ConfigurationTask.Type TASK = new ConfigurationTask.Type(Guard.CHANNEL);
+	/** Ждём ответа: nonce и ник по соединению. Weak — оборванный вход не держит память. */
+	private final Map<ServerConfigurationPacketListener, Pending> pending = Collections.synchronizedMap(new WeakHashMap<>());
+
+	private record Pending(byte[] nonce, String name) {}
 	private volatile Config config = new Config();
 	private volatile Set<String> allowed = Set.of();
 	private volatile String allowedFrom = "нет";
@@ -91,31 +108,59 @@ public final class GuardServer implements DedicatedServerModInitializer {
 
 	private final AntiCheat antiCheat = new AntiCheat(() -> config.anticheat);
 
-	@Override
-	public void onInitializeServer() {
-		Guard.registerPayloads();
-		reload();
-		timer.scheduleAtFixedRate(this::refreshPack, config.refreshMinutes, Math.max(1, config.refreshMinutes), TimeUnit.MINUTES);
+	static void init(IEventBus modBus) {
+		GuardServer g = instance = new GuardServer();
+		g.reload();
+		g.timer.scheduleAtFixedRate(g::refreshPack, g.config.refreshMinutes, Math.max(1, g.config.refreshMinutes), TimeUnit.MINUTES);
+		modBus.addListener(RegisterConfigurationTasksEvent.class, e -> e.register(new Task(e.getListener())));
+		g.registerSkins();
+		g.antiCheat.register();
+		NeoForge.EVENT_BUS.addListener(RegisterCommandsEvent.class, e -> g.commands(e.getDispatcher()));
+	}
 
-		ServerLoginConnectionEvents.QUERY_START.register((handler, server, sender, sync) -> {
-			byte[] nonce = new byte[32];
-			RANDOM.nextBytes(nonce);
-			nonces.put(handler, nonce);
-			FriendlyByteBuf buf = new FriendlyByteBuf(Unpooled.buffer());
-			buf.writeByteArray(nonce);
-			sender.sendPacket(Guard.CHANNEL, buf);
-		});
-		registerSkins();
-		antiCheat.register();
-		ServerLoginConnectionEvents.DISCONNECT.register((handler, server) -> nonces.remove(handler));
-		ServerLoginNetworking.registerGlobalReceiver(Guard.CHANNEL, (server, handler, understood, buf, sync, sender) -> {
-			byte[] nonce = nonces.remove(handler);
-			String reason = check(server, handler, understood, buf, nonce);
-			if (reason != null) handler.disconnect(Component.literal(reason));
-		});
+	/** Шаг входа: шлём nonce и ждём Answer. Клиент без нашего мода канала не знает. */
+	private record Task(ServerConfigurationPacketListener listener) implements ICustomConfigurationTask {
+		@Override
+		public void run(Consumer<CustomPacketPayload> sender) {
+			instance.start(listener, sender);
+		}
 
-		CommandRegistrationCallback.EVENT.register((dispatcher, ctx, env) -> dispatcher.register(Commands.literal("teamingguard")
-				.requires(Commands.hasPermission(Commands.LEVEL_ADMINS))
+		@Override
+		public Type type() {
+			return TASK;
+		}
+	}
+
+	private void start(ServerConfigurationPacketListener listener, Consumer<CustomPacketPayload> sender) {
+		String name = ((ServerCommonPacketListenerImpl) listener).getOwner().getName();
+		if (!listener.hasChannel(Guard.Challenge.TYPE)) {
+			if (!config.requireLauncher) {
+				listener.finishCurrentTask(TASK);
+				return;
+			}
+			LOG.info("{}: нет Teaming Guard на клиенте — не пускаю", name);
+			listener.disconnect(Component.literal(config.msgNoLauncher));
+			return;
+		}
+		byte[] nonce = new byte[32];
+		RANDOM.nextBytes(nonce);
+		pending.put(listener, new Pending(nonce, name));
+		sender.accept(new Guard.Challenge(nonce));
+	}
+
+	static void onAnswer(Guard.Answer answer, IPayloadContext ctx) {
+		GuardServer g = instance;
+		if (g == null || !(ctx.listener() instanceof ServerConfigurationPacketListener l)) return; // одиночная игра
+		Pending p = g.pending.remove(l);
+		if (p == null) return;
+		String reason = g.check(ServerLifecycleHooks.getCurrentServer(), p.name(), new FriendlyByteBuf(Unpooled.wrappedBuffer(answer.data())), p.nonce());
+		if (reason != null) ctx.disconnect(Component.literal(reason));
+		else ctx.finishCurrentTask(TASK);
+	}
+
+	private void commands(com.mojang.brigadier.CommandDispatcher<net.minecraft.commands.CommandSourceStack> dispatcher) {
+		dispatcher.register(Commands.literal("teamingguard")
+				.requires(src -> src.hasPermission(Commands.LEVEL_ADMINS))
 				.then(Commands.literal("reload").executes(c -> {
 					reload();
 					c.getSource().sendSuccess(() -> Component.literal("Teaming Guard: настройки перечитаны, разрешено файлов: " + allowed.size() + " (" + allowedFrom + ")"), true);
@@ -136,7 +181,7 @@ public final class GuardServer implements DedicatedServerModInitializer {
 					}
 					c.getSource().sendSuccess(() -> Component.literal(had ? "Ник " + name + " отвязан — следующий вход привяжет его заново" : "Ник " + name + " не был привязан"), true);
 					return 1;
-				})))));
+				}))));
 	}
 
 	/* ─────────── скины ─────────── */
@@ -160,42 +205,40 @@ public final class GuardServer implements DedicatedServerModInitializer {
 		}
 	}
 
+	private static boolean canSend(ServerPlayer p) {
+		return p.connection.hasChannel(SkinPayload.TYPE);
+	}
+
 	private void registerSkins() {
-		net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents.JOIN.register((handler, sender, server) -> {
-			var player = handler.player;
-			Skin mine = pendingSkins.remove(player.getGameProfile().name().toLowerCase(Locale.ROOT));
+		NeoForge.EVENT_BUS.addListener(PlayerEvent.PlayerLoggedInEvent.class, e -> {
+			if (!(e.getEntity() instanceof ServerPlayer player)) return;
+			var server = player.getServer();
+			Skin mine = pendingSkins.remove(player.getGameProfile().getName().toLowerCase(Locale.ROOT));
 			// новичку — скины всех, кто уже онлайн
-			if (net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking.canSend(player, SkinPayload.TYPE))
-				skins.forEach((id, s) -> net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking.send(player, new SkinPayload(id, s.slim(), s.png(), s.cape())));
+			if (canSend(player)) skins.forEach((id, s) -> PacketDistributor.sendToPlayer(player, new SkinPayload(id, s.slim(), s.png(), s.cape())));
 			if (mine == null) return;
 			skins.put(player.getUUID(), mine);
 			SkinPayload p = new SkinPayload(player.getUUID(), mine.slim(), mine.png(), mine.cape());
-			// сам игрок в момент JOIN ещё может не числиться в списке — шлём ему отдельно
-			java.util.Set<net.minecraft.server.level.ServerPlayer> to = new java.util.LinkedHashSet<>(server.getPlayerList().getPlayers());
+			java.util.Set<ServerPlayer> to = new java.util.LinkedHashSet<>(server.getPlayerList().getPlayers());
 			to.add(player);
-			for (var other : to)
-				if (net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking.canSend(other, SkinPayload.TYPE)) net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking.send(other, p);
+			int n = 0;
+			for (var other : to) if (canSend(other)) {
+				PacketDistributor.sendToPlayer(other, p);
+				n++;
+			}
+			LOG.info("{}: скин разослан игрокам: {}", player.getGameProfile().getName(), n);
 		});
-		net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> {
-			if (skins.remove(handler.player.getUUID()) == null) return;
-			SkinPayload p = new SkinPayload(handler.player.getUUID(), false, new byte[0], new byte[0]);
-			for (var other : server.getPlayerList().getPlayers())
-				if (other != handler.player && net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking.canSend(other, SkinPayload.TYPE)) net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking.send(other, p);
+		NeoForge.EVENT_BUS.addListener(PlayerEvent.PlayerLoggedOutEvent.class, e -> {
+			if (!(e.getEntity() instanceof ServerPlayer player) || skins.remove(player.getUUID()) == null) return;
+			SkinPayload p = new SkinPayload(player.getUUID(), false, new byte[0], new byte[0]);
+			for (var other : player.getServer().getPlayerList().getPlayers())
+				if (other != player && canSend(other)) PacketDistributor.sendToPlayer(other, p);
 		});
 	}
 
 	/** null — пускаем, иначе текст причины отказа. */
-	private String check(net.minecraft.server.MinecraftServer server, ServerLoginPacketListenerImpl handler, boolean understood, FriendlyByteBuf buf, byte[] nonce) {
+	private String check(net.minecraft.server.MinecraftServer server, String name, FriendlyByteBuf buf, byte[] nonce) {
 		Config cfg = config;
-		// getUserName() отдаёт «Ник (/адрес)» — берём только ник (пробелов в нике не бывает)
-		String name = handler.getUserName();
-		int cut = name.indexOf(" (");
-		if (cut > 0) name = name.substring(0, cut);
-		if (!understood || nonce == null) {
-			if (!cfg.requireLauncher) return null;
-			LOG.info("{}: нет Teaming Guard на клиенте — не пускаю", name);
-			return cfg.msgNoLauncher;
-		}
 		try {
 			int protocol = buf.readVarInt();
 			String launcher = buf.readUtf(64);

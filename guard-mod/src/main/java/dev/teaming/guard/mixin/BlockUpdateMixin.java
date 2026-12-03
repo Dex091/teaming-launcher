@@ -14,6 +14,6 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 abstract class BlockUpdateMixin {
 	@Inject(method = "sendBlockUpdated", at = @At("TAIL"))
 	private void teaming$revealOres(BlockPos pos, BlockState old, BlockState now, int flags, CallbackInfo ci) {
-		if (OreHider.enabled && !now.isSolidRender()) OreHider.reveal((ServerLevel) (Object) this, pos);
+		if (OreHider.enabled && !now.isSolidRender((ServerLevel) (Object) this, pos)) OreHider.reveal((ServerLevel) (Object) this, pos);
 	}
 }

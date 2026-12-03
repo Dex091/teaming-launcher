@@ -46,6 +46,16 @@ function modInfo(buf) {
       const j = JSON.parse(zip.readAsText(e).replace(/^﻿/, '').replace(/[\u0000-\u001f]+/g, ' '))
       return { title: j.name || j.id, version: String(j.version || '').includes('${') ? undefined : j.version, env: j.environment || '*' }
     }
+    // NeoForge: первый [[mods]] из neoforge.mods.toml; ${file.jarVersion} — версия из MANIFEST.MF
+    const t = zip.getEntry('META-INF/neoforge.mods.toml')
+    if (t) {
+      const s = zip.readAsText(t)
+      const get = (k) => (s.match(new RegExp(`^\\s*${k}\\s*=\\s*["']([^"'\\n]+)["']`, 'm')) || [])[1]
+      const mf = zip.getEntry('META-INF/MANIFEST.MF')
+      const jarVer = mf && (zip.readAsText(mf).match(/^Implementation-Version:\s*(.+?)\s*$/m) || [])[1]
+      const v = get('version') === '${file.jarVersion}' ? jarVer : get('version')
+      return { title: get('displayName') || get('modId'), version: v && !v.includes('${') ? v : undefined }
+    }
   } catch {}
   return {}
 }

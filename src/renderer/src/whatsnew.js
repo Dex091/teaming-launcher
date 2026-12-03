@@ -10,6 +10,14 @@ import { getLang } from '../../shared/i18n/index.js'
  */
 export const WHATS_NEW = [
   {
+    v: '0.1.26',
+    date: '2026-12-04',
+    items: [
+      { icon: '🔮', ru: 'Новая сборка сервера «Magic Medium»: Minecraft 1.21.1 на NeoForge, больше сотни модов про магию и приключения. Ставится одной кнопкой в «Нашем модпаке».', en: 'New server modpack “Magic Medium”: Minecraft 1.21.1 on NeoForge with over a hundred magic and adventure mods. Installs with one button in Our Modpack.' },
+      { icon: '🌍', ru: 'На сервере новый мир. Старый мир 26.3 сохранён в архиве.', en: 'The server has a fresh world. The old 26.3 world is archived.' }
+    ]
+  },
+  {
     v: '0.1.25',
     date: '2026-12-01',
     items: [
