@@ -6,7 +6,7 @@
   "minecraft": "1.21.1",
   "loader": "neoforge",
   "server": true,
-  "updated": "2026-12-03T20:31:10.610Z",
+  "updated": "2026-12-04T15:38:36.531Z",
   "files": [
     {
       "path": "config/alshanex_familiars-server.toml",
@@ -1748,12 +1748,12 @@
       "url": "https://github.com/Dex091/teaming-launcher/releases/download/modpack-files/61932662ec2d95634a76.jar"
     },
     {
-      "path": "mods/teaming-guard-2.0.0.jar",
-      "sha1": "24a33e4e68a5a1349276f4286f752040116d025f",
-      "size": 66873,
+      "path": "mods/teaming-guard-2.0.1.jar",
+      "sha1": "8935b930c2ca53d865d39ff8032eb1bd9124ec71",
+      "size": 67913,
       "title": "Teaming Guard",
-      "version": "2.0.0",
-      "url": "https://github.com/Dex091/teaming-launcher/releases/download/modpack-files/24a33e4e68a5a1349276.jar"
+      "version": "2.0.1",
+      "url": "https://github.com/Dex091/teaming-launcher/releases/download/modpack-files/8935b930c2ca53d865d3.jar"
     },
     {
       "path": "mods/thaumaturge-1.21.1-NeoForge-1.1.1.jar",
