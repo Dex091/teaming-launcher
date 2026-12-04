@@ -116,7 +116,7 @@ modpack/
 > пересобирать моды. Teaming Guard отсекает другие лаунчеры, вход под чужим ником и обычные чит-клиенты/моды;
 > от опытного взломщика спасают только серверные античиты и модерация.
 
-**Пересобрать мод:** `cd guard-mod`, затем `..\tools\gradle-9.8.2\bin\gradle.bat build` (нужна Java 25,
+**Пересобрать мод:** `cd guard-mod`, затем `..\tools\gradle-9.8.2\bin\gradle.bat build` (нужна Java 21,
 `JAVA_HOME` = `%APPDATA%\.teaming\runtime\java-runtime-delta`). После сборки замени старый JAR Teaming Guard в `modpack-src/mods/`
 и выполни `npm run pack`.
 
