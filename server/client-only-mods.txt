@@ -28,3 +28,5 @@ visuality-
 xaerominimap-
 xaeroworldmap-
 yet_another_config_lib_
+justzoom_
+konkrete_
