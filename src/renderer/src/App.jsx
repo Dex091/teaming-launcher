@@ -164,13 +164,13 @@ export default function App() {
   // своя сборка (из «Сборок» или модпака из каталога); пропала — возвращаемся к ванили
   const instMeta = settings?.loader === 'inst' ? insts?.find((i) => i.key === settings.instance && i.kind === 'custom') : null
   const loader =
-    (settings?.loader === 'pack' && !pack) || (settings?.loader === 'inst' && (!settings.instance || (insts && !instMeta))) ? 'vanilla' : settings?.loader || 'vanilla'
+    settings?.loader === 'inst' && (!settings.instance || (insts && !instMeta)) ? 'vanilla' : settings?.loader || 'vanilla'
   const profile = loader === 'pack' ? { pack: true } : loader === 'inst' ? { inst: settings.instance } : { mc: selected, loader }
   const ctx =
     loader === 'pack' ? { mc: pack?.minecraft, loader: pack?.loader, pack: true } : loader === 'inst' ? { mc: instMeta?.mc, loader: instMeta?.loader || 'vanilla' } : { mc: selected, loader }
   const selectedKey = loader === 'pack' ? pack?.id || 'teaming-pack' : loader === 'inst' ? settings.instance : `${selected}-${loader}`
   const labelOf = (p) => {
-    if (p.pack) return `${pack?.name} · ${pack?.minecraft}`
+    if (p.pack) return pack ? `${pack.name} · ${pack.minecraft}` : t("Модпак")
     if (p.inst) {
       const i = insts?.find((x) => x.key === p.inst)
       return i ? `${i.name} · ${i.mc}` : p.inst
@@ -182,12 +182,11 @@ export default function App() {
   const releases = visibleVersions.filter((v) => v.type === 'release').map((v) => v.id)
 
   const launch = async (withServer, override) => {
-    if (!selected) return
+    if (!selected && !withServer && !override && !profile.pack) return
     // ник привязывается к этому компьютеру при первом входе на сервер
     if (!/^[A-Za-z0-9_]{3,16}$/.test(settings?.username || '')) return showToast('error', t("Введи ник: 3–16 символов, латиница, цифры и _"))
-    // на сервер сообщества — с модпаком, если он помечен как серверный
-    const p = override || (withServer && pack?.server ? { pack: true } : profile)
-    setLogs((l) => l.concat(t("──────── Запуск {0} ────────", [labelOf(p)])))
+    const p = override || profile
+    setLogs((l) => l.concat(t("──────── Запуск {0} ────────", [withServer && brand.server ? brand.server.name : labelOf(p)])))
     const server = withServer && brand?.server ? { address: brand.server.address, port: brand.server.port } : null
     const res = await api.game.launch(p, server)
     if (!res.ok && res.error) showToast('error', res.error)

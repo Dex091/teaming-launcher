@@ -41,13 +41,17 @@ export async function dropOldPackDir(dirs, pack) {
   if (!left) await fsp.rm(dir, { recursive: true, force: true })
 }
 
-export const packProfile = (pack) => ({ mc: pack.minecraft, loader: pack.loader, pack: pack.id || 'teaming-pack' })
+export const packProfile = (pack) => ({
+  mc: pack.minecraft, loader: pack.loader, loaderVersion: pack.loaderVersion, pack: pack.id || 'teaming-pack'
+})
 
 const stateFile = (gameDir) => path.join(gameDir, '.teaming-pack.json')
 const fingerprint = (pack) =>
   JSON.stringify(pack.source === 'github' ? [pack.minecraft, pack.loader, pack.files.map((f) => [f.path, f.sha1])] : [pack.minecraft, pack.loader, pack.mods])
 
 const encPath = (p) => p.split('/').map(encodeURIComponent).join('/')
+const loaderVersionOf = (pack, fallback) =>
+  pack.loaderVersion ?? (pack.minecraft === fallback?.minecraft && pack.loader === fallback?.loader ? fallback?.loaderVersion : undefined)
 
 /* ─────────── Откуда пак ─────────── */
 
@@ -72,6 +76,7 @@ async function remoteBase(gh) {
 }
 
 function normalize(manifest, base, fallback) {
+  const loader = manifest.loader || 'fabric'
   const files = (manifest.files || [])
     .map((f) => ({ ...f, path: String(f.path).replace(/\\/g, '/').replace(/^\/+/, '') }))
     .filter((f) => f.path && !f.path.split('/').includes('..') && f.sha1)
@@ -83,7 +88,8 @@ function normalize(manifest, base, fallback) {
     name: manifest.name || fallback?.name || t("Модпак"),
     description: manifest.description ?? fallback?.description ?? '',
     minecraft: manifest.minecraft,
-    loader: manifest.loader || 'fabric',
+    loader,
+    loaderVersion: loaderVersionOf({ ...manifest, loader }, fallback),
     server: manifest.server ?? fallback?.server ?? false,
     version: manifest.version,
     source: 'github',
@@ -115,7 +121,8 @@ export async function loadPack(dirs, brand) {
     return pack
   } catch (e) {
     try {
-      return { ...JSON.parse(await fsp.readFile(cache, 'utf8')), offline: true, error: e.message }
+      const pack = JSON.parse(await fsp.readFile(cache, 'utf8'))
+      return { ...pack, loaderVersion: loaderVersionOf(pack, brand.modpack), offline: true, error: e.message }
     } catch {
       return null
     }

@@ -11,6 +11,8 @@ npm run dist     # собрать установщик dist/Teaming-Launcher-Set
 npm run release  # собрать и выложить обновление (для GitHub — см. ниже)
 ```
 
+На Windows запускай `Teaming-Launcher-Setup-<версия>.exe`, затем открывай лаунчер через созданный ярлык. Установщик кладёт `ffmpeg.dll` рядом с `Teaming Launcher.exe`.
+
 ## GitHub: обновления лаунчера и модпак
 
 Всё берётся из одного публичного GitHub-репозитория — впиши его в `brand.config.json`:
@@ -61,7 +63,8 @@ modpack/
 Как обновить пак:
 
 1. Положи/убери моды в `modpack/mods` (и конфиги в `modpack/config`). В `modpack/pack.json` при
-   необходимости поменяй `minecraft`, `loader` (`fabric` или `forge`), `name`, `description`, подними `version`.
+   необходимости поменяй `minecraft`, `loader`, `name`, `description` и подними `version`.
+   Для NeoForge укажи в `loaderVersion` версию, которая установлена на сервере.
 2. `npm run pack` — пересчитает список файлов и их SHA1.
 3. Закоммить и запушь в GitHub. У игроков пак обновится при следующем запуске
    (кнопка «Играть» с модпаком или «Обновить» во вкладке «Моды»).
@@ -114,8 +117,8 @@ modpack/
 > от опытного взломщика спасают только серверные античиты и модерация.
 
 **Пересобрать мод:** `cd guard-mod`, затем `..\tools\gradle-9.8.2\bin\gradle.bat build` (нужна Java 25,
-`JAVA_HOME` = `%APPDATA%\.teaming\runtime\java-runtime-epsilon`). После сборки скопируй jar в `modpack/mods/`
-и `server/`, выполни `npm run pack`.
+`JAVA_HOME` = `%APPDATA%\.teaming\runtime\java-runtime-delta`). После сборки замени старый JAR Teaming Guard в `modpack-src/mods/`
+и выполни `npm run pack`.
 
 ## Ключ CurseForge
 

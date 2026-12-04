@@ -21,7 +21,7 @@ const fmtMb = (n) => (n ? (n / 1024 ** 2).toFixed(n > 1024 ** 3 ? 0 : 1) : '0')
 
 function VersionPicker({ versions, installed, latest, selected, loader, support, pack, inst, onPick, onLoader, onOptifine }) {
   const [open, setOpen] = useState(false)
-  const tabOf = (l) => (l === 'inst' ? 'vanilla' : l)
+  const tabOf = (l) => (l === 'inst' || (l === 'pack' && !pack) ? 'vanilla' : l)
   const [tab, setTab] = useState(tabOf(loader))
   const [q, setQ] = useState('')
   const ref = useRef(null)
@@ -65,10 +65,10 @@ function VersionPicker({ versions, installed, latest, selected, loader, support,
       <button className={`vpick-btn ${open ? 'open' : ''}`} onClick={() => setOpen((o) => !o)}>
         <span className="label">{isPack || isInst ? t("Сборка") : t("Версия")}</span>
         <span className="vpick-value">
-          {isPack ? pack?.name : isInst ? inst.name : selected || '—'}
+          {isPack ? pack?.name || t("Модпак") : isInst ? inst.name : selected || '—'}
           <span className="vpick-tag">
             {isPack
-              ? `${pack?.minecraft} · ${LOADER_LABEL[pack?.loader]}`
+              ? pack && `${pack.minecraft} · ${LOADER_LABEL[pack.loader]}`
               : isInst
                 ? `${inst.mc} · ${LOADER_LABEL[inst.loader]}`
               : loader !== 'vanilla'
@@ -250,7 +250,7 @@ export default function PlayBar({ settings, update, versions, installed, latest,
             <span className="play-arrow">■</span>
           </button>
         ) : (
-          <button className={`play ${preparing ? 'busy' : ''}`} onClick={play} disabled={preparing || !selected}>
+          <button className={`play ${preparing ? 'busy' : ''}`} onClick={play} disabled={preparing || (!selected && loader !== 'pack')}>
             {preparing && <span className="play-fill" style={{ width: `${(pct ?? 0) * 100}%` }} />}
             <span className="play-label">{preparing ? (pct != null ? `${Math.round(pct * 100)}%` : t("Загрузка")) : t("Играть")}</span>
             {!preparing && <span className="play-arrow">→</span>}

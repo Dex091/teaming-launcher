@@ -126,11 +126,16 @@ export async function installForge(dirs, mc, onProgress, onLog = () => {}) {
   return runInstaller(dirs, mc, { name: 'Forge', ver: fv, url: `${FORGE_MAVEN}/${full}/forge-${full}-installer.jar`, cacheName: `forge-${full}-installer.jar` }, onProgress, onLog)
 }
 
-/** Ставит NeoForge (свежий релиз для этой версии игры). */
-async function installNeoForge(dirs, mc, onProgress, onLog = () => {}) {
-  onProgress({ stage: 'loader', text: t("Подбираю {0} для {1}", ['NeoForge', mc]) })
-  const nv = (await neoVersions()).filter((v) => neoMc(v) === mc).sort(verCmp).at(-1)
-  if (!nv) throw new Error(t("{0} не поддерживает {1}", ['NeoForge', mc]))
+/** Ставит указанную в сборке версию NeoForge или свежий релиз для этой версии игры. */
+async function installNeoForge(dirs, mc, onProgress, onLog = () => {}, loaderVersion) {
+  let nv = loaderVersion
+  if (nv == null) {
+    onProgress({ stage: 'loader', text: t("Подбираю {0} для {1}", ['NeoForge', mc]) })
+    nv = (await neoVersions()).filter((v) => neoMc(v) === mc).sort(verCmp).at(-1)
+    if (!nv) throw new Error(t("{0} не поддерживает {1}", ['NeoForge', mc]))
+  } else if (typeof nv !== 'string' || !/^\d+(?:\.\d+){2,3}$/.test(nv) || neoMc(nv) !== mc) {
+    throw new Error(t("Версия NeoForge {0} несовместима с Minecraft {1}", [nv, mc]))
+  }
   return runInstaller(dirs, mc, { name: 'NeoForge', ver: nv, url: `${NEO_MAVEN}/${nv}/neoforge-${nv}-installer.jar`, cacheName: `neoforge-${nv}-installer.jar` }, onProgress, onLog)
 }
 
@@ -148,6 +153,6 @@ export async function prepareProfile(dirs, profile, onProgress, onLog) {
   if (profile.loader === 'fabric') versionId = await installFabric(dirs, profile.mc, onProgress)
   else if (profile.loader === 'quilt') versionId = await installQuilt(dirs, profile.mc, onProgress)
   else if (profile.loader === 'forge') versionId = await installForge(dirs, profile.mc, onProgress, onLog)
-  else if (profile.loader === 'neoforge') versionId = await installNeoForge(dirs, profile.mc, onProgress, onLog)
+  else if (profile.loader === 'neoforge') versionId = await installNeoForge(dirs, profile.mc, onProgress, onLog, profile.loaderVersion)
   return { versionId, gameDir: instanceDir(dirs, profile) }
 }

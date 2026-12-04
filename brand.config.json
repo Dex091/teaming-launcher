@@ -40,6 +40,7 @@
     "_note": "Состав пака (версия, загрузчик, моды) берётся из GitHub: <repo>/modpack/pack.json",
     "minecraft": "1.21.1",
     "loader": "neoforge",
+    "loaderVersion": "21.1.268",
     "mods": [
       "modrinth:fabric-api",
       "modrinth:sodium",
