@@ -3,7 +3,7 @@
 //   npm run pack            — собрать modpack/pack.json (и скопировать конфиги в modpack/)
 //   npm run pack:publish    — то же + загрузить тяжёлые файлы в GitHub-релиз «modpack-files»
 //
-// Мелкие текстовые файлы (конфиги) лежат прямо в репозитории в modpack/<путь>.
+// Конфиги и небольшой Teaming Guard лежат прямо в репозитории в modpack/<путь>.
 // Тяжёлые (моды .jar, ресурспаки и шейдеры .zip, картинки) — ассетами релиза modpack-files:
 // GitHub не принимает в репозиторий файлы больше 100 МБ, а сотни мегабайт модов раздули бы историю.
 // Имя ассета = sha1 + расширение, поэтому одинаковые файлы не загружаются дважды.
@@ -24,7 +24,8 @@ const publish = process.argv.includes('--publish')
 // файлы, которые пишутся только если их ещё нет: это стартовые настройки игрока, дальше они его
 const ONCE = new Set(['options.txt'])
 const SKIP = /(^|\/)(\.DS_Store|Thumbs\.db|desktop\.ini)$/i
-const isAsset = (rel, size) => /\.(jar|zip|png|jpg|ogg|mp3)$/i.test(rel) || size > 512 * 1024
+const isAsset = (rel, size) =>
+  size > 512 * 1024 || (!/^mods\/teaming-guard-[^/]+\.jar$/i.test(rel) && /\.(jar|zip|png|jpg|ogg|mp3)$/i.test(rel))
 
 const meta = JSON.parse(fs.readFileSync(path.join(OUT, 'pack.json'), 'utf8'))
 

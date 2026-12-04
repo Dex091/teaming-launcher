@@ -2,7 +2,7 @@
   "required": true,
   "package": "dev.teaming.guard.mixin",
   "compatibilityLevel": "JAVA_21",
-  "client": ["PlayerInfoMixin"],
+  "client": ["PlayerInfoMixin", "MalumParallelWorldRendererMixin"],
   "server": ["ChunkPacketMixin", "BlockUpdateMixin"],
   "injectors": { "defaultRequire": 1 }
 }
