@@ -688,10 +688,17 @@ ipcMain.handle('game:launch', async (_e, { profile, server }) => {
   const onProgress = (p) => send('game:progress', p)
   send('game:state', { state: 'preparing' })
   try {
+    const serverPack = server && brand.server && (brand.modpack?.server || pack?.server) &&
+      server.address === brand.server.address && (server.port || 25565) === (brand.server.port || 25565)
+    let rp
     let prepared
-    if (profile?.pack) {
+    if (profile?.pack || serverPack) {
       await refreshPack()
-      if (!pack) throw new Error(t("Не удалось получить модпак — проверь интернет"))
+      if (!pack || (serverPack && pack.offline && brand.modpack?.server &&
+        (pack.minecraft !== brand.modpack.minecraft || pack.loader !== brand.modpack.loader))) {
+        throw new Error(t("Не удалось получить модпак — проверь интернет"))
+      }
+      rp = packProfile(pack)
       const st = await packStatus(dirs, pack)
       // пак из GitHub проверяем при каждом запуске: докачать изменённое и убрать лишние моды в карантин
       if (!st.upToDate || pack.source === 'github') {
@@ -701,13 +708,16 @@ ipcMain.handle('game:launch', async (_e, { profile, server }) => {
         } finally {
           packBusy = false
         }
-      } else prepared = await prepareProfile(dirs, packProfile(pack), onProgress, logLine)
-    } else prepared = await prepareProfile(dirs, resolveProfile(profile), onProgress, logLine)
+      } else prepared = await prepareProfile(dirs, rp, onProgress, logLine)
+      if (serverPack && (prepared.failed || st.failed).length) throw new Error(t("Модпак скачался не полностью — подробности в консоли"))
+    } else {
+      rp = resolveProfile(profile)
+      prepared = await prepareProfile(dirs, rp, onProgress, logLine)
+    }
 
     // наш сервер — первым в «Сетевой игре» (серверы игрока остаются)
     await ensureServerEntry(prepared.gameDir, brand.server).catch((e) => logLine(`[TEAMING] servers.dat: ${e.message}\n`))
 
-    const rp = resolveProfile(profile)
     const instKey = instanceKey(rp)
     const startedAt = Date.now()
     const child = await launchGame({

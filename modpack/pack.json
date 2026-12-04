@@ -2,11 +2,12 @@
   "id": "magic-medium",
   "name": "Teaming Pack",
   "description": "Сборка сервера Teaming «Magic Medium»: магия, приключения, оптимизация и шейдеры. Ставится одной кнопкой.",
-  "version": "3",
+  "version": "4",
   "minecraft": "1.21.1",
   "loader": "neoforge",
+  "loaderVersion": "21.1.268",
   "server": true,
-  "updated": "2026-12-03T20:31:10.610Z",
+  "updated": "2026-12-04T13:41:03.146Z",
   "files": [
     {
       "path": "config/alshanex_familiars-server.toml",
@@ -1748,12 +1749,11 @@
       "url": "https://github.com/Dex091/teaming-launcher/releases/download/modpack-files/61932662ec2d95634a76.jar"
     },
     {
-      "path": "mods/teaming-guard-2.0.0.jar",
-      "sha1": "24a33e4e68a5a1349276f4286f752040116d025f",
-      "size": 66873,
+      "path": "mods/teaming-guard-2.0.1.jar",
+      "sha1": "05c5ec49f30433e23011a6b95a365dd0eb2ecd1f",
+      "size": 67913,
       "title": "Teaming Guard",
-      "version": "2.0.0",
-      "url": "https://github.com/Dex091/teaming-launcher/releases/download/modpack-files/24a33e4e68a5a1349276.jar"
+      "version": "2.0.1"
     },
     {
       "path": "mods/thaumaturge-1.21.1-NeoForge-1.1.1.jar",
