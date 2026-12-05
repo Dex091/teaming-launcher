@@ -3,37 +3,29 @@ import { frameGate } from './frameGate.js'
 
 /*
  * Падающий снег поверх фона, под стеклянными панелями (сквозь них он виден размыто).
- * Снежинки разной величины: крупные ближе — падают быстрее и чуть светятся.
+ * Мелкие редкие снежинки: ближние чуть крупнее, ярче и падают быстрее.
  * Мышь поднимает лёгкий ветер. В свёрнутом окне не рисует.
  */
-/** Картинка снежинки: мягкое пятно с ореолом (крупные) или чёткая точка (мелкие). Рисуется один раз. */
-function sprite(glow) {
+/** Картинка снежинки — чёткая точка. Рисуется один раз. */
+function sprite() {
   const c = document.createElement('canvas')
   c.width = c.height = 32
   const x = c.getContext('2d')
   const g = x.createRadialGradient(16, 16, 0, 16, 16, 16)
-  if (glow) {
-    g.addColorStop(0, 'rgba(255,255,255,1)')
-    g.addColorStop(0.2, 'rgba(255,255,255,1)')
-    g.addColorStop(0.45, 'rgba(225,240,255,0.55)')
-    g.addColorStop(1, 'rgba(200,230,255,0)')
-  } else {
-    g.addColorStop(0, 'rgba(242,248,255,1)')
-    g.addColorStop(0.8, 'rgba(242,248,255,1)')
-    g.addColorStop(1, 'rgba(242,248,255,0)')
-  }
+  g.addColorStop(0, 'rgba(242,248,255,1)')
+  g.addColorStop(0.8, 'rgba(242,248,255,1)')
+  g.addColorStop(1, 'rgba(242,248,255,0)')
   x.fillStyle = g
   x.fillRect(0, 0, 32, 32)
   return c
 }
-let GLOW, DOT
+let DOT
 
 export default function Snow() {
   const ref = useRef(null)
   useEffect(() => {
     const c = ref.current
     const x = c.getContext('2d')
-    GLOW ||= sprite(true)
     DOT ||= sprite(false)
     const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
     let w = 0
@@ -50,12 +42,12 @@ export default function Snow() {
       return {
         x: Math.random() * w,
         y: top ? -10 - Math.random() * h * 0.3 : Math.random() * h,
-        r: 0.9 + z * z * 2.8,
-        vy: 18 + z * 46,
-        sway: 6 + Math.random() * 18,
+        r: 0.6 + z * z * 1.4,
+        vy: 10 + z * 24,
+        sway: 4 + Math.random() * 10,
         phase: Math.random() * Math.PI * 2,
-        freq: 0.4 + Math.random() * 0.9,
-        a: 0.45 + z * 0.5,
+        freq: 0.3 + Math.random() * 0.6,
+        a: 0.25 + z * 0.55,
         z
       }
     }
@@ -66,7 +58,7 @@ export default function Snow() {
       c.width = Math.round(w * dpr)
       c.height = Math.round(h * dpr)
       x.setTransform(dpr, 0, 0, dpr, 0, 0)
-      const want = Math.round(Math.min(260, (w * h) / (reduce ? 26000 : 5500)))
+      const want = Math.round(Math.min(140, (w * h) / (reduce ? 40000 : 11000)))
       while (flakes.length < want) flakes.push(make(false))
       flakes.length = want
     }
@@ -98,8 +90,8 @@ export default function Snow() {
         if (f.x > w + 10) f.x -= w + 20
         x.globalAlpha = f.a
         // готовые картинки снежинок вместо градиента на каждую в каждом кадре
-        const sz = f.r > 2.2 ? f.r * 4.8 : f.r * 2
-        x.drawImage(f.r > 2.2 ? GLOW : DOT, f.x - sz / 2, f.y - sz / 2, sz, sz)
+        const sz = f.r * 2
+        x.drawImage(DOT, f.x - sz / 2, f.y - sz / 2, sz, sz)
       }
       x.globalAlpha = 1
     }

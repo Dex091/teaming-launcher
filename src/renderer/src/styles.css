@@ -684,12 +684,10 @@ input { font: inherit; color: inherit; }
 
 /* снежные шапки на панелях */
 :root[data-theme='newyear'] :is(.card, .server, .pack:not(.tag), .skin-stage, .playbar)::after {
-  content: ''; position: absolute; left: 10px; right: 10px; top: -1px; height: 9px; pointer-events: none; z-index: 2;
-  background:
-    radial-gradient(9px 6px at 9px 0, #f4faff 98%, transparent) 0 0 / 34px 9px repeat-x,
-    radial-gradient(14px 8px at 22px 0, #e4f1ff 98%, transparent) 0 0 / 58px 9px repeat-x,
-    linear-gradient(#f6fbff, #f6fbff) 0 0 / 100% 2px no-repeat;
-  opacity: 0.9; filter: drop-shadow(0 1px 1px rgba(160, 200, 255, 0.35));
+  /* сугроб лежит на краю панели: неровная белая полоса чуть выше рамки */
+  content: ''; position: absolute; left: 14px; right: 14px; top: -5px; height: 7px; pointer-events: none; z-index: 2;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 8' preserveAspectRatio='none'%3E%3Cpath fill='%23f2f8ff' d='M0 8V5Q6 2.5 12 4T24 3.5Q30 1.5 37 4T50 5Q57 2 64 3.5T78 4Q86 1 93 3.5T106 5Q113 3 120 5V8Z'/%3E%3Cpath fill='%23c8dbf0' d='M0 8V7H120V8Z'/%3E%3C/svg%3E") repeat-x 0 0 / 120px 7px;
+  opacity: 0.95; filter: drop-shadow(0 -1px 2px rgba(180, 215, 255, 0.25));
 }
 :root[data-theme='newyear'] .card { position: relative; }
 

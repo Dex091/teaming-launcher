@@ -9,6 +9,7 @@ import { getLang } from '../../shared/i18n/index.js'
  * Текст: только ru и en — на остальных языках интерфейса окно показывается на английском.
  */
 export const WHATS_NEW = [
+  { v: '0.1.29', date: '2026-12-05', items: [{ icon: '❄️', ru: 'Новогодний снег стал мельче и спокойнее, а на нижней панели лежит сугроб.', en: 'The New Year snow is finer and calmer, and a snowdrift now lies on the bottom bar.' }] },
   { v: '0.1.28', date: '2026-12-04', minor: true },
   { v: '0.1.27', date: '2026-12-04', minor: true },
   {
