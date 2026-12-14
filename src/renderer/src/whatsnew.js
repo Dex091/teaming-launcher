@@ -9,7 +9,7 @@ import { getLang } from '../../shared/i18n/index.js'
  * Текст: только ru и en — на остальных языках интерфейса окно показывается на английском.
  */
 export const WHATS_NEW = [
-  { v: '0.1.30', date: '2026-12-14', items: [{ icon: '⚫', ru: 'Новое оформление «Nothing»: чёрно-белое, плоское, с точечным логотипом и одним красным акцентом. Включается в Настройках → Оформление.', en: 'New “Nothing” look: black and white, flat, with a dot-matrix logo and a single red accent. Turn it on in Settings → Appearance.' }] },
+  { v: '0.1.30', date: '2026-12-14', items: [{ icon: '⚫', ru: 'Новое оформление «Nothing»: чёрно-белое, плоское, с точечным логотипом и одним красным акцентом. Включается в Настройках → Оформление.', en: 'New “Nothing” look: black and white, flat, with a dot-matrix logo and a single red accent. Turn it on in Settings → Theme.' }] },
   { v: '0.1.29', date: '2026-12-05', items: [{ icon: '❄️', ru: 'Новогодний снег стал мельче и спокойнее, а на нижней панели лежит сугроб.', en: 'The New Year snow is finer and calmer, and a snowdrift now lies on the bottom bar.' }] },
   { v: '0.1.28', date: '2026-12-04', minor: true },
   { v: '0.1.27', date: '2026-12-04', minor: true },
