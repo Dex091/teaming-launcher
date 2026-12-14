@@ -641,7 +641,7 @@ input { font: inherit; color: inherit; }
 /* фарси: окно остаётся как есть, слоган читается справа налево */
 
 /* ─────────── выбор оформления ─────────── */
-.theme-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 8px; }
+.theme-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-top: 8px; }
 .theme-btn { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 12px; border: 1px solid var(--line); background: rgba(255, 255, 255, 0.04); color: var(--ink); font: 500 13px var(--sans); cursor: pointer; transition: 0.25s var(--ease); }
 .theme-btn:hover { background: rgba(255, 255, 255, 0.09); }
 .theme-btn.on { border-color: var(--orange); background: rgba(var(--accent-rgb), 0.14); }
@@ -758,3 +758,75 @@ input { font: inherit; color: inherit; }
 .wn-minor { background: transparent; }
 .wn-ok { margin-top: 16px; height: 46px; }
 .toast-actions { display: flex; gap: 8px; margin-top: 10px; }
+
+/* ─────────── Nothing: монохром, плоско, один красный акцент ─────────── */
+/* у Space Grotesk/Mono и Doto нет кириллицы — русские буквы берутся из Inter/JetBrains Mono */
+:root[data-theme='nothing'] {
+  --bg: #000;
+  --ink: #e8e8e8;
+  --soft: #b0b0b0;
+  --muted: #999;
+  --dim: #666;
+  --line: #222;
+  --line-2: #333;
+  --panel: #111;
+  --panel-2: #1a1a1a;
+  --violet: #e8e8e8;
+  --blue: #999;
+  --orange: #d71921;
+  --peach: #fff;
+  --ice: #e8e8e8;
+  --pink: #fff;
+  --red: #d71921;
+  --accent-rgb: 215, 25, 33;
+  --accent2-rgb: 255, 255, 255;
+  --grad-warm: #fff;
+  --r-lg: 16px;
+  --r-md: 12px;
+  --r-sm: 8px;
+  --sans: 'Space Grotesk', 'Inter', 'Segoe UI', sans-serif;
+  --mono: 'Space Mono', 'JetBrains Mono', Consolas, monospace;
+  --shadow: none;
+}
+:root[data-theme='nothing'] *, :root[data-theme='nothing'] *::before, :root[data-theme='nothing'] *::after { box-shadow: none !important; text-shadow: none !important; backdrop-filter: none !important; }
+:root[data-theme='nothing'] body { background: #000; }
+:root[data-theme='nothing'] ::selection { background: #fff; color: #000; }
+:root[data-theme='nothing'] :is(.card, .server, .pack:not(.tag), .playbar, .console, .modal, .wn-ver, .skin-stage) { background: #111; border: 1px solid #222; }
+:root[data-theme='nothing'] :is(.server::before, .play::after) { display: none; }
+:root[data-theme='nothing'] .pack-glow { display: none; }
+:root[data-theme='nothing'] .skin-stage { background: #000 radial-gradient(circle, #333 1px, transparent 1px) 0 0 / 16px 16px; }
+:root[data-theme='nothing'] .skin-stage-bar .seg { background: #111; }
+:root[data-theme='nothing'] .skin-random { background: #111; border-color: #333; }
+:root[data-theme='nothing'] .skin-random:hover { border-color: #e8e8e8; }
+/* подписи — как приборная панель: моноширинный, капс */
+:root[data-theme='nothing'] :is(.label, .idx, .chip, .tag, .pill, .wn-badge, .seg button, .btn) { font-family: var(--mono); text-transform: uppercase; letter-spacing: 0.06em; }
+:root[data-theme='nothing'] .label { font-size: 11px; letter-spacing: 0.08em; }
+:root[data-theme='nothing'] :is(.btn, .chip, .seg) { background: transparent; border: 1px solid #333; }
+:root[data-theme='nothing'] .seg { padding: 3px; }
+:root[data-theme='nothing'] .seg button { border: 0; }
+:root[data-theme='nothing'] :is(.btn, .chip):hover { border-color: #e8e8e8; background: transparent; color: #fff; }
+:root[data-theme='nothing'] :is(.btn.on, .nav.active) { background: #1a1a1a; color: #fff; }
+:root[data-theme='nothing'] .input { background: #000; border-color: #333; font-family: var(--mono); }
+:root[data-theme='nothing'] .input:focus { border-color: #e8e8e8; }
+:root[data-theme='nothing'] .mods-search:focus-within { border-color: #e8e8e8; }
+/* белое на белом не читается — чёрный текст на «основных» кнопках */
+:root[data-theme='nothing'] :is(.play, .seg button.on, .chip.on, .skin-toolrow > button.on, .btn.primary, .vc-btn, .upd-pill.ready, .btn.upd-btn, .btn.install:not(:disabled):hover, .tag.brand, .wn-badge) { color: #000; border-color: #fff; }
+:root[data-theme='nothing'] .play { border-radius: 999px; }
+:root[data-theme='nothing'] .play:hover:not(:disabled) { background: #e8e8e8; transform: none; }
+:root[data-theme='nothing'] .play-label { font-family: var(--mono); font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; font-size: 18px; }
+:root[data-theme='nothing'] .play-label::first-letter { text-transform: uppercase; }
+/* красный — только сигнал: активное, выбранное, точка */
+:root[data-theme='nothing'] .toggle.on { background: #d71921; }
+:root[data-theme='nothing'] .slider::-webkit-slider-thumb { border: 2px solid #000; }
+:root[data-theme='nothing'] :is(.tb-mark, .nav-dot) { background: #d71921; border-radius: 50%; }
+:root[data-theme='nothing'] :is(.inst.sel, .inst-card.sel, .skin-details button.on, .theme-btn.on, .lang-btn.on) { background: #1a1a1a; border-color: #e8e8e8; outline: 1px solid #e8e8e8; outline-offset: -1px; }
+:root[data-theme='nothing'] .pb-nick.need { animation: none; outline: 1px solid #d71921; }
+:root[data-theme='nothing'] :is(.tg-word.out, .mx.out) { filter: none; }
+/* логотип — одним точечным шрифтом вместо смеси */
+:root[data-theme='nothing'] .wordmark .mx { font-family: 'Doto', var(--sans) !important; font-weight: 800 !important; font-style: normal !important; letter-spacing: 0 !important; -webkit-text-stroke: 0 !important; color: #fff !important; }
+:root[data-theme='nothing'] .tg-dot { color: #d71921; }
+:root[data-theme='nothing'] .tg-word { font-family: var(--sans) !important; font-weight: 500 !important; font-style: normal !important; letter-spacing: -0.02em !important; }
+/* фирменный точечный шрифт — только на крупном */
+:root[data-theme='nothing'] .an-word { font-family: 'Doto', var(--sans); font-weight: 800; letter-spacing: 0; fill: #fff; }
+:root[data-theme='nothing'] .an-word .ghost { fill: #666; }
+:root[data-theme='nothing'] .tm-label { background: #000; border: 1px solid #333; font-family: var(--mono); }

@@ -2,6 +2,7 @@ import { useEffect, useRef } from 'react'
 import * as THREE from 'three'
 import { SIZE, parts, faces } from './uv.js'
 import { frameGate } from '../fx/frameGate.js'
+import { currentTheme } from '../theme.js'
 
 // порядок граней BoxGeometry: +x, -x, +y, -y, +z, -z.
 // Персонаж смотрит на +z, поэтому его «правая» сторона — это -x.
@@ -104,6 +105,7 @@ export default function SkinViewer({ canvas, capeCanvas = null, cape = false, sl
     const ring = new THREE.Mesh(new THREE.PlaneGeometry(34, 34), new THREE.MeshBasicMaterial({ map: ringTexture(), transparent: true, depthWrite: false }))
     ring.rotation.x = -Math.PI / 2
     ring.position.y = -0.05
+    ring.visible = currentTheme() !== 'nothing' // в Nothing без свечения
     scene.add(ring)
     const shadow = new THREE.Mesh(new THREE.PlaneGeometry(18, 12), new THREE.MeshBasicMaterial({ map: shadowTexture(), transparent: true, depthWrite: false }))
     shadow.rotation.x = -Math.PI / 2
