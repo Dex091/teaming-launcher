@@ -9,6 +9,16 @@ import { getLang } from '../../shared/i18n/index.js'
  * Текст: только ru и en — на остальных языках интерфейса окно показывается на английском.
  */
 export const WHATS_NEW = [
+  {
+    v: '0.1.31',
+    date: '2026-12-24',
+    items: [
+      { icon: '💾', ru: '«Закрыть игру» теперь закрывает Minecraft мягко: мир успевает сохраниться. Если игра зависла — нажмите ещё раз.', en: 'Close game now asks Minecraft to quit so your world gets saved. If the game is stuck, press again.' },
+      { icon: '✈️', ru: 'Установленные сборки Fabric, Forge, NeoForge и Quilt запускаются без интернета.', en: 'Installed Fabric, Forge, NeoForge and Quilt profiles now start without internet.' },
+      { icon: '🎨', ru: 'Несохранённый скин не пропадает, если уйти на другую вкладку.', en: 'An unsaved skin is no longer lost when you switch tabs.' },
+      { icon: '🛠️', ru: 'Много исправлений: каталог модов, настройки, загрузка файлов. Лаунчер открывается быстрее.', en: 'Many fixes in the mod catalog, settings and downloads. The launcher opens faster.' }
+    ]
+  },
   { v: '0.1.30', date: '2026-12-14', items: [{ icon: '⚫', ru: 'Новое оформление «Nothing»: чёрно-белое, плоское, с точечным логотипом и одним красным акцентом. Включается в Настройках → Оформление.', en: 'New “Nothing” look: black and white, flat, with a dot-matrix logo and a single red accent. Turn it on in Settings → Theme.' }] },
   { v: '0.1.29', date: '2026-12-05', items: [{ icon: '❄️', ru: 'Новогодний снег стал мельче и спокойнее, а на нижней панели лежит сугроб.', en: 'The New Year snow is finer and calmer, and a snowdrift now lies on the bottom bar.' }] },
   { v: '0.1.28', date: '2026-12-04', minor: true },
