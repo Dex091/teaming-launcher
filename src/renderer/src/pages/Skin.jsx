@@ -40,6 +40,9 @@ function capeRect(px, py) {
   return null
 }
 
+// несохранённая работа переживает уход на другую вкладку (до закрытия лаунчера)
+let draft = null
+
 export default function Skin({ toast, onSaved }) {
   const work = useMemo(() => blank(), [])
   const capeWork = useMemo(() => {
@@ -189,8 +192,20 @@ export default function Skin({ toast, onSaved }) {
     return url
   }
 
-  // стартуем с сохранённого скина или со случайного
+  // ушли с вкладки, не сохранив, — запоминаем рисунок
+  const leave = useRef(null)
+  leave.current = () => (draft = dirty ? { ...grab(), slim } : null)
+  useEffect(() => () => leave.current(), [])
+
+  // стартуем с несохранённого, с сохранённого скина или со случайного
   useEffect(() => {
+    if (draft) {
+      work.getContext('2d').putImageData(draft.skin, 0, 0)
+      capeCtx().putImageData(draft.cape, 0, 0)
+      setCapeOn(draft.capeOn)
+      setSlim(draft.slim)
+      return bump()
+    }
     api.skin.get().then(async (s) => {
       // сохранённый скин — его; если скина ещё нет — случайный, чтобы было с чего начать
       if (s?.png) await loadImage(s.png, s.slim).catch(() => {})
@@ -407,6 +422,11 @@ export default function Skin({ toast, onSaved }) {
   })
 
   // ─── действия ───
+  const pickSlim = (v) => {
+    if (v === slim) return
+    setSlim(v)
+    setDirty(true) // тип рук — тоже изменение, его надо дать сохранить
+  }
   const doRandom = () => {
     snapshot()
     setWorn([])
@@ -538,7 +558,7 @@ export default function Skin({ toast, onSaved }) {
     <div className="skin-page">
       <div className="page-head">
         <h1>
-          <span className="idx">05</span>{t("Скин")}
+          <span className="idx">04</span>{t("Скин")}
         </h1>
         <div className="skin-head-actions">
           <button className="btn" onClick={() => fileRef.current.click()}>
@@ -560,10 +580,10 @@ export default function Skin({ toast, onSaved }) {
           <SkinViewer canvas={work} capeCanvas={capeWork} cape={capeOn} slim={slim} version={version} overlay={overlay} layer={layer} paint={paintTool} pose={walk ? 'walk' : 'stand'} color={color} eraser={tool === 'eraser'} size={tool === 'fill' || tool === 'picker' ? 1 : brush} onStroke={apply} />
           <div className="skin-stage-bar">
             <div className="seg">
-              <button className={!slim ? 'on' : ''} onClick={() => setSlim(false)}>
+              <button className={!slim ? 'on' : ''} onClick={() => pickSlim(false)}>
                 {t("Классика")}
               </button>
-              <button className={slim ? 'on' : ''} onClick={() => setSlim(true)}>
+              <button className={slim ? 'on' : ''} onClick={() => pickSlim(true)}>
                 {t("Тонкие руки")}
               </button>
             </div>

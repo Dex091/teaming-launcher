@@ -20,7 +20,7 @@ export default function Console({ logs, clear, running }) {
     <div className="console-page">
       <div className="page-head">
         <h1>
-          <span className="idx">03</span>{t("Консоль")}{' '}{running && <span className="pill green">{t("игра работает")}</span>}
+          <span className="idx">06</span>{t("Консоль")}{' '}{running && <span className="pill green">{t("игра работает")}</span>}
         </h1>
         <div className="console-actions">
           <input className="input sm" placeholder={t("Фильтр…")} value={filter} onChange={(e) => setFilter(e.target.value)} />

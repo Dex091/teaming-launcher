@@ -1,6 +1,7 @@
 import fsp from 'node:fs/promises'
 import path from 'node:path'
 import os from 'node:os'
+import { writeJson } from './json.js'
 
 const totalMb = Math.floor(os.totalmem() / 1024 / 1024)
 
@@ -39,15 +40,14 @@ export async function loadSettings(dirs) {
     if (!saved.packDefault) s.loader = 'pack'
     if (!saved.ramBumped && saved.ramMax === 4096) s.ramMax = DEFAULTS.ramMax
     s.packDefault = s.ramBumped = true
-    await fsp.writeFile(file(dirs), JSON.stringify(s, null, 2)).catch(() => {})
+    await writeJson(file(dirs), s).catch(() => {})
   }
   return s
 }
 
 export async function saveSettings(dirs, s) {
-  await fsp.mkdir(dirs.root, { recursive: true })
   const clean = { ...DEFAULTS, packDefault: true, ramBumped: true, ...s }
-  await fsp.writeFile(file(dirs), JSON.stringify(clean, null, 2))
+  await writeJson(file(dirs), clean)
   return clean
 }
 

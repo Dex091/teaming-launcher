@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Search, X, Refresh, Folder } from '../icons.jsx'
 import { ModIcon, CONTENT_TYPES } from './Catalog.jsx'
 import { t } from '../../../shared/i18n/index.js'
@@ -20,7 +20,12 @@ export default function Installed({ profile, ctx, toast, only, world }) {
   const key = JSON.stringify(profile)
   const locked = (m) => ctx.pack && type === 'mod' // моды нашего пака — только смотреть
 
-  const reload = (ty = type) => api.mods.list({ profile, type: ty, world }).then((r) => setLists((l) => ({ ...l, [ty]: r.ok ? r.mods : [] })))
+  // ответ про прежнюю сборку мог прийти уже после переключения — его не показываем
+  const where = key + (world || '')
+  const whereNow = useRef(where)
+  whereNow.current = where
+  const reload = (ty = type) =>
+    api.mods.list({ profile, type: ty, world }).then((r) => whereNow.current === where && setLists((l) => ({ ...l, [ty]: r.ok ? r.mods : [] })))
   useEffect(() => {
     setLists({})
     setUpdates(null)
@@ -35,6 +40,7 @@ export default function Installed({ profile, ctx, toast, only, world }) {
     setChecking(true)
     const r = await api.mods.updates({ profile, type, world })
     setChecking(false)
+    if (whereNow.current !== where) return
     if (!r.ok) return toast('error', r.error)
     setUpdates(r.updates)
     reload() // проверка заодно опознаёт файлы, положенные вручную

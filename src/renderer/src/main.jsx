@@ -22,11 +22,40 @@ import '@fontsource/space-mono/400.css'
 import '@fontsource/space-mono/700.css'
 import '@fontsource/doto/800.css'
 import './styles.css'
-import { getLang } from '../../shared/i18n/index.js'
+import { getLang, t } from '../../shared/i18n/index.js'
 import App from './App.jsx'
 import { applyTheme, savedTheme } from './theme.js'
 
 document.documentElement.lang = getLang()
 applyTheme(savedTheme()) // до первого кадра — без вспышки другого оформления
 
-createRoot(document.getElementById('root')).render(<App />)
+/** Ошибка в одном месте интерфейса не должна оставлять пустое окно. */
+class ErrorBoundary extends React.Component {
+  state = { error: null }
+  static getDerivedStateFromError(error) {
+    return { error }
+  }
+  render() {
+    if (!this.state.error) return this.props.children
+    return (
+      <div className="app-error">
+        <h2>{t("Что-то сломалось в окне лаунчера")}</h2>
+        <p className="mono">{String(this.state.error?.message || this.state.error)}</p>
+        <div>
+          <button className="btn install" onClick={() => location.reload()}>
+            {t("Перезагрузить окно")}
+          </button>{' '}
+          <button className="btn" onClick={() => window.teaming.win.close()}>
+            {t("Закрыть")}
+          </button>
+        </div>
+      </div>
+    )
+  }
+}
+
+createRoot(document.getElementById('root')).render(
+  <ErrorBoundary>
+    <App />
+  </ErrorBoundary>
+)

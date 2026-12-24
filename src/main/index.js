@@ -1,4 +1,5 @@
 import { app, BrowserWindow, ipcMain, shell, clipboard } from 'electron'
+import { execFile } from 'node:child_process'
 import path from 'node:path'
 import fsp from 'node:fs/promises'
 import brand from '../../brand.config.json'
@@ -10,7 +11,7 @@ import { loadSettings, saveSettings, totalMb } from './core/settings.js'
 import { loaderSupport, prepareProfile, instanceDir } from './core/loaders.js'
 import { searchMods, installMod, listContent, removeContent, toggleContent, getCategories, getProject, getVersions, checkUpdates } from './core/mods.js'
 import { instancesMeta, instanceKey, validKey, applyOverrides, addPlaytime, listInstances, createInstance, deleteInstance, patchInstance, importModpack, listWorlds, OVERRIDABLE } from './core/instances.js'
-import { packStatus, installPack, packProfile, loadPack, dropOldPackDir } from './core/modpack.js'
+import { packStatus, installPack, packProfile, loadPack, cachedPack, dropOldPackDir } from './core/modpack.js'
 import { initUpdater } from './core/updater.js'
 import { identityFiles, ensureIdentity } from './core/identity.js'
 import { ensureServerEntry } from './core/servers.js'
@@ -21,8 +22,23 @@ const openedAt = Date.now()
 const idlePresence = () => setPresence({ details: t("В лаунчере"), timestamps: { start: openedAt } })
 import { t, setLang, detectLang } from '../shared/i18n/index.js'
 
+// второй запуск не открывает второй лаунчер, а показывает уже открытый (он мог спрятаться на время игры)
+if (app.isPackaged && !app.requestSingleInstanceLock()) app.exit(0)
+app.on('second-instance', () => {
+  if (!win || win.isDestroyed()) return
+  quitAfterGame = false
+  if (win.isMinimized()) win.restore()
+  win.show()
+  win.focus()
+})
+
 let win = null
 let game = null
+let launching = false // игра готовится: файлы качаются, процесса ещё нет
+let closing = false // игру уже попросили закрыться
+let quitAfterGame = false // окно закрыли во время игры — выйдем вместе с ней
+let quitting = false
+app.on('before-quit', () => (quitting = true))
 let packBusy = false
 const dirs = getDirs()
 let pack = null
@@ -30,7 +46,7 @@ let pack = null
 let packLoading = null
 const refreshPack = () =>
   (packLoading ||= loadPack(dirs, brand)
-    .then((p) => (pack = p))
+    .then((p) => (pack = p || pack))
     .finally(() => (packLoading = null)))
 const packReady = refreshPack()
 packReady.then((p) => dropOldPackDir(dirs, p)).catch(() => {})
@@ -52,7 +68,7 @@ function createWindow() {
       preload: path.join(__dirname, '../preload/index.js'),
       contextIsolation: true,
       nodeIntegration: false,
-      sandbox: false
+      sandbox: true
     }
   })
   win.once('ready-to-show', () => win.show())
@@ -68,6 +84,15 @@ function createWindow() {
   win.webContents.on('did-finish-load', fitZoom)
   win.on('maximize', () => send('win:state', { maximized: true }))
   win.on('unmaximize', () => send('win:state', { maximized: false }))
+  // пока идёт игра, окно только прячем: лаунчеру ещё считать время игры и объяснять вылет
+  win.on('close', (e) => {
+    if (!game || quitting) return
+    e.preventDefault()
+    quitAfterGame = true
+    win.hide()
+  })
+  // окно лаунчера никуда не уходит: ни по чужой ссылке, ни из-за файла, брошенного мимо
+  win.webContents.on('will-navigate', (e) => e.url !== win.webContents.getURL() && e.preventDefault())
   win.webContents.setWindowOpenHandler(({ url }) => {
     if (/^https?:\/\//.test(url)) shell.openExternal(url)
     return { action: 'deny' }
@@ -160,6 +185,11 @@ async function testLaunch() {
   if (testServer) for (let i = 0; i < 40 && game && !/Connecting to|Disconnected|disconnect/i.test(log.join('')); i++) await new Promise((r) => setTimeout(r, 1000))
   if (testServer && game) await new Promise((r) => setTimeout(r, 15000))
   if (out) await fsp.writeFile(out + '.png', (await win.webContents.capturePage()).toPNG())
+  // закрываем так же, как кнопка «Закрыть игру»: мягко, и ждём, пока процесс выйдет сам
+  const t1 = Date.now()
+  const how = await win.webContents.executeJavaScript('window.teaming.game.kill()')
+  while (game && Date.now() - t1 < 40000) await new Promise((r) => setTimeout(r, 250))
+  log.push(`[test] close: ${how}, exited: ${!game}, ${Date.now() - t1}ms\n`)
   game?.kill()
   await new Promise((r) => setTimeout(r, 1500))
   if (out) await fsp.writeFile(out + '.log', log.join(''))
@@ -408,7 +438,20 @@ async function snapshots(dir) {
 }
 
 const send = (ch, data) => win && !win.isDestroyed() && win.webContents.send(ch, data)
-const logLine = (line) => send('game:log', line)
+// игра при запуске пишет тысячи строк: отправляем их окну пачками и только целыми строками
+let logBuf = ''
+let logTimer = null
+function flushLog(all) {
+  clearTimeout(logTimer)
+  logTimer = null
+  const cut = all ? logBuf.length : logBuf.lastIndexOf('\n') + 1
+  if (cut) send('game:log', logBuf.slice(0, cut))
+  logBuf = logBuf.slice(cut)
+}
+const logLine = (line) => {
+  logBuf += line
+  logTimer ||= setTimeout(flushLog, 150)
+}
 
 /** Профиль из запроса интерфейса: {mc, loader} или {pack: true}. */
 function resolveProfile(p) {
@@ -431,14 +474,18 @@ ipcMain.on('win:close', () => win.close())
 
 // Данные
 ipcMain.handle('brand:get', async () => {
-  await Promise.race([packReady, new Promise((r) => setTimeout(r, 5000))])
+  const soon = (ms) => Promise.race([packReady, new Promise((r) => setTimeout(r, ms))])
+  await soon(1500)
+  // GitHub отвечает долго — открываемся с последним сохранённым описанием, свежее подтянется само
+  pack ||= await cachedPack(dirs, brand)
+  if (!pack) await soon(5000)
   return { ...brand, modpack: pack, curseforgeApiKey: undefined, curseforge: !!cfKey }
 })
 ipcMain.handle('skin:head', async (_e, name) => {
   if (!/^\w{1,16}$/.test(name || '')) return null
   if ((await loadSettings(dirs)).onlineHeads === false) return null // игрок отключил: ник не отправляем
   try {
-    const res = await fetch(`https://mc-heads.net/avatar/${name}/8`)
+    const res = await fetch(`https://mc-heads.net/avatar/${name}/8`, { signal: AbortSignal.timeout(8000) })
     if (!res.ok) return null
     return 'data:image/png;base64,' + Buffer.from(await res.arrayBuffer()).toString('base64')
   } catch {
@@ -559,8 +606,16 @@ const wrap = (fn) => async (_e, arg) => {
   try {
     return { ok: true, ...(await fn(arg)) }
   } catch (e) {
-    return { ok: false, error: e.message, code: e.code, url: e.url }
+    const locked = ['EBUSY', 'EPERM', 'EACCES'].includes(e.code)
+    return { ok: false, error: locked ? t("Файл занят — закрой игру и попробуй ещё раз") : e.message, code: e.code, url: e.url }
   }
+}
+// изменения в одной сборке — по очереди: иначе две установки разом затирают записи друг друга
+const dirQueue = new Map()
+function inDir(dir, fn) {
+  const run = (dirQueue.get(dir) || Promise.resolve()).then(fn)
+  dirQueue.set(dir, run.catch(() => {}))
+  return run
 }
 const TYPES_OK = ['mod', 'resourcepack', 'shader', 'datapack', 'modpack']
 const typeArg = (type) => (TYPES_OK.includes(type) ? type : 'mod')
@@ -604,7 +659,8 @@ ipcMain.handle(
     const p = resolveProfile(profile)
     if (type === 'mod' && p.loader === 'vanilla') throw new Error(t("Моды работают только с Fabric или Forge"))
     if (type === 'mod' && p.pack) throw new Error(t("В модпак нельзя добавлять свои моды — сервер не пустит. Поставь их в отдельную сборку Fabric/Forge"))
-    const installed = await installMod({ source, id: String(id), version }, { mc: p.mc, loader: p.loader, gameDir: instanceDir(dirs, p), cfKey, type, world, onWarn: onLog })
+    const gameDir = instanceDir(dirs, p)
+    const installed = await inDir(gameDir, () => installMod({ source, id: String(id), version }, { mc: p.mc, loader: p.loader, gameDir, cfKey, type, world, onWarn: onLog }))
     return { installed }
   })
 )
@@ -614,7 +670,8 @@ ipcMain.handle(
   wrap(async ({ profile, file, type, world }) => {
     const p = resolveProfile(profile)
     if (p.pack && typeArg(type) === 'mod') throw new Error(t("Моды нашего модпака менять нельзя — сервер не пустит"))
-    return removeContent(instanceDir(dirs, p), file, typeArg(type), world)
+    const dir = instanceDir(dirs, p)
+    return inDir(dir, () => removeContent(dir, file, typeArg(type), world))
   })
 )
 ipcMain.handle(
@@ -622,14 +679,16 @@ ipcMain.handle(
   wrap(async ({ profile, file, enabled, type, world }) => {
     const p = resolveProfile(profile)
     if (p.pack && typeArg(type) === 'mod') throw new Error(t("Моды нашего модпака менять нельзя — сервер не пустит"))
-    return toggleContent(instanceDir(dirs, p), file, enabled, typeArg(type), world)
+    const dir = instanceDir(dirs, p)
+    return inDir(dir, () => toggleContent(dir, file, enabled, typeArg(type), world))
   })
 )
 ipcMain.handle(
   'mods:updates',
   wrap(async ({ profile, type, world }) => {
     const p = resolveProfile(profile)
-    return { updates: await checkUpdates(instanceDir(dirs, p), typeArg(type), { mc: p.mc, loader: p.loader, cfKey, world }) }
+    const dir = instanceDir(dirs, p)
+    return { updates: await inDir(dir, () => checkUpdates(dir, typeArg(type), { mc: p.mc, loader: p.loader, cfKey, world })) }
   })
 )
 
@@ -653,7 +712,7 @@ ipcMain.handle('inst:worlds', wrap(async ({ profile }) => ({ worlds: await listW
 ipcMain.handle(
   'inst:delete',
   wrap(async ({ key }) => {
-    if (game || packBusy) throw new Error(t("Сначала закрой игру — потом удаляй сборку"))
+    if (game || launching || packBusy) throw new Error(t("Сначала закрой игру — потом удаляй сборку"))
     return deleteInstance(dirs, key, pack && packProfile(pack).pack)
   })
 )
@@ -682,8 +741,9 @@ ipcMain.handle(
 
 // Игра
 ipcMain.handle('game:launch', async (_e, { profile, server }) => {
-  if (game) return { ok: false, error: t("Игра уже запущена") }
+  if (game || launching) return { ok: false, error: t("Игра уже запущена") }
   if (packBusy) return { ok: false, error: t("Подожди, модпак ещё устанавливается") }
+  launching = true
   const settings = await loadSettings(dirs)
   const onProgress = (p) => send('game:progress', p)
   send('game:state', { state: 'preparing' })
@@ -732,33 +792,41 @@ ipcMain.handle('game:launch', async (_e, { profile, server }) => {
       extraJvm: [`-Dteaming.launcher=${app.getVersion()}`, ...keyArgs(), ...(await skinArgs())]
     })
     game = child
+    closing = false
     send('game:state', { state: 'running', pid: child.pid })
     const { mc, loader } = rp
     const core = { fabric: 'Fabric', forge: 'Forge', neoforge: 'NeoForge', quilt: 'Quilt' }[loader]
     setPresence({ details: server ? t("На сервере {0}", [brand.server.name]) : t("В игре"), state: `Minecraft ${mc}${core ? ' · ' + core : ''}`, timestamps: { start: Date.now() } })
     if (settings.hideOnLaunch && !process.env.TEAMING_TEST_LAUNCH) setTimeout(() => game && win?.hide(), 4000)
+    const over = (state) => {
+      idlePresence()
+      flushLog(true)
+      if (quitAfterGame && !state.crash && !state.error) return app.quit()
+      quitAfterGame = false
+      win.show()
+      send('game:state', { state: 'idle', ...state })
+    }
     child.on('exit', async (code) => {
       game = null
       await addPlaytime(dirs, instKey, Date.now() - startedAt, { mc, loader }).catch(() => {})
-      win?.show()
-      idlePresence()
       // вылет — находим отчёт и коротко объясняем причину
-      const crash = code ? await findCrash(prepared.gameDir, startedAt).catch(() => null) : null
-      if (crash?.kind === 'slowExit') return send('game:state', { state: 'idle', code: 0 }) // долгое закрытие — не ошибка
+      const crash = code && !closing ? await findCrash(prepared.gameDir, startedAt).catch(() => null) : null
+      if (closing || crash?.kind === 'slowExit') return over({ code: 0 }) // закрыли сами или закрывалась долго — не ошибка
       if (crash) lastCrash = crash.file
-      send('game:state', { state: 'idle', code, crash })
+      over({ code, crash })
     })
     child.on('error', (err) => {
+      if (child.pid) return logLine(`[TEAMING] ${err.message}\n`) // игра жива — это не удалось её закрыть
       game = null
-      win?.show()
-      idlePresence()
-      send('game:state', { state: 'idle', code: -1, error: err.message })
+      over({ code: -1, error: err.message })
     })
     return { ok: true }
   } catch (e) {
     send('game:state', { state: 'idle', error: e.message })
     logLine(`[TEAMING] Ошибка: ${e.stack || e.message}\n`)
     return { ok: false, error: e.message }
+  } finally {
+    launching = false
   }
 })
 
@@ -767,9 +835,14 @@ ipcMain.handle('update:state', () => updater?.state())
 ipcMain.handle('update:check', () => updater?.check())
 ipcMain.handle('update:install', () => updater?.install())
 
+// сначала просим игру закрыться, как крестиком: она сохранит мир. Второе нажатие — закрываем силой
 ipcMain.handle('game:kill', () => {
-  game?.kill()
-  return true
+  if (!game) return null
+  const child = game
+  if (process.platform !== 'win32' || closing) return child.kill() && 'killed'
+  closing = true
+  execFile('taskkill', ['/PID', String(child.pid)], { windowsHide: true }, (err) => err && child.kill()) // окна ещё нет — просить некого
+  return 'closing'
 })
 
 app.whenReady().then(async () => {
@@ -777,7 +850,7 @@ app.whenReady().then(async () => {
   setLang(process.env.TEAMING_LANG || (await loadSettings(dirs)).lang || detectLang(app.getLocale()))
   createWindow()
   idlePresence()
-  updater = initUpdater({ brand, send, canRestart: () => !game && !packBusy })
+  updater = initUpdater({ brand, send, canRestart: () => !game && !launching && !packBusy })
   if (process.env.TEAMING_UPDATE_TEST) updateTest(process.env.TEAMING_UPDATE_TEST)
   // Отладка: TEAMING_UPDATE_AUTOINSTALL=1 — как только обновление скачано, «нажать» перезапуск
   if (process.env.TEAMING_UPDATE_AUTOINSTALL) {

@@ -7,6 +7,7 @@
   "scripts": {
     "dev": "electron-vite dev",
     "build": "electron-vite build",
+    "test": "node --test test/core.test.mjs",
     "start": "electron-vite preview",
     "dist": "electron-vite build && electron-builder --win --publish never --config electron-builder.config.cjs",
     "release": "electron-vite build && electron-builder --win --publish always --config electron-builder.config.cjs",

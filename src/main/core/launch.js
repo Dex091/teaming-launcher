@@ -5,6 +5,7 @@ import fsp from 'node:fs/promises'
 import { installVersion } from './install.js'
 import { ensureJava } from './java.js'
 import { flattenArgs } from './rules.js'
+import { version } from '../../../package.json'
 import { t } from '../../shared/i18n/index.js'
 
 export function offlineUUID(name) {
@@ -13,6 +14,9 @@ export function offlineUUID(name) {
   h[8] = (h[8] & 0x3f) | 0x80
   return h.toString('hex')
 }
+
+/** Строка аргументов → список; путь с пробелами можно взять в кавычки. */
+export const splitArgs = (s) => (String(s || '').match(/(?:[^\s"]+|"[^"]*")+/g) || []).map((a) => a.replace(/"/g, ''))
 
 const fill = (s, vars) => s.replace(/\$\{(\w+)\}/g, (m, k) => (k in vars ? vars[k] : m))
 
@@ -50,7 +54,7 @@ export async function launchGame({ dirs, settings, versionId, gameDir: gd, serve
     version_type: 'Teaming',
     natives_directory: inst.nativesDir,
     launcher_name: 'teaming-launcher',
-    launcher_version: '0.1.0',
+    launcher_version: version,
     classpath: inst.classpath.join(path.delimiter),
     classpath_separator: path.delimiter,
     library_directory: dirs.libraries,
@@ -67,7 +71,8 @@ export async function launchGame({ dirs, settings, versionId, gameDir: gd, serve
   }
 
   // JVM
-  const jvm = [`-Xmx${settings.ramMax || 4096}M`, `-Xms${settings.ramMin || 1024}M`]
+  const ram = settings.ramMax || 4096
+  const jvm = [`-Xmx${ram}M`, `-Xms${Math.min(settings.ramMin || 1024, ram)}M`]
   const userDefaults = flattenArgs(v.arguments?.['default-user-jvm'], features).filter(
     (a) => !/^-Xm[sx]/.test(a)
   )
@@ -77,7 +82,7 @@ export async function launchGame({ dirs, settings, versionId, gameDir: gd, serve
   // Конфиг логов Mojang выводит XML для их лаунчера — нам нужен читаемый текст,
   // поэтому оставляем встроенный в игру log4j-конфиг и форсим UTF-8 в консоли.
   jvm.push('-Dstdout.encoding=UTF-8', '-Dstderr.encoding=UTF-8')
-  if (settings.jvmArgs?.trim()) jvm.push(...settings.jvmArgs.trim().split(/\s+/))
+  jvm.push(...splitArgs(settings.jvmArgs))
   jvm.push(...extraJvm)
 
   // Игра
@@ -87,7 +92,7 @@ export async function launchGame({ dirs, settings, versionId, gameDir: gd, serve
   if (server && !quickPlay) game.push('--server', server.address, '--port', String(server.port || 25565))
 
   const args = [...jvm.map((a) => fill(a, vars)), v.mainClass, ...game.map((a) => fill(a, vars))]
-  onLog(`[TEAMING] Java: ${java}\n[TEAMING] Версия: ${v.id} · ${v.mainClass} · RAM ${settings.ramMax || 4096} MB\n`)
+  onLog(`[TEAMING] Java: ${java}\n[TEAMING] Версия: ${v.id} · ${v.mainClass} · RAM ${ram} MB\n`)
 
   const child = spawn(java, args, { cwd: gameDir, windowsHide: true })
   child.stdout.setEncoding('utf8')

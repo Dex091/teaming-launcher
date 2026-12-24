@@ -3,7 +3,7 @@ import path from 'node:path'
 import { spawn } from 'node:child_process'
 import AdmZip from 'adm-zip'
 import { fetchJson, download, fileReady } from './net.js'
-import { resolveVersion } from './versions.js'
+import { resolveVersion, installedVersions } from './versions.js'
 import { ensureJava } from './java.js'
 import { t } from '../../shared/i18n/index.js'
 
@@ -90,6 +90,18 @@ function run(cmd, args, cwd, onLog) {
   })
 }
 
+/** Уже установленный загрузчик для версии игры (самый свежий) — чтобы играть без интернета. */
+export async function installedLoader(dirs, { mc, loader }) {
+  const version = {
+    fabric: (id) => id.startsWith('fabric-loader-') && id.endsWith('-' + mc) && id.slice(14, -mc.length - 1),
+    quilt: (id) => id.startsWith('quilt-loader-') && id.endsWith('-' + mc) && id.slice(13, -mc.length - 1),
+    forge: (id) => id.startsWith(`${mc}-forge-`) && id.slice(mc.length + 7),
+    neoforge: (id) => id.startsWith('neoforge-') && neoMc(id.slice(9)) === mc && id.slice(9)
+  }[loader]
+  const found = (await installedVersions(dirs)).map((id) => ({ id, v: version(id) })).filter((x) => x.v)
+  return found.sort((a, b) => verCmp(a.v, b.v)).at(-1)?.id
+}
+
 /** Forge и NeoForge: официальный установщик в тихом режиме. */
 async function runInstaller(dirs, mc, { name, ver, url, cacheName }, onProgress, onLog) {
   const installer = path.join(dirs.root, 'cache', cacheName)
@@ -97,11 +109,19 @@ async function runInstaller(dirs, mc, { name, ver, url, cacheName }, onProgress,
     onProgress({ stage: 'loader', text: t("Скачиваю установщик {0} {1}", [name, ver]) })
     await download(url, installer)
   }
-  const zip = new AdmZip(installer)
+  let zip
+  try {
+    zip = new AdmZip(installer)
+  } catch (e) {
+    await fsp.rm(installer, { force: true }) // битый файл — в следующий раз скачаем заново
+    throw e
+  }
   const entry = zip.getEntry('version.json')
   if (!entry) throw new Error(t("Forge {0} слишком старый — поддерживаются версии с 1.13", [ver]))
   const id = JSON.parse(zip.readAsText(entry)).id
-  if (await fileReady(path.join(dirs.versions, id, id + '.json'))) return id
+  // метка «установка идёт»: осталась — значит, прошлую установку прервали, и её надо повторить
+  const half = path.join(dirs.root, 'cache', cacheName + '.installing')
+  if (!(await fileReady(half)) && (await fileReady(path.join(dirs.versions, id, id + '.json')))) return id
 
   // Java нужной версии + обязательный для установщика launcher_profiles.json
   const vanilla = await resolveVersion(dirs, mc)
@@ -111,8 +131,10 @@ async function runInstaller(dirs, mc, { name, ver, url, cacheName }, onProgress,
 
   onProgress({ stage: 'loader', text: t("Устанавливаю {0} {1} — это может занять минуту", [name, ver]) })
   onLog(`[TEAMING] Установка ${name} ${ver}\n`)
+  await fsp.writeFile(half, '')
   await run(java, ['-jar', installer, '--installClient', dirs.root], dirs.root, onLog)
   if (!(await fileReady(path.join(dirs.versions, id, id + '.json')))) throw new Error(t("{0} не установился — подробности в консоли", [name]))
+  await fsp.rm(half, { force: true })
   return id
 }
 
@@ -150,9 +172,22 @@ export function instanceDir(dirs, profile) {
 /** Готовит версию для профиля и возвращает { versionId, gameDir }. */
 export async function prepareProfile(dirs, profile, onProgress, onLog) {
   let versionId = profile.mc
-  if (profile.loader === 'fabric') versionId = await installFabric(dirs, profile.mc, onProgress)
-  else if (profile.loader === 'quilt') versionId = await installQuilt(dirs, profile.mc, onProgress)
-  else if (profile.loader === 'forge') versionId = await installForge(dirs, profile.mc, onProgress, onLog)
-  else if (profile.loader === 'neoforge') versionId = await installNeoForge(dirs, profile.mc, onProgress, onLog, profile.loaderVersion)
+  try {
+    versionId = await installLoader(dirs, profile, onProgress, onLog)
+  } catch (e) {
+    // нет сети — играем с тем загрузчиком, что уже стоит
+    const have = e.code === 'NETWORK' && !profile.loaderVersion && (await installedLoader(dirs, profile))
+    if (!have) throw e
+    onLog?.(`[TEAMING] ${e.message}. Запускаю установленный ${have}\n`)
+    versionId = have
+  }
   return { versionId, gameDir: instanceDir(dirs, profile) }
+}
+
+async function installLoader(dirs, profile, onProgress, onLog) {
+  if (profile.loader === 'fabric') return installFabric(dirs, profile.mc, onProgress)
+  if (profile.loader === 'quilt') return installQuilt(dirs, profile.mc, onProgress)
+  if (profile.loader === 'forge') return installForge(dirs, profile.mc, onProgress, onLog)
+  if (profile.loader === 'neoforge') return installNeoForge(dirs, profile.mc, onProgress, onLog, profile.loaderVersion)
+  return profile.mc
 }

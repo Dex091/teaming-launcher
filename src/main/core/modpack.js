@@ -3,6 +3,7 @@ import path from 'node:path'
 import { installMod, readIndex, writeIndex } from './mods.js'
 import { prepareProfile, instanceDir } from './loaders.js'
 import { fetchJson, download, sha1File } from './net.js'
+import { writeJson } from './json.js'
 import { t } from '../../shared/i18n/index.js'
 
 /**
@@ -110,22 +111,27 @@ export async function loadPack(dirs, brand) {
     const p = brand.modpack
     return p?.mods?.length ? { ...p, source: 'legacy' } : null
   }
-  const cache = path.join(dirs.root, 'cache', 'modpack.json')
   try {
     const base = await remoteBase(gh)
     const manifest = await fetchJson(`${base}/pack.json`, 2)
     if (!manifest.minecraft) throw new Error(t("В pack.json нет поля minecraft"))
     const pack = normalize(manifest, base, brand.modpack)
-    await fsp.mkdir(path.dirname(cache), { recursive: true })
-    await fsp.writeFile(cache, JSON.stringify(pack, null, 2))
+    await writeJson(cacheFile(dirs), pack)
     return pack
   } catch (e) {
-    try {
-      const pack = JSON.parse(await fsp.readFile(cache, 'utf8'))
-      return { ...pack, loaderVersion: loaderVersionOf(pack, brand.modpack), offline: true, error: e.message }
-    } catch {
-      return null
-    }
+    const pack = await cachedPack(dirs, brand)
+    return pack && { ...pack, error: e.message }
+  }
+}
+
+const cacheFile = (dirs) => path.join(dirs.root, 'cache', 'modpack.json')
+/** Последнее сохранённое описание пака (или null). */
+export async function cachedPack(dirs, brand) {
+  try {
+    const pack = JSON.parse(await fsp.readFile(cacheFile(dirs), 'utf8'))
+    return { ...pack, loaderVersion: loaderVersionOf(pack, brand.modpack), offline: true }
+  } catch {
+    return null
   }
 }
 

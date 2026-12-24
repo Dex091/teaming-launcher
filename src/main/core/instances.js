@@ -6,6 +6,7 @@ import AdmZip from 'adm-zip'
 import { download, downloadAll, postJson } from './net.js'
 import { resolveProject, checkUpdates, readIndex, writeIndex } from './mods.js'
 import { instanceDir, LOADERS } from './loaders.js'
+import { writeJson } from './json.js'
 import { t } from '../../shared/i18n/index.js'
 
 /**
@@ -27,10 +28,7 @@ export function instancesMeta(dirs) {
   return cache
 }
 
-async function saveMeta(dirs) {
-  await fsp.mkdir(dirs.root, { recursive: true })
-  await fsp.writeFile(metaFile(dirs), JSON.stringify(cache, null, 2))
-}
+const saveMeta = (dirs) => writeJson(metaFile(dirs), cache)
 
 export async function patchInstance(dirs, key, patch) {
   const all = instancesMeta(dirs)
@@ -83,7 +81,11 @@ export async function listInstances(dirs, pack) {
   for (const [key, m] of Object.entries(all)) {
     if (out.has(key) || !m.mc) continue
     if (m.custom) add(key, { kind: 'custom', profile: { inst: key } })
-    else add(key, { kind: 'auto', profile: { mc: m.mc, loader: m.loader || 'vanilla' } })
+    else if (key !== `${m.mc}-${m.loader || 'vanilla'}`) {
+      // прежний наш модпак под старым id: самой сборки уже нет, а наигранное время — в счёт нынешней
+      const cur = pack && out.get(pack.id || 'teaming-pack')
+      if (cur) cur.playtime = (cur.playtime || 0) + (m.playtime || 0)
+    } else add(key, { kind: 'auto', profile: { mc: m.mc, loader: m.loader || 'vanilla' } })
   }
   const list = [...out.values()]
   for (const i of list) i.modCount = i.loader === 'vanilla' ? 0 : await countMods(instanceDir(dirs, i.profile.pack ? { pack: i.key } : i.profile))
@@ -114,8 +116,9 @@ export async function createInstance(dirs, { name, mc, loader, ...rest }) {
  */
 export async function deleteInstance(dirs, key, packKey) {
   if (!validKey(key)) throw new Error(t("Сборка не найдена"))
-  if (key === packKey) throw new Error(t("Наш модпак удалить нельзя — он нужен для сервера"))
   const m = instancesMeta(dirs)[key]
+  // без сети packKey может быть неизвестен — поэтому удаляем только свои и автоматические («1.21.1-fabric»)
+  if (key === packKey || !(m?.custom || /-(vanilla|fabric|forge|neoforge|quilt)$/.test(key))) throw new Error(t("Наш модпак удалить нельзя — он нужен для сервера"))
   const vanilla = !m?.custom && (m?.loader === 'vanilla' || key.endsWith('-vanilla'))
   if (vanilla) {
     const mc = m?.mc || key.replace(/-vanilla$/, '')

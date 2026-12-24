@@ -47,7 +47,8 @@ export async function pingServer(address, port = 25565, timeout = 5000) {
       sock.destroy()
       fail(new Error(t("Сервер не отвечает")))
     })
-    sock.on('error', (e) => fail(e))
+    sock.on('error', () => fail(new Error(t("Сервер не отвечает"))))
+    sock.on('close', () => fail(new Error(t("Сервер не отвечает")))) // закрыл соединение, не ответив (если уже ответил — ничего не меняет)
     sock.on('connect', () => {
       const host = Buffer.from(address, 'utf8')
       const p = Buffer.alloc(2)
@@ -57,17 +58,22 @@ export async function pingServer(address, port = 25565, timeout = 5000) {
       sock.write(Buffer.concat([varint(hs.length), hs, Buffer.from([1, 0])]))
     })
     sock.on('data', (d) => {
-      buf = Buffer.concat([buf, d])
-      const len = readVarint(buf, 0)
-      if (!len || buf.length < len.size + len.val) return
-      const latency = Date.now() - sentAt
-      let off = len.size
-      off += readVarint(buf, off).size // packet id
-      const strLen = readVarint(buf, off)
-      off += strLen.size
-      const json = JSON.parse(buf.subarray(off, off + strLen.val).toString('utf8'))
+      try {
+        buf = Buffer.concat([buf, d])
+        const len = readVarint(buf, 0)
+        if (!len || buf.length < len.size + len.val) return
+        const latency = Date.now() - sentAt
+        let off = len.size
+        off += readVarint(buf, off).size // packet id
+        const strLen = readVarint(buf, off)
+        off += strLen.size
+        const json = JSON.parse(buf.subarray(off, off + strLen.val).toString('utf8'))
+        // пока сервер запускается, players в ответе может не быть
+        ok({ ...json, players: { online: 0, max: 0, ...json.players }, latency })
+      } catch {
+        fail(new Error(t("Сервер ответил непонятно")))
+      }
       sock.destroy()
-      ok({ ...json, latency })
     })
   })
 }

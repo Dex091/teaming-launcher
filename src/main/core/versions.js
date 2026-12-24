@@ -1,6 +1,7 @@
 import fsp from 'node:fs/promises'
 import path from 'node:path'
 import { fetchJson, download, fileReady } from './net.js'
+import { t } from '../../shared/i18n/index.js'
 
 const MANIFEST = 'https://piston-meta.mojang.com/mc/game/version_manifest_v2.json'
 let manifest = null
@@ -52,6 +53,7 @@ async function readVersionJson(dirs, id) {
   } catch {
     /* офлайн — используем то, что есть на диске */
   }
+  if (!(await fileReady(file))) throw new Error(t("Версия {0} ещё не скачана — нужен интернет", [id]))
   return JSON.parse(await fsp.readFile(file, 'utf8'))
 }
 

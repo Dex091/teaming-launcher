@@ -1,6 +1,7 @@
 import { Folder } from '../icons.jsx'
 import { UpdateRow } from '../components/Update.jsx'
-import { t, LANGS, getLang, setLang } from '../../../shared/i18n/index.js'
+import NumInput from '../components/NumInput.jsx'
+import { t, LANGS, getLang } from '../../../shared/i18n/index.js'
 import { THEMES, themeOf } from '../theme.js'
 
 function Toggle({ value, onChange, label, hint }) {
@@ -10,7 +11,7 @@ function Toggle({ value, onChange, label, hint }) {
         <div className="row-label">{label}</div>
         {hint && <div className="row-hint">{hint}</div>}
       </div>
-      <button className={`toggle ${value ? 'on' : ''}`} onClick={() => onChange(!value)} type="button">
+      <button className={`toggle ${value ? 'on' : ''}`} onClick={() => onChange(!value)} type="button" role="switch" aria-checked={!!value} aria-label={label}>
         <span />
       </button>
     </label>
@@ -19,14 +20,14 @@ function Toggle({ value, onChange, label, hint }) {
 
 const gb = (mb) => (mb / 1024).toFixed(mb % 1024 ? 1 : 0)
 
-export default function Settings({ settings: s, update, system, busy, onWhatsNew }) {
+export default function Settings({ settings: s, update, system, busy, onWhatsNew, onLang }) {
   const maxRam = Math.max(2048, Math.floor((system?.totalMb || 8192) * 0.75 / 512) * 512)
   const ramPct = ((s.ramMax - 1024) / (maxRam - 1024)) * 100
 
   return (
     <div className="settings">
       <div className="page-head">
-        <h1><span className="idx">02</span>{t("Настройки")}</h1>
+        <h1><span className="idx">05</span>{t("Настройки")}</h1>
       </div>
 
       <div className="settings-grid">
@@ -60,9 +61,9 @@ export default function Settings({ settings: s, update, system, busy, onWhatsNew
           <div className="row">
             <div className="row-label">{t("Разрешение окна")}</div>
             <div className="res">
-              <input className="input sm" type="number" value={s.width} onChange={(e) => update({ width: +e.target.value || 854 })} />
+              <NumInput value={s.width} min={320} aria-label={t("Ширина")} onChange={(width) => update({ width })} />
               <span className="muted">×</span>
-              <input className="input sm" type="number" value={s.height} onChange={(e) => update({ height: +e.target.value || 480 })} />
+              <NumInput value={s.height} min={240} aria-label={t("Высота")} onChange={(height) => update({ height })} />
             </div>
           </div>
           <Toggle label={t("Полноэкранный режим")} value={s.fullscreen} onChange={(v) => update({ fullscreen: v })} />
@@ -94,12 +95,7 @@ export default function Settings({ settings: s, update, system, busy, onWhatsNew
                   type="button"
                   lang={l.id}
                   className={`lang-btn ${l.id === getLang() ? 'on' : ''}`}
-                  onClick={async () => {
-                    if (l.id === getLang()) return
-                    setLang(l.id)
-                    await window.teaming.settings.set({ ...s, lang: l.id })
-                    location.reload()
-                  }}
+                  onClick={() => l.id !== getLang() && onLang(l.id)}
                 >
                   {l.name}
                 </button>

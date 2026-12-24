@@ -81,10 +81,12 @@ function ProjectPage({ hit, ctx, filters, installed, state, blocked, onInstall, 
   }, [hit.id])
   useEffect(() => {
     if (tab !== 'versions') return
+    let stale = false
     setVersions(null)
     api.mods
       .versions({ source: hit.source, id: hit.id, type, ...(allVersions ? {} : vf) })
-      .then((r) => (r.ok ? setVersions(r.versions) : setErr(r.error)))
+      .then((r) => !stale && (r.ok ? setVersions(r.versions) : setErr(r.error)))
+    return () => (stale = true)
   }, [tab, allVersions])
 
   const body = useMemo(() => (p ? safeHtml(p.html ? p.body : mdToHtml(p.body)) : ''), [p])
@@ -233,7 +235,8 @@ export default function Catalog({ profile: curProfile, profileLabel: curLabel, c
   const [sort, setSort] = useState('relevance')
   const [res, setRes] = useState(null)
   const [err, setErr] = useState(null)
-  const [state, setState] = useState({}) // id -> 'busy' | 'done' | {manual}
+  const [state, setState] = useState({}) // id -> 'busy' | {manual}
+  const [more, setMore] = useState(false) // догружаем следующую страницу
   const [have, setHave] = useState(new Set())
   const [open, setOpen] = useState(null)
   const [prog, setProg] = useState(null)
@@ -251,11 +254,14 @@ export default function Catalog({ profile: curProfile, profileLabel: curLabel, c
   // датапак можно поставить прямо в мир выбранной сборки
   useEffect(() => {
     if (type !== 'datapack') return
+    let stale = false
     api.inst.worlds({ profile }).then((r) => {
+      if (stale) return
       const list = r.ok ? r.worlds : []
       setWorlds(list)
       setWorld((w) => (list.some((x) => x.id === w) ? w : list[0]?.id || ''))
     })
+    return () => (stale = true)
   }, [type, ctxKey])
   const inWorld = type === 'datapack' ? world || undefined : undefined
   useEffect(() => {
@@ -267,18 +273,30 @@ export default function Catalog({ profile: curProfile, profileLabel: curLabel, c
     setCats([])
     setCatList(null)
     if (noKey) return
-    api.mods.categories({ source, type }).then((r) => setCatList(r.ok ? r.list : []))
+    let stale = false
+    api.mods.categories({ source, type }).then((r) => !stale && setCatList(r.ok ? r.list : []))
+    return () => (stale = true)
   }, [source, type])
   // что уже стоит в выбранной сборке — для отметки «Установлен»
+  const target = [type, ctxKey, inWorld].join('|')
+  const targetNow = useRef(target)
+  targetNow.current = target
+  const loadHave = () =>
+    api.mods.list({ profile, type, world: inWorld }).then((r) => r.ok && targetNow.current === target && setHave(new Set(r.mods.map((m) => m.key).filter(Boolean))))
   useEffect(() => {
     setHave(new Set())
-    if (type === 'modpack') return
-    api.mods.list({ profile, type, world: inWorld }).then((r) => r.ok && setHave(new Set(r.mods.map((m) => m.key).filter(Boolean))))
-  }, [type, ctxKey, inWorld])
+    if (type !== 'modpack') loadHave()
+  }, [target])
 
   const search = { source, type, query, mc: filters.mc, loader: usesLoader(type) ? filters.loader : '', categories: cats, sort }
+  const searchId = useRef(0)
   const load = async (offset = 0) => {
+    // ответ на прежний запрос может прийти позже нового — его пропускаем
+    const id = ++searchId.current
+    setMore(offset > 0)
     const r = await api.mods.search({ ...search, offset })
+    if (id !== searchId.current) return
+    setMore(false)
     if (!r.ok) return setErr(r)
     setErr(null)
     setRes((prev) => (offset && prev ? { ...r, hits: [...prev.hits, ...r.hits] } : r))
@@ -287,6 +305,7 @@ export default function Catalog({ profile: curProfile, profileLabel: curLabel, c
     if (noKey) return
     clearTimeout(timer.current)
     timer.current = setTimeout(() => {
+      setErr(null)
       setRes(null)
       load(0)
     }, query ? 380 : 0)
@@ -300,14 +319,13 @@ export default function Catalog({ profile: curProfile, profileLabel: curLabel, c
     setState((s) => ({ ...s, [h.id]: 'busy' }))
     const r = await api.mods.install({ source: h.source, id: h.id, version, type: h.type, profile, world: inWorld, mc: filters.mc || undefined, loader: filters.loader || undefined })
     if (r.ok) {
-      setState((s) => ({ ...s, [h.id]: 'done' }))
+      setState((s) => ({ ...s, [h.id]: undefined }))
       if (h.type === 'modpack') {
         toast('ok', t("Сборка «{0}» готова", [r.name]))
         if (r.failed?.length) toast('error', t("Не скачались: {0}", [r.failed.map((f) => f.entry).join(', ')]))
         onModpack?.(r.instance)
-        setState((s) => ({ ...s, [h.id]: undefined }))
       } else {
-        setHave((x) => new Set([...x, `${h.source}:${h.id}`]))
+        loadHave() // вместе с модом могли встать и его зависимости
         if (r.installed?.length > 1) toast('ok', t("Поставлено: {0}", [r.installed.join(', ')]))
         else toast('ok', t("Установлено в {0}", [profileLabel]))
       }
@@ -318,7 +336,7 @@ export default function Catalog({ profile: curProfile, profileLabel: curLabel, c
     }
   }
 
-  const has = (h) => h.type !== 'modpack' && (have.has(`${h.source}:${h.id}`) || state[h.id] === 'done')
+  const has = (h) => h.type !== 'modpack' && have.has(`${h.source}:${h.id}`)
   const catName = (id) => catList?.find((c) => c.id === id)?.name || id
 
   return (
@@ -459,7 +477,14 @@ export default function Catalog({ profile: curProfile, profileLabel: curLabel, c
               : blocked || (inWorld ? t("Ставится в мир «{0}» · {1}", [inWorld, profileLabel]) : t("Ставится в сборку: {0}", [profileLabel]))}
           </div>
 
-          {err && <div className="mods-empty">{err.error}</div>}
+          {err && (
+            <div className="mods-empty">
+              {err.error}{' '}
+              <button className="link-btn" onClick={() => (setErr(null), load(res?.hits.length || 0))}>
+                {t("Повторить")}
+              </button>
+            </div>
+          )}
           {!res && !err && <div className="spinner" />}
           {res && (
             <>
@@ -499,8 +524,8 @@ export default function Catalog({ profile: curProfile, profileLabel: curLabel, c
               </div>
               {!res.hits.length && <div className="mods-empty">{t("Ничего не нашлось — попробуй убрать фильтры.")}</div>}
               {res.hits.length < res.total && (
-                <button className="btn more" onClick={() => load(res.hits.length)}>
-                  {t("Показать ещё")}
+                <button className="btn more" disabled={more} onClick={() => load(res.hits.length)}>
+                  {more && <span className="spinner sm" />} {t("Показать ещё")}
                 </button>
               )}
             </>

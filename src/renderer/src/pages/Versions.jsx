@@ -3,6 +3,7 @@ import { Folder, X, Search } from '../icons.jsx'
 import { LOADER_LABEL } from '../components/PlayBar.jsx'
 import { ModIcon, fmtDate, instLabel } from '../components/Catalog.jsx'
 import Installed from '../components/Installed.jsx'
+import NumInput from '../components/NumInput.jsx'
 import serverIcon from '../assets/server-icon.png'
 import { t } from '../../../shared/i18n/index.js'
 
@@ -45,6 +46,7 @@ function InstSettings({ inst, global, system, onSaved }) {
   const [own, setOwn] = useState(inst.settings || null)
   const [name, setName] = useState(inst.name || '')
   const timer = useRef(null)
+  const nameTimer = useRef(null) // свой таймер: иначе правка настроек сразу после названия теряла название
   const s = own || Object.fromEntries(OVERRIDABLE.map((k) => [k, global[k]]))
   const save = (next) => {
     setOwn(next)
@@ -84,8 +86,9 @@ function InstSettings({ inst, global, system, onSaved }) {
             maxLength={60}
             onChange={(e) => {
               setName(e.target.value)
-              clearTimeout(timer.current)
-              timer.current = setTimeout(() => api.inst.update({ key: inst.key, name: e.target.value }).then(onSaved), 500)
+              const name = e.target.value
+              clearTimeout(nameTimer.current)
+              nameTimer.current = setTimeout(() => api.inst.update({ key: inst.key, name }).then(onSaved), 500)
             }}
           />
         </div>
@@ -111,9 +114,9 @@ function InstSettings({ inst, global, system, onSaved }) {
       <div className="row">
         <div className="row-label">{t("Разрешение окна")}</div>
         <div className="res">
-          <input className="input sm" type="number" value={s.width} onChange={(e) => set({ width: +e.target.value || 854 })} />
+          <NumInput value={s.width} min={320} aria-label={t("Ширина")} onChange={(width) => width !== s.width && set({ width })} />
           <span className="muted">×</span>
-          <input className="input sm" type="number" value={s.height} onChange={(e) => set({ height: +e.target.value || 480 })} />
+          <NumInput value={s.height} min={240} aria-label={t("Высота")} onChange={(height) => height !== s.height && set({ height })} />
         </div>
       </div>
       <label className="row toggle-row">

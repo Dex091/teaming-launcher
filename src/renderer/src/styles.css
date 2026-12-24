@@ -780,7 +780,7 @@ input { font: inherit; color: inherit; }
   --red: #d71921;
   --accent-rgb: 215, 25, 33;
   --accent2-rgb: 255, 255, 255;
-  --grad-warm: #fff;
+  --grad-warm: linear-gradient(#fff, #fff); /* именно градиент: с цветом браузер отбрасывает фон ползунка */
   --r-lg: 16px;
   --r-md: 12px;
   --r-sm: 8px;
@@ -830,3 +830,9 @@ input { font: inherit; color: inherit; }
 :root[data-theme='nothing'] .an-word { font-family: 'Doto', var(--sans); font-weight: 800; letter-spacing: 0; fill: #fff; }
 :root[data-theme='nothing'] .an-word .ghost { fill: #666; }
 :root[data-theme='nothing'] .tm-label { background: #000; border: 1px solid #333; font-family: var(--mono); }
+
+/* видно, где фокус, при управлении с клавиатуры (мышью рамка не появляется) */
+button:focus-visible, select:focus-visible, input[type="range"]:focus-visible { outline: 2px solid rgb(var(--accent-rgb)); outline-offset: 2px; }
+.app-error { height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px; padding: 40px; text-align: center; -webkit-app-region: drag; }
+.app-error button { -webkit-app-region: no-drag; }
+.app-error p { max-width: 640px; color: var(--muted); font-size: 13px; }

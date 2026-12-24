@@ -1,6 +1,7 @@
 import fsp from 'node:fs/promises'
 import path from 'node:path'
-import { fetchJson, postJson, download, sha1File } from './net.js'
+import { fetchJson, postJson, download, sha1File, fileReady } from './net.js'
+import { writeJson } from './json.js'
 import { t } from '../../shared/i18n/index.js'
 
 const MR = 'https://api.modrinth.com/v2'
@@ -328,10 +329,7 @@ export async function readIndex(gameDir, dir = 'mods') {
     return { files: {} }
   }
 }
-async function writeIndex(gameDir, idx, dir = 'mods') {
-  await fsp.mkdir(path.join(gameDir, dir), { recursive: true })
-  await fsp.writeFile(indexFile(gameDir, dir), JSON.stringify(idx, null, 2))
-}
+const writeIndex = (gameDir, idx, dir = 'mods') => writeJson(indexFile(gameDir, dir), idx)
 
 /**
  * Ставит проект (мод, ресурспак, шейдер, датапак) и обязательные зависимости мода в папку его типа.
@@ -354,7 +352,10 @@ export async function installMod(ref, ctx, seen = new Set(), idx = null) {
   const typeDir = path.join(ctx.gameDir, dir)
   const done = []
   const current = Object.entries(idx.files).find(([, m]) => m.key === res.key)
-  if (!current || current[1].versionId !== res.versionId) {
+  // файл могли удалить руками — тогда запись в индексе ничего не значит
+  const isOn = current && (await fileReady(path.join(typeDir, current[0])))
+  const isOff = current && !isOn && (await fileReady(path.join(typeDir, current[0] + '.disabled')))
+  if (!(isOn || isOff) || current[1].versionId !== res.versionId) {
     const name = safeName(res.file.name)
     await download(res.file.url, path.join(typeDir, name), { sha1: res.file.sha1 })
     // старый файл убираем только после того, как новый скачался
@@ -363,6 +364,8 @@ export async function installMod(ref, ctx, seen = new Set(), idx = null) {
       delete idx.files[current[0]]
     }
     if (current) await fsp.rm(path.join(typeDir, current[0] + '.disabled'), { force: true })
+    // мод был выключен — после обновления остаётся выключенным
+    if (isOff) await fsp.rename(path.join(typeDir, name), path.join(typeDir, name + '.disabled'))
     done.push(res.title)
   }
   const prev = current?.[1]
@@ -379,8 +382,9 @@ export async function installMod(ref, ctx, seen = new Set(), idx = null) {
 
   if (type === 'mod')
     for (const d of res.deps) {
-      const already = Object.values(idx.files).some((m) => m.key === `${d.source}:${d.id}`)
-      if (already || seen.has(`${d.source}:${d.id}`)) continue
+      if (seen.has(`${d.source}:${d.id}`)) continue
+      const have = Object.entries(idx.files).find(([, m]) => m.key === `${d.source}:${d.id}`)?.[0]
+      if (have && ((await fileReady(path.join(typeDir, have))) || (await fileReady(path.join(typeDir, have + '.disabled'))))) continue
       try {
         done.push(...(await installMod({ ...d, dependency: true }, ctx, seen, idx)))
       } catch (e) {
@@ -438,8 +442,9 @@ export async function toggleContent(gameDir, file, enabled, type = 'mod', world)
   const d = path.join(gameDir, dirOf(type, world))
   const on = path.join(d, safeName(file))
   const off = on + '.disabled'
-  if (enabled) await fsp.rename(off, on).catch(() => {})
-  else await fsp.rename(on, off).catch(() => {})
+  await fsp.rename(enabled ? off : on, enabled ? on : off).catch((e) => {
+    if (e.code !== 'ENOENT') throw e // ENOENT — уже переключён (двойной клик)
+  })
 }
 
 /**

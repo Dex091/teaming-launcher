@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { Suspense, lazy, useEffect, useMemo, useRef, useState } from 'react'
 import DotField from './fx/DotField.jsx'
 import Snow from './fx/Snow.jsx'
 import Aurora from './fx/Aurora.jsx'
@@ -15,10 +15,12 @@ import Home from './pages/Home.jsx'
 import Settings from './pages/Settings.jsx'
 import Mods from './pages/Mods.jsx'
 import Versions from './pages/Versions.jsx'
-import Skin from './pages/Skin.jsx'
 import { LOADER_LABEL } from './components/PlayBar.jsx'
 import Console from './pages/Console.jsx'
 import { t, getLang, setLang, LANGS } from '../../shared/i18n/index.js'
+
+// редактор скина тянет за собой 3D-движок — загружаем только при открытии вкладки
+const Skin = lazy(() => import('./pages/Skin.jsx'))
 
 const api = window.teaming
 const MAX_LOG = 4000
@@ -43,6 +45,7 @@ export default function App() {
   const wnChecked = useRef(false)
   const [flash, setFlash] = useState(false)
   const saveTimer = useRef(null)
+  const unsaved = useRef(null) // настройки, которые ещё не записаны на диск
   const prevState = useRef('idle')
 
   const showToast = (kind, text, actions, ms = 6000) => {
@@ -105,18 +108,46 @@ export default function App() {
         })
       )
     ]
-    return () => offs.forEach((f) => f())
+    // интернет появился — списки версий и загрузчиков могли не загрузиться при старте
+    const online = () => {
+      api.versions().then(setVersions)
+      api.loaders().then(setSupport)
+    }
+    window.addEventListener('online', online)
+    window.addEventListener('beforeunload', saveNow)
+    return () => {
+      offs.forEach((f) => f())
+      window.removeEventListener('online', online)
+      window.removeEventListener('beforeunload', saveNow)
+    }
   }, [])
 
   const reloadInsts = () => api.inst.list().then((r) => r.ok && setInsts(r.list))
 
+  /** Записать настройки сейчас, не дожидаясь паузы: перед запуском игры и закрытием окна. */
+  const saveNow = async () => {
+    clearTimeout(saveTimer.current)
+    const next = unsaved.current
+    unsaved.current = null
+    if (next) await api.settings.set(next)
+  }
   const update = (patch) => {
     setSettings((s) => {
       const next = { ...s, ...patch }
+      unsaved.current = next
       clearTimeout(saveTimer.current)
-      saveTimer.current = setTimeout(() => api.settings.set(next), 300)
+      saveTimer.current = setTimeout(saveNow, 300)
       return next
     })
+  }
+  const switchLang = async (lang) => {
+    setLang(lang)
+    unsaved.current = { ...(unsaved.current || settings), lang }
+    await saveNow()
+    location.reload()
+  }
+  const closeGame = async () => {
+    if ((await api.game.kill()) === 'closing') showToast('ok', t("Прошу игру закрыться — она сохранит мир. Если зависла, нажми ещё раз"))
   }
 
   const visibleVersions = useMemo(() => {
@@ -188,6 +219,7 @@ export default function App() {
     const p = override || profile
     setLogs((l) => l.concat(t("──────── Запуск {0} ────────", [withServer && brand.server ? brand.server.name : labelOf(p)])))
     const server = withServer && brand?.server ? { address: brand.server.address, port: brand.server.port } : null
+    await saveNow() // ник, введённый только что, должен попасть в игру
     const res = await api.game.launch(p, server)
     if (!res.ok && res.error) showToast('error', res.error)
   }
@@ -230,7 +262,7 @@ export default function App() {
                 <Home theme={theme}
                   brand={brand}
                   busy={busy}
-                  selected={selected}
+                  selected={ctx.mc}
                   onPlayServer={() => launch(true)}
                 />
               )}
@@ -278,8 +310,12 @@ export default function App() {
                   }}
                 />
               )}
-              {page === 'skin' && <Skin toast={showToast} onSaved={() => setSkinVer((v) => v + 1)} />}
-              {page === 'settings' && <Settings settings={settings} update={update} system={system} busy={busy} onWhatsNew={openWhatsNew} />}
+              {page === 'skin' && (
+                <Suspense fallback={<div className="spinner" />}>
+                  <Skin toast={showToast} onSaved={() => setSkinVer((v) => v + 1)} />
+                </Suspense>
+              )}
+              {page === 'settings' && <Settings settings={settings} update={update} system={system} busy={busy} onWhatsNew={openWhatsNew} onLang={switchLang} />}
               {page === 'console' && <Console logs={logs} clear={() => setLogs([])} running={game.state === 'running'} />}
             </div>
             <PlayBar
@@ -295,7 +331,7 @@ export default function App() {
               game={game}
               progress={progress}
               onPlay={() => launch(false)}
-              onKill={() => api.game.kill()}
+              onKill={closeGame}
               onOptifine={installOptifineAlt}
               skinVer={skinVer}
               onSkin={() => setPage('skin')}
